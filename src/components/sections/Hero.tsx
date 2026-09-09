@@ -162,17 +162,39 @@ const Hero = () => {
           initial="hidden"
           animate={booted ? 'show' : 'hidden'}
         >
-          {/* ---------------- Masthead rule ---------------- */}
+          {/* ---------------- Masthead rule ----------------
+              The rule draws itself left to right instead of arriving whole,
+              so the page reads as being ruled up rather than printed. It is
+              the first motion anyone sees and it costs one scaleX on one
+              element — no layout, no paint, nothing per frame.
+
+              The border moved off this element and onto a child: a CSS border
+              cannot be drawn, only faded, and a fade is not the same gesture. */}
           <motion.div
             variants={item}
-            className="flex items-baseline justify-between gap-6 border-b border-border pb-4 pr-14 can-hover:md:pr-0"
+            className="relative flex items-baseline justify-between gap-6 pb-4 pr-14 can-hover:md:pr-0"
           >
             <span className="font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-foreground sm:text-xs">
               AI / ML Engineer
             </span>
+
+            {/* Location only. A ticking clock sat here briefly and was cut:
+                a live time readout in a masthead is atmosphere, not
+                information, and it is one of the more recognisable tells of a
+                machine-designed page. The same clock earns its place in Get
+                in touch, where it answers a real question about reaching
+                him. */}
             <span className="label-mono truncate">
               {location?.replace(' District', '')}
             </span>
+
+            <motion.span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 h-px w-full origin-left bg-border"
+              initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={booted ? { scaleX: 1 } : undefined}
+              transition={{ duration: reduceMotion ? 0 : 0.9, ease: EASE, delay: 0.1 }}
+            />
           </motion.div>
 
           <div className="mt-8 grid grid-cols-1 items-start gap-10 md:mt-12 md:grid-cols-12 md:gap-8 lg:gap-16">
@@ -228,49 +250,55 @@ const Hero = () => {
                 variants={item}
                 className="mt-4 text-[clamp(1.25rem,3.2vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-foreground md:mt-5"
               >
-                I <Strike from={['code']} to="build" /> things that stay built.
+                I <Strike from={['code']} to="build" /> things that stay alive.
               </motion.p>
 
-              {/* Lead, in plain English on purpose. Non-technical readers
-                  told me they could not tell what any of this was, and the
-                  previous version opened with "agents that plan and act,
-                  retrieval that cites every source" — true, and meaningless
-                  to a founder or an HR lead. Three concrete pictures of what
-                  the software actually does for someone, no vocabulary to
-                  learn, then the count. The engineer's version follows it. */}
+              {/* Lead, in plain English. Non-technical readers could not tell
+                  what any of this was when it opened on "agents that plan and
+                  act, retrieval that cites every source": true, and unreadable
+                  to a founder.
+
+                  Cut from 41 words to 22. The sentence that closed it, "six of
+                  them run inside real companies today", said exactly what the
+                  stat bar underneath says in one glyph, so it was one claim
+                  printed twice.
+
+                  A mono footnote listing the stack sat below this and is gone
+                  too. It restated the capability strip further down the page,
+                  and a small grey line under the subtext is the single most
+                  recognisable filler element in a machine-built hero. The
+                  engineer's version of this page is the strip, the terminal,
+                  and the commands, all of which are still here. */}
               <motion.p
                 variants={item}
-                className="mt-7 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground xs:text-base md:mt-9 md:text-lg 3xl:text-xl"
+                className="mt-7 max-w-[46ch] text-base leading-relaxed text-muted-foreground md:mt-9 md:text-lg 3xl:text-xl"
               >
-                Software that answers legal questions straight from a national
-                law archive and shows its sources, catches the wrong number in
-                a drug filing before a regulator does, and teaches a language
-                by listening. Six of them run inside real companies today.
+                Software that answers legal questions with its sources, catches
+                the wrong number in a drug filing, and teaches a language by
+                listening.
               </motion.p>
 
-              {/* The same sentence for the other reader. Demoted to a
-                  footnote rather than removed: an engineer scanning for the
-                  stack should still find it in two seconds. */}
-              <motion.p
-                variants={item}
-                className="mt-3 max-w-[52ch] font-mono text-[12px] leading-relaxed text-faint md:text-[12.5px]"
-              >
-                Agentic orchestration, RAG with citations, finetuned and
-                quantized models, deployed and kept alive.
-              </motion.p>
+              {/* The five-second read, set as a stat bar rather than a line
+                  of prose. It was three numbers inline at the same weight as
+                  the paragraph above them — the one row a founder should
+                  catch on sight, formatted like a footnote.
 
-              {/* The five-second read. Numbers first, so someone skimming
-                  gets the scale of the work before any of the vocabulary. */}
+                  Ruled columns rather than another hairline card grid: the
+                  capability strip lower down is already one of those, and two
+                  of the same object in one hero reads as a template. Fixed at
+                  three columns so nothing wraps into a ragged second line. */}
               <motion.ul
                 variants={item}
-                className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-2.5 sm:gap-x-6 md:mt-9 xl:gap-x-8"
+                className="mt-8 grid grid-cols-3 divide-x divide-border md:mt-9"
               >
-                {PROOF.map(({ value, label }) => (
-                  <li key={label} className="flex items-baseline gap-2">
-                    <span className="font-mono text-lg font-medium tracking-[-0.02em] text-foreground md:text-xl">
+                {PROOF.map(({ value, label }, i) => (
+                  <li key={label} className={i === 0 ? 'pr-4' : 'px-4 last:pr-0'}>
+                    <span className="block font-mono text-3xl font-medium leading-none tracking-[-0.04em] text-foreground md:text-4xl">
                       {value}
                     </span>
-                    <span className="text-sm text-muted-foreground">{label}</span>
+                    <span className="mt-2.5 block text-[11.5px] leading-snug text-muted-foreground md:text-xs">
+                      {label}
+                    </span>
                   </li>
                 ))}
               </motion.ul>

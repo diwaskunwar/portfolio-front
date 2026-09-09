@@ -34,7 +34,7 @@ const PRINCIPLES: Principle[] = [
     {
         tag: 'Handover',
         claim: 'If I am the only one who understands it, I built it wrong.',
-        body: 'Code outlives whoever wrote it. I write for the person who inherits it — usually a colleague at 2am, occasionally me, having forgotten everything.',
+        body: 'Code outlives whoever wrote it. I write for the person who inherits it: usually a colleague at 2am, occasionally me, having forgotten everything.',
     },
     {
         tag: 'Shipping',

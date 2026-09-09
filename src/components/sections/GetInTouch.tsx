@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Github, Linkedin, Mail, Download, ArrowUpRight } from 'lucide-react';
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Github, Linkedin, Mail, Download, ArrowUpRight, Hammer } from 'lucide-react';
 import {
     EMAIL,
     EMAIL_URL,
@@ -12,6 +13,7 @@ import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import SectionHeader from '@/components/common/SectionHeader';
 import Reveal from '@/components/common/Reveal';
+import LocalTime from '@/components/common/LocalTime';
 
 /**
  * The page's ending.
@@ -59,51 +61,15 @@ const CRITERIA = [
     },
 ] as const;
 
-/* Nepal is UTC+05:45 — the only country in the world on a 45-minute offset,
-   which is a genuinely useful thing for someone hiring across timezones to
-   see stated rather than have to work out. */
-const TIME_ZONE = 'Asia/Kathmandu';
-
 const CHANNELS = [
     { href: GITHUB_URL, label: 'GitHub', handle: 'diwaskunwar', Icon: Github },
     { href: LINKEDIN_URL, label: 'LinkedIn', handle: 'diwas-kunwar', Icon: Linkedin },
     { href: EMAIL_URL, label: 'Email', handle: EMAIL, Icon: Mail },
 ] as const;
 
-/**
- * His current local time, ticking.
- *
- * Writes straight to the node on an interval rather than through state, the
- * same way StatusTicker and CountUp do, so a clock that updates every second
- * does not re-render the section for the life of the page.
- */
-const LocalTime: React.FC = () => {
-    const ref = useRef<HTMLSpanElement>(null);
-
-    useEffect(() => {
-        const node = ref.current;
-        if (!node) return;
-
-        const format = new Intl.DateTimeFormat('en-GB', {
-            timeZone: TIME_ZONE,
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-        });
-
-        const write = () => {
-            node.textContent = format.format(new Date());
-        };
-
-        write();
-        const timer = window.setInterval(write, 1000);
-        return () => window.clearInterval(timer);
-    }, []);
-
-    return <span ref={ref} className="tabular-nums">--:--</span>;
-};
-
 const GetInTouch = () => {
+    const reduce = useReducedMotion();
+
     return (
         <Section id="get-in-touch" className="py-10 sm:py-12 md:py-14 xl:py-16">
             <Container className="w-full">
@@ -113,18 +79,38 @@ const GetInTouch = () => {
                     No form, no scheduling link, no recruiter in between.
                 </SectionHeader>
 
-                {/* The dot means "actively building", not "available". Same
-                    signal of life, opposite posture. */}
+                {/* A hammer that actually swings, rather than the pulsing dot
+                    that was here before. The dot was borrowed from status
+                    pages, where it means "the server is up" — fine as a signal
+                    of life, but it said nothing about what the life consists
+                    of. A hammer striking says "building" to a founder, an HR
+                    lead, and an engineer identically, with no vocabulary at
+                    all, and it is the same lucide stroke weight as every other
+                    icon on the page rather than a cartoon bolted on.
+
+                    Long rest between swings on purpose: a tool being used now
+                    and then reads as work, and something twitching constantly
+                    in the corner of the eye reads as a broken GIF. */}
                 <Reveal className="mb-10 md:mb-12 xl:mb-14">
                     <div className="flex flex-col gap-8 rounded-lg border border-border p-7 sm:flex-row sm:items-center sm:justify-between md:p-10">
                         <div className="flex items-start gap-4">
-                            <span
+                            <motion.span
                                 aria-hidden="true"
-                                className="relative mt-[0.45em] flex h-2 w-2 shrink-0"
+                                className="mt-0.5 shrink-0 text-foreground"
+                                /* Pivot at the grip, not the icon's centre, so
+                                   the head travels and the handle stays put. */
+                                style={{ transformOrigin: '30% 75%' }}
+                                animate={reduce ? undefined : { rotate: [0, -42, 10, 0] }}
+                                transition={{
+                                    duration: 0.75,
+                                    times: [0, 0.4, 0.65, 1],
+                                    ease: 'easeInOut',
+                                    repeat: Infinity,
+                                    repeatDelay: 1.9,
+                                }}
                             >
-                                <span className="absolute inline-flex h-full w-full animate-live-ping rounded-full bg-foreground motion-reduce:hidden" />
-                                <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
-                            </span>
+                                <Hammer size={22} strokeWidth={1.5} />
+                            </motion.span>
                             <div>
                                 <p className="text-xl font-medium tracking-[-0.02em] text-foreground md:text-2xl">
                                     {STATUS.headline}
