@@ -4,6 +4,7 @@ import { ProfileProvider } from '@/store/ProfileContext';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
+import Capabilities from '@/components/sections/Capabilities';
 import BootSequence from '@/components/effects/BootSequence';
 import DeferredSection from '@/components/common/DeferredSection';
 import OwnershipMark from '@/components/common/OwnershipMark';
@@ -66,6 +67,11 @@ const Index = () => {
           {/* Order tells the story: career, then what shipped from it, then
               credentials, then open source, then the person. */}
           <Hero />
+
+          {/* The range of the work, lifted out of the hero. Eager rather than
+              deferred: it sits immediately under the fold, so a placeholder
+              would flash on almost every screen before the real thing landed. */}
+          <Capabilities />
 
           <OwnershipMark at="hero/journey">
             The hero above — the block portrait that builds, fails, and
