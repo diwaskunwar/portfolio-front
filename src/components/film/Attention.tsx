@@ -111,7 +111,7 @@ export const AttentionLine: React.FC<{ attn: Attn; className?: string }> = ({ at
                                 className="group/token relative flex cursor-default flex-col items-center"
                             >
                                 <span
-                                    className={`rounded-md border px-[0.18em] text-[clamp(1.4rem,2.5vw,2.25rem)] font-medium leading-[1.15] tracking-[-0.03em] transition-colors duration-300 ${
+                                    className={`rounded-md border px-[0.18em] text-[clamp(1.25rem,5.6vw,1.6rem)] font-medium sm:text-[clamp(1.4rem,2.5vw,2.25rem)] leading-[1.15] tracking-[-0.03em] transition-colors duration-300 ${
                                         on
                                             ? 'border-ember bg-ember/15 text-ember'
                                             : w > 0.12
@@ -121,7 +121,7 @@ export const AttentionLine: React.FC<{ attn: Attn; className?: string }> = ({ at
                                 >
                                     {t}
                                 </span>
-                                <span className="mt-1 font-mono text-[9px] tabular-nums tracking-[0.08em] text-faint">
+                                <span className="mt-1 font-mono text-[8px] tabular-nums tracking-[0.04em] text-faint sm:text-[9px] sm:tracking-[0.08em]">
                                     {tokenId(t)}
                                 </span>
                             </motion.span>

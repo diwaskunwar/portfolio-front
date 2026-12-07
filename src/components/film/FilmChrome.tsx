@@ -59,7 +59,7 @@ export const Letterbox = () => {
     return (
         <div
             aria-hidden="true"
-            className="theme-dark pointer-events-none fixed inset-0 z-30 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/75 sm:text-[11px]"
+            className="theme-dark pointer-events-none fixed inset-0 z-30 font-mono text-[9px] uppercase tracking-[0.12em] text-foreground/75 sm:text-[11px] sm:tracking-[0.22em]"
         >
             <motion.div
                 style={{ y: top }}

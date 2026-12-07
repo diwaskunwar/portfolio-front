@@ -122,7 +122,7 @@ const Hero = () => {
             {/* Poster header: what is playing, and who is in it right now. */}
             <motion.div
               variants={item}
-              className="flex items-center justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.28em] sm:text-xs"
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] sm:text-xs sm:tracking-[0.28em]"
             >
               <span className="flex items-center gap-3 text-ember">
                 <Play size={12} className="fill-current" aria-hidden="true" />
@@ -147,7 +147,7 @@ const Hero = () => {
             >
               <motion.p
                 variants={item}
-                className="font-mono text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-xs"
+                className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground sm:text-xs sm:tracking-[0.42em]"
               >
                 An AI / ML engineer&rsquo;s story in five acts
               </motion.p>
@@ -156,7 +156,7 @@ const Hero = () => {
                   surname is set in outline, the way a poster splits a title. */}
               <h1
                 aria-label={name}
-                className="mt-4 text-[clamp(3rem,8vw,7.75rem)] font-semibold uppercase leading-[0.84] tracking-[-0.055em] text-foreground"
+                className="mt-4 text-[clamp(3.5rem,16vw,6rem)] font-semibold uppercase leading-[0.84] tracking-[-0.055em] text-foreground lg:text-[clamp(3rem,8vw,7.75rem)]"
               >
                 {words.map((w, i) => (
                   <span key={w} aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
@@ -178,7 +178,7 @@ const Hero = () => {
 
               {/* The matrix behind the arcs, beside the numbers. */}
               <motion.div variants={item} className="mt-7 flex flex-col gap-8 sm:flex-row sm:items-end sm:gap-10">
-              <AttentionMatrix attn={attn} className="shrink-0" />
+              <AttentionMatrix attn={attn} className="hidden shrink-0 sm:block" />
               <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 xl:grid-cols-4">
                 {STATS.map(({ label, ...count }, i) => (
                   <li key={label} className="border-l border-border pl-4">
@@ -231,7 +231,7 @@ const Hero = () => {
             <motion.div variants={item} className="lg:col-span-5">
               <div
                 ref={portraitRef}
-                className="group/portrait relative mx-auto w-full max-w-[400px] xl:max-w-[440px]"
+                className="group/portrait relative mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[400px] xl:max-w-[440px]"
                 onPointerEnter={() => setPortraitHovered(true)}
                 onPointerLeave={() => setPortraitHovered(false)}
               >
