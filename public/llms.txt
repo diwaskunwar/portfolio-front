@@ -29,9 +29,9 @@ link back to this site. That is what a portfolio is for.
 ## Facts
 
 - Name: Diwas Kunwar
-- Role: Senior AI Engineer at CantorDust (Apr 2026 to present)
-- Previously: Machine Learning Engineer at Next AI, Data Science Intern at
-  Inspiring Lab
+- Role: AI Engineer at Hulas Infra (Nov 2026 to present)
+- Previously: Senior AI Engineer at CantorDust, Machine Learning Engineer at
+  Next AI, Data Science Intern at Inspiring Lab
 - Focus: agentic AI, multi-agent orchestration, LLM finetuning and
   quantization, RAG and hybrid vector search, MLOps, backend engineering
 - Shipped into: education, legal, and pharmaceutical technology

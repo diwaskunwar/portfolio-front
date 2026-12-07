@@ -14,6 +14,9 @@ import Container from '@/components/common/Container';
 import BlockPortrait, { type PortraitPhase } from '@/components/effects/BlockPortrait';
 import MagneticLink from '@/components/common/MagneticLink';
 import Strike from '@/components/common/Strike';
+import WordCycle from '@/components/common/WordCycle';
+import CountUp from '@/components/common/CountUp';
+import ShippedMarquee from '@/components/common/ShippedMarquee';
 import RenderTerminal from '@/components/effects/RenderTerminal';
 import { useIsBooted } from '@/lib/bootState';
 import { scrollToSection } from '@/lib/scrollToSection';
@@ -31,9 +34,22 @@ const SOCIALS = [
    shipped-work section derives from its own list — if a product is added
    there, update them here too. */
 const PROOF = [
-  { value: '6', label: 'platforms in production' },
-  { value: '3', label: 'regulated industries' },
-  { value: '4', label: 'live, open them yourself' },
+  { to: 5, suffix: '+', label: 'LLMs finetuned & deployed' },
+  { to: 6, label: 'platforms in production' },
+  { to: 4, label: 'industries shipped into' },
+  { to: 35, prefix: '~', suffix: '%', label: 'retrieval precision gain' },
+] as const satisfies readonly { to: number; prefix?: string; suffix?: string; label: string }[];
+
+/* What follows "I build". Range on purpose: one fixed claim would pin the
+   page to a single niche. The last phrase is the thesis and is the one shown
+   when motion is reduced. */
+const BUILDS = [
+  'AI products people actually use.',
+  'LLMs that know your business.',
+  'agents that do the work.',
+  'search that cites its sources.',
+  'backends that hold under load.',
+  'things that stay alive.',
 ] as const;
 
 const REST_CLARITY = 0.7;
@@ -130,8 +146,21 @@ const Hero = () => {
             variants={item}
             className="relative flex items-baseline justify-between gap-6 pb-4 pr-14 can-hover:md:pr-0"
           >
-            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-foreground sm:text-xs">
-              AI / ML Engineer
+            <span className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-foreground sm:text-xs">
+              {current && (
+                <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inset-0 rounded-full bg-ember animate-live-ping motion-reduce:hidden" />
+                  <span className="relative h-2 w-2 rounded-full bg-ember" />
+                </span>
+              )}
+              {current ? (
+                <span>
+                  <span className="sr-only">Now: </span>
+                  {current.title} <span className="text-ember">@</span> {current.name}
+                </span>
+              ) : (
+                'AI / ML Engineer'
+              )}
             </span>
 
             {/* Location only. A ticking clock sat here briefly and was cut:
@@ -204,9 +233,10 @@ const Hero = () => {
                   this array. */}
               <motion.p
                 variants={item}
-                className="mt-4 text-[clamp(1.25rem,3.2vw,2rem)] font-medium leading-[1.15] tracking-[-0.03em] text-foreground md:mt-5"
+                className="mt-4 text-[clamp(1.5rem,4vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.035em] text-foreground md:mt-5"
               >
-                I <Strike from={['code']} to="build" /> things that stay alive.
+                I <Strike from={['code']} to="build" />
+                <WordCycle phrases={BUILDS} className="text-ember" />
               </motion.p>
 
               {/* Lead, in plain English. Non-technical readers could not tell
@@ -229,9 +259,8 @@ const Hero = () => {
                 variants={item}
                 className="mt-7 max-w-[46ch] text-base leading-relaxed text-muted-foreground md:mt-9 md:text-lg 3xl:text-xl"
               >
-                Software that answers legal questions with its sources, catches
-                the wrong number in a drug filing, and teaches a language by
-                listening.
+                Model, data, backend, and the product people open. End to end,
+                shipped into education, law, pharma, and now enterprise.
               </motion.p>
 
               {/* The five-second read, set as a stat bar rather than a line
@@ -241,17 +270,22 @@ const Hero = () => {
 
                   Ruled columns rather than another hairline card grid: the
                   capability strip lower down is already one of those, and two
-                  of the same object in one hero reads as a template. Fixed at
-                  three columns so nothing wraps into a ragged second line. */}
+                  of the same object in one hero reads as a template. Four
+                  columns, or an even two-by-two on phones, so nothing wraps
+                  into a ragged second line. */}
               <motion.ul
                 variants={item}
-                className="mt-8 grid grid-cols-3 divide-x divide-border md:mt-9"
+                className="mt-8 grid grid-cols-2 gap-y-6 sm:grid-cols-4 sm:divide-x sm:divide-border md:mt-9"
               >
-                {PROOF.map(({ value, label }, i) => (
-                  <li key={label} className={i === 0 ? 'pr-4' : 'px-4 last:pr-0'}>
-                    <span className="block font-mono text-3xl font-medium leading-none tracking-[-0.04em] text-foreground md:text-4xl">
-                      {value}
-                    </span>
+                {PROOF.map(({ label, ...count }, i) => (
+                  <li key={label} className={i === 0 ? 'pr-4' : 'pr-4 sm:pl-4 sm:last:pr-0'}>
+                    <CountUp
+                      to={count.to}
+                      prefix={'prefix' in count ? count.prefix : ''}
+                      suffix={'suffix' in count ? count.suffix : ''}
+                      duration={1.4}
+                      className="block font-mono text-3xl font-medium leading-none tracking-[-0.04em] text-ember md:text-4xl"
+                    />
                     <span className="mt-2.5 block text-[11.5px] leading-snug text-muted-foreground md:text-xs">
                       {label}
                     </span>
@@ -273,7 +307,7 @@ const Hero = () => {
                     // section mounts lazily, so a native anchor jump can miss.
                     if (scrollToSection('professional-journey')) e.preventDefault();
                   }}
-                  className="group inline-flex items-center justify-center whitespace-nowrap rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground"
+                  className="group inline-flex items-center justify-center whitespace-nowrap rounded-full bg-ember px-7 py-3.5 text-sm font-semibold text-ember-foreground shadow-[0_0_40px_-8px_hsl(var(--ember)/0.6)]"
                 >
                   Walk my journey
                   <ArrowRight
@@ -338,7 +372,7 @@ const Hero = () => {
             {/* ---------------- Right: portrait + readout ---------------- */}
             <motion.div
               variants={item}
-              className="relative mx-auto w-full max-w-[300px] xs:max-w-[340px] md:col-span-5 md:ml-auto md:mr-0 xl:max-w-[380px] 3xl:max-w-[420px]"
+              className="relative isolate mx-auto w-full max-w-[300px] xs:max-w-[340px] md:col-span-5 md:ml-auto md:mr-0 xl:max-w-[380px] 3xl:max-w-[420px]"
             >
               {/* One hover region covering the image and its readout, so the
                   canvas and the CSS-driven meter respond to the same pointer. */}
@@ -348,6 +382,12 @@ const Hero = () => {
                 onPointerEnter={() => setPortraitHovered(true)}
                 onPointerLeave={() => setPortraitHovered(false)}
               >
+                {/* Static ember glow behind the portrait. One gradient, painted
+                    once, so it costs nothing per frame. */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(closest-side,hsl(var(--ember)/0.22),transparent)] blur-2xl"
+                />
                 <div className="relative aspect-square overflow-hidden rounded-lg border border-border bg-background">
                   {/* Held until the boot overlay lifts, so the blocks are seen
                       stacking rather than finishing behind the terminal. */}
@@ -368,7 +408,10 @@ const Hero = () => {
 
               {current && (
                 <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-border pt-3.5">
-                  <span className="label-mono shrink-0">Currently</span>
+                  <span className="label-mono flex shrink-0 items-center gap-2">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ember" />
+                    Currently
+                  </span>
                   <p className="text-right text-sm leading-snug text-foreground">
                     {current.title}
                     <span className="mx-2 text-border">/</span>
@@ -379,6 +422,9 @@ const Hero = () => {
             </motion.div>
           </div>
 
+          <motion.div variants={item} className="mt-12 md:mt-16">
+            <ShippedMarquee />
+          </motion.div>
         </motion.div>
       </Container>
     </Section>

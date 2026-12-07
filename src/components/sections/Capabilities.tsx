@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import StatusTicker from '@/components/effects/StatusTicker';
+import { trackSpotlight } from '@/lib/spotlight';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -106,13 +107,15 @@ const Capabilities = () => {
                                 ease: EASE,
                                 delay: reduce ? 0 : i * 0.05,
                             }}
-                            className="group/cap flex items-start gap-3 bg-background p-4 transition-colors duration-300 hover:bg-surface xs:p-5 md:p-6 xl:p-7"
+                            onPointerMove={trackSpotlight}
+                            className="group/cap relative flex items-start gap-3 bg-background p-4 transition-colors duration-300 hover:bg-surface xs:p-5 md:p-6 xl:p-7"
                         >
+                            <span aria-hidden="true" className="spotlight group-hover/cap:opacity-100" />
                             <span
                                 aria-hidden="true"
-                                className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-faint transition-all duration-300 group-hover/cap:scale-150 group-hover/cap:bg-foreground"
+                                className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-faint transition-all duration-300 group-hover/cap:scale-150 group-hover/cap:bg-ember"
                             />
-                            <div className="min-w-0">
+                            <div className="relative min-w-0">
                                 <p className="font-mono text-[11.5px] uppercase leading-snug tracking-[0.08em] text-muted-foreground transition-colors duration-300 group-hover/cap:text-foreground">
                                     {term}
                                 </p>

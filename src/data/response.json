@@ -24,6 +24,23 @@
   "experience": {
     "companies": [
       {
+        "name": "Hulas Infra",
+        "title": "AI Engineer",
+        "employmentType": "Full-time",
+        "location": "Kathmandu, Nepal",
+        "dateRange": {
+          "start": {
+            "month": 11,
+            "year": 2026
+          },
+          "end": null
+        },
+        "logo": "",
+        "companyUrl": "https://hulasinfra.com/",
+        "companySize": "",
+        "industry": "Information Technology"
+      },
+      {
         "name": "Cantor Dust Analytics Pvt Ltd",
         "title": "AI/ML Engineer",
         "employmentType": "Full-time",
@@ -33,7 +50,10 @@
             "month": 3,
             "year": 2026
           },
-          "end": null
+          "end": {
+            "month": 10,
+            "year": 2026
+          }
         },
         "logo": "",
         "companyUrl": "",

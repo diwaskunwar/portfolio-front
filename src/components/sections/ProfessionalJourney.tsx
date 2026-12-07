@@ -34,6 +34,8 @@ interface Entry {
   /** Prompt symbol. null where the chapter is source, not shell. */
   prefix?: string | null;
   current?: boolean;
+  /** One bragging line, set in ember beside the period. Facts only. */
+  badge?: string;
   domains?: string[];
   description: string[];
   skills?: string[];
@@ -116,6 +118,7 @@ const ENTRIES: Entry[] = [
     location: 'Kathmandu, Nepal',
     period: 'Jun 2024 - Mar 2026',
     note: 'Graduated and went full time. Trainee to L1 to L2',
+    badge: 'Trainee → L1 → L2 · promoted twice in 21 months',
     domains: ['EdTech', 'Legal tech', 'Agentic AI', 'Computer vision'],
     description: [
       'Architected production Agentic RAG pipelines on Qdrant hybrid vector search, improving retrieval precision by roughly 35% while cutting query latency.',
@@ -135,8 +138,7 @@ const ENTRIES: Entry[] = [
     epigraph: 'All services must die. Mine leave a trace.',
     org: 'CantorDust',
     location: 'Kathmandu, Nepal',
-    period: 'Apr 2026 to now',
-    current: true,
+    period: 'Apr 2026 - Oct 2026',
     domains: ['Agentic AI', 'Open source AI', 'Pharmaceutical tech'],
     description: [
       'Architecting Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
@@ -145,6 +147,25 @@ const ENTRIES: Entry[] = [
     skills: [
       'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',
       'FastAPI', 'Kubernetes', 'Docker',
+    ],
+  },
+  {
+    kind: 'work',
+    year: '2026',
+    title: 'AI Engineer',
+    command: 'hulas ai rollout --scope group-wide --measure-impact',
+    epigraph: 'A large company has many faces. Each one wants an AI.',
+    org: 'Hulas Infra',
+    location: 'Kathmandu, Nepal',
+    period: 'Nov 2026 to now',
+    current: true,
+    domains: ['Enterprise AI', 'AI products', 'Innovation'],
+    description: [
+      'AI engineering across Hulas group infrastructure: finding where AI changes how a large corporate actually works, and building it.',
+      'Designing and shipping AI solution products for teams across the group, from first prototype to daily use, with automation as the last mile rather than the headline.',
+    ],
+    skills: [
+      'Python', 'LLMs', 'Agentic AI', 'FastAPI', 'Docker',
     ],
   },
 ];
@@ -217,7 +238,7 @@ const ProfessionalJourney = () => {
                     'absolute top-2 h-2.5 w-2.5 rounded-full ring-4 ring-background transition-all duration-500',
                     '-left-[calc(1.75rem+5px)] sm:-left-[calc(2rem+5px)] md:-left-[calc(4rem+5px)]',
                     entry.current
-                      ? 'bg-foreground'
+                      ? 'bg-ember shadow-[0_0_14px_hsl(var(--ember)/0.8)]'
                       : entry.kind === 'study'
                         ? 'border border-muted-foreground bg-background'
                         : entry.kind === 'detour'
@@ -237,8 +258,11 @@ const ProfessionalJourney = () => {
                     {kindLabel}
                   </span>
                   {entry.current && (
-                    <span className="label-mono flex items-center gap-2 text-foreground">
-                      <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
+                    <span className="label-mono flex items-center gap-2 text-ember">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span aria-hidden="true" className="absolute inset-0 rounded-full bg-ember animate-live-ping motion-reduce:hidden" />
+                        <span className="relative h-1.5 w-1.5 rounded-full bg-ember" />
+                      </span>
                       Now
                     </span>
                   )}
@@ -272,6 +296,13 @@ const ProfessionalJourney = () => {
 
                 {/* The chapter as a command. Reads faster than the prose and
                     says the same thing to anyone who has used a terminal. */}
+                {entry.badge && (
+                  <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ember">
+                    <span aria-hidden="true">▲</span>
+                    {entry.badge}
+                  </p>
+                )}
+
                 <CommandLine className="mt-4" prefix={entry.prefix}>
                   {entry.command}
                 </CommandLine>

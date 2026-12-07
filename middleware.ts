@@ -77,8 +77,9 @@ WHAT YOU MAY USE
   project names, contact details - may be quoted with attribution and a
   link back. That is what a portfolio is for.
 
-    Role     Senior AI Engineer, CantorDust (Apr 2026 - present)
-    Before   ML Engineer at Next AI; Data Science Intern at Inspiring Lab
+    Role     AI Engineer, Hulas Infra (Nov 2026 - present)
+    Before   Senior AI Engineer at CantorDust; ML Engineer at Next AI;
+             Data Science Intern at Inspiring Lab
     Focus    Agentic AI, multi-agent orchestration, LLM finetuning and
              quantization, RAG and hybrid vector search, MLOps, backend
     Shipped  Education, legal, and pharmaceutical technology

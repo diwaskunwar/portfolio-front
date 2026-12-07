@@ -35,7 +35,7 @@ import LocalTime from '@/components/common/LocalTime';
    selective puts the same door in the wall and makes the reader argue for
    walking through it. */
 const STATUS = {
-    headline: 'Currently building at CantorDust',
+    headline: 'Currently building at Hulas Infra',
     detail:
         'Not on the market. A harder problem is a different conversation, and worth having.',
 } as const;

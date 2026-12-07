@@ -13,6 +13,7 @@ import SectionHeader from '@/components/common/SectionHeader';
 import CommandLine from '@/components/common/CommandLine';
 import Reveal from '@/components/common/Reveal';
 import CountUp from '@/components/common/CountUp';
+import { trackSpotlight } from '@/lib/spotlight';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -29,6 +30,8 @@ interface Product {
   command: string;
   stack: string[];
   url?: string;
+  /** The headline number, read before any prose. Only what the copy below already states. */
+  impact?: { value: string; label: string };
 }
 
 /* The three industries the work actually shipped into. */
@@ -61,6 +64,7 @@ const FLAGSHIP: Product = {
   scope: 'Regulatory dossiers, end to end, under audit',
   stack: ['Python', 'Hermes Agent', 'LLMs', 'FastAPI'],
   url: 'https://dolpo.ai/',
+  impact: { value: '0', label: 'hallucinated figures in compliance reports' },
 };
 
 const MAJOR: Product[] = [
@@ -76,6 +80,7 @@ const MAJOR: Product[] = [
     scope: 'National legal corpus, citation-verified answers',
     stack: ['LangChain', 'Agentic RAG', 'Qdrant', 'LLMs'],
     url: 'https://lex.nextai.asia/',
+    impact: { value: '4', label: 'bodies of law, every answer cited' },
   },
   {
     name: 'EKO',
@@ -89,6 +94,7 @@ const MAJOR: Product[] = [
     scope: 'Real-time tool calling across live business systems',
     stack: ['LlamaIndex', 'Qdrant', 'FastAPI', 'Microservices'],
     url: 'https://eko.nextai.asia/',
+    impact: { value: '3', label: 'business domains, one agent' },
   },
 ];
 
@@ -103,6 +109,7 @@ const SUPPORTING: Product[] = [
     scope:
       'Speech, vision and text in one real-time loop, shipped as the AI layer of a larger platform',
     stack: ['LLMs', 'ASR', 'TTS', 'Computer vision'],
+    impact: { value: '3', label: 'modalities in one real-time loop' },
   },
   {
     name: 'AROMA',
@@ -125,6 +132,7 @@ const SUPPORTING: Product[] = [
     scope:
       'Runs on the edge with no third-party API in the path, shipped inside a larger backend',
     stack: ['MediaPipe', 'OpenCV', 'Python'],
+    impact: { value: '0', label: 'third-party APIs in the path' },
   },
 ];
 
@@ -202,9 +210,9 @@ const LiveTag: React.FC<{ host: string }> = ({ host }) => (
     <span className="relative flex h-1.5 w-1.5 shrink-0">
       <span
         aria-hidden="true"
-        className="absolute inset-0 rounded-full bg-foreground animate-live-ping motion-reduce:hidden"
+        className="absolute inset-0 rounded-full bg-ember animate-live-ping motion-reduce:hidden"
       />
-      <span className="relative h-1.5 w-1.5 rounded-full bg-foreground" />
+      <span className="relative h-1.5 w-1.5 rounded-full bg-ember" />
     </span>
     Live
     <span aria-hidden="true" className="h-3 w-px bg-border" />
@@ -235,6 +243,7 @@ const Card: React.FC<{
       // cursor with a little weight feels physical, an eased one feels timed.
       whileHover={reduce || !product.url ? undefined : { y: -6 }}
       transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+      onPointerMove={trackSpotlight}
       className={[
         'group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface/60 transition-colors duration-300',
         product.url ? 'hover:border-foreground/30 hover:bg-surface-raised' : '',
@@ -247,6 +256,8 @@ const Card: React.FC<{
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-foreground transition-transform duration-700 ease-swift group-hover:scale-x-100 motion-reduce:hidden"
       />
+
+      <span aria-hidden="true" className="spotlight group-hover:opacity-100" />
 
       {featured && !reduce && <Watermark target={cardRef} />}
 
@@ -279,6 +290,24 @@ const Card: React.FC<{
           {product.name}
         </motion.h3>
       </span>
+
+      {/* Outcome first: the number is the claim, the prose below backs it. */}
+      {product.impact && (
+        <motion.p
+          variants={reduce ? undefined : partVariants}
+          className="relative mt-4 flex items-baseline gap-3"
+        >
+          <span
+            className={[
+              'font-mono font-medium leading-none tracking-[-0.04em] text-ember',
+              featured ? 'text-5xl md:text-6xl' : 'text-4xl',
+            ].join(' ')}
+          >
+            {product.impact.value}
+          </span>
+          <span className="label-mono max-w-[22ch] leading-snug">{product.impact.label}</span>
+        </motion.p>
+      )}
 
       {/* Who it was built for, and whether it is serving traffic. This is the
           line that separates a shipped product from a weekend repository. */}
