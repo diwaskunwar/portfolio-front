@@ -12,10 +12,10 @@ import { useProfile } from '@/store/ProfileContext';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import MagneticLink from '@/components/common/MagneticLink';
-import Strike from '@/components/common/Strike';
-import WordCycle from '@/components/common/WordCycle';
 import CountUp from '@/components/common/CountUp';
 import Scramble from '@/components/film/Scramble';
+import { AttentionLine, AttentionMatrix } from '@/components/film/Attention';
+import { useAttention } from '@/components/film/attentionModel';
 import BlockPortrait, { type PortraitPhase } from '@/components/effects/BlockPortrait';
 import RenderTerminal from '@/components/effects/RenderTerminal';
 import { Brackets, Timecode } from '@/components/film/FilmChrome';
@@ -41,18 +41,6 @@ const STATS = [
   { to: 35, prefix: '~', suffix: '%', label: 'Retrieval precision gain' },
 ] as const satisfies readonly { to: number; prefix?: string; suffix?: string; label: string }[];
 
-/* What follows "I build". Range on purpose: one fixed claim would pin the
-   page to a single niche. The last phrase is the thesis and is the one shown
-   when motion is reduced. */
-const BUILDS = [
-  'AI products people actually use.',
-  'LLMs that know your business.',
-  'agents that do the work.',
-  'search that cites its sources.',
-  'models small enough to ship.',
-  'things that stay alive.',
-] as const;
-
 /* Billing block, derived from the data so it cannot drift from the film. */
 const STUDIOS = [...new Set(ENTRIES.filter((e) => e.kind === 'work').map((e) => e.org))].reverse();
 const FEATURING = ALL.map((p) => p.name);
@@ -73,9 +61,13 @@ const Hero = () => {
   const portraitRef = useRef<HTMLDivElement>(null);
   const [renderPhase, setRenderPhase] = useState<PortraitPhase>('first');
   const [portraitHovered, setPortraitHovered] = useState(false);
+  const attn = useAttention();
 
   const { scrollYProgress: exit } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-  const dollyScale = useTransform(exit, [0, 1], [1, 1.3]);
+  /* Only the title column moves with the camera; the whole frame just
+     fades. Scaling everything (canvas, glow, overlays) every scroll frame
+     was the costliest thing on the page. */
+  const dollyScale = useTransform(exit, [0, 1], [1, 1.25]);
   const dollyOpacity = useTransform(exit, [0, 0.7], [1, 0]);
 
   const container: Variants = {
@@ -83,8 +75,8 @@ const Hero = () => {
     show: { transition: { staggerChildren: reduce ? 0 : 0.07, delayChildren: 0.1 } },
   };
   const item: Variants = {
-    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 18, filter: 'blur(6px)' },
-    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE } },
+    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 18 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
   };
   const word: Variants = {
     hidden: reduce ? { y: '0%' } : { y: '108%' },
@@ -113,19 +105,19 @@ const Hero = () => {
       {/* Key light. One ember wash from the right, where the portrait sits. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_60%_at_78%_50%,hsl(var(--ember)/0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_55%_at_78%_50%,hsl(var(--ember)/0.14),transparent_70%)]"
       />
 
       <motion.div
-        style={reduce ? undefined : { scale: dollyScale, opacity: dollyOpacity }}
-        className="relative flex min-h-[100svh] origin-[30%_45%] flex-col will-change-transform"
+        style={reduce ? undefined : { opacity: dollyOpacity }}
+        className="relative flex min-h-[100svh] flex-col"
       >
         <Container className="flex w-full flex-1 flex-col">
           <motion.div
             variants={container}
             initial="hidden"
             animate={booted ? 'show' : 'hidden'}
-            className="flex flex-1 flex-col pb-10 pt-[12vh] md:pt-[13vh]"
+            className="flex flex-1 flex-col pb-[10vh] pt-[11vh]"
           >
             {/* Poster header: what is playing, and who is in it right now. */}
             <motion.div
@@ -148,8 +140,11 @@ const Hero = () => {
               )}
             </motion.div>
 
-            <div className="my-auto grid items-center gap-10 py-10 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-7">
+            <div className="my-auto grid items-center gap-10 py-6 lg:grid-cols-12 lg:gap-10">
+            <motion.div
+              style={reduce ? undefined : { scale: dollyScale }}
+              className="origin-[20%_50%] will-change-transform lg:col-span-7"
+            >
               <motion.p
                 variants={item}
                 className="font-mono text-[11px] uppercase tracking-[0.42em] text-muted-foreground sm:text-xs"
@@ -161,7 +156,7 @@ const Hero = () => {
                   surname is set in outline, the way a poster splits a title. */}
               <h1
                 aria-label={name}
-                className="mt-5 text-[clamp(3.25rem,10vw,9.5rem)] font-semibold uppercase leading-[0.84] tracking-[-0.055em] text-foreground"
+                className="mt-4 text-[clamp(3rem,8vw,7.75rem)] font-semibold uppercase leading-[0.84] tracking-[-0.055em] text-foreground"
               >
                 {words.map((w, i) => (
                   <span key={w} aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
@@ -175,36 +170,34 @@ const Hero = () => {
                 ))}
               </h1>
 
-              <motion.p
-                variants={item}
-                className="mt-8 max-w-3xl text-[clamp(1.5rem,3.6vw,2.6rem)] font-medium leading-[1.1] tracking-[-0.035em] text-foreground"
-              >
-                I <Strike from={['code']} to="build" />
-                <WordCycle phrases={BUILDS} className="text-ember" />
-              </motion.p>
+              {/* The tagline as a transformer reads it: tokens, and attention
+                  arcs from the focused token to the words it attends to. */}
+              <motion.div variants={item} className="-mt-6 max-w-4xl">
+                <AttentionLine attn={attn} />
+              </motion.div>
 
-              {/* The numbers, plain: big figure, small label, hairline between. */}
-              <motion.ul
-                variants={item}
-                className="mt-10 grid max-w-2xl grid-cols-2 gap-y-6 sm:grid-cols-4 sm:divide-x sm:divide-border"
-              >
+              {/* The matrix behind the arcs, beside the numbers. */}
+              <motion.div variants={item} className="mt-7 flex flex-col gap-8 sm:flex-row sm:items-end sm:gap-10">
+              <AttentionMatrix attn={attn} className="shrink-0" />
+              <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-4 xl:grid-cols-4">
                 {STATS.map(({ label, ...count }, i) => (
-                  <li key={label} className={i === 0 ? 'pr-5' : 'pr-5 sm:pl-5'}>
+                  <li key={label} className="border-l border-border pl-4">
                     <CountUp
                       to={count.to}
                       prefix={'prefix' in count ? count.prefix : ''}
                       suffix={'suffix' in count ? count.suffix : ''}
                       duration={1.4}
-                      className="block font-mono text-3xl font-medium leading-none tracking-[-0.04em] text-ember md:text-4xl"
+                      className="block font-mono text-2xl font-medium leading-none tracking-[-0.04em] text-ember md:text-3xl"
                     />
                     <span className="mt-2.5 block text-[12px] leading-snug text-muted-foreground md:text-[13px]">
                       {label}
                     </span>
                   </li>
                 ))}
-              </motion.ul>
+              </ul>
+              </motion.div>
 
-              <motion.div variants={item} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <motion.div variants={item} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                 <MagneticLink
                   href="#manifesto"
                   onClick={(e) => {
@@ -231,7 +224,7 @@ const Hero = () => {
                   Résumé
                 </a>
               </motion.div>
-            </div>
+            </motion.div>
 
             {/* Key art: the block portrait on a camera monitor. One hover
                 region covers image and log, so both answer the same pointer. */}
@@ -245,7 +238,7 @@ const Hero = () => {
                 {/* Ember key light behind the monitor. */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-20 -z-10 rounded-full bg-[radial-gradient(closest-side,hsl(var(--ember)/0.22),transparent)] blur-2xl"
+                  className="pointer-events-none absolute -inset-20 -z-10 rounded-full bg-[radial-gradient(closest-side,hsl(var(--ember)/0.2),transparent)] blur-2xl"
                 />
                 {/* Monitor header. */}
                 <div aria-hidden="true" className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
@@ -255,7 +248,7 @@ const Hero = () => {
                   </span>
                   <Timecode className="tabular-nums" />
                 </div>
-                <div className="relative p-2.5">
+                <div className="theme-dark relative p-2.5">
                   <Brackets className="border-ember/60" />
                   <div className="relative aspect-square overflow-hidden rounded-[4px] bg-background">
                     <BlockPortrait
@@ -268,9 +261,10 @@ const Hero = () => {
                       onPhase={setRenderPhase}
                       className="h-full w-full"
                     />
-                    {/* Grade: ember lift in the shadows, vignette at the edges. */}
+                    {/* Grade: a plain ember wash and a vignette. No blend mode, which
+                        would force the browser to recomposite on every frame. */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,hsl(240_6%_4%/0.55))]" />
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ember/10 mix-blend-color" />
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ember/[0.07]" />
                     {/* Framing guides: thirds. */}
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/portrait:opacity-100">
                       <span className="absolute inset-y-0 left-1/3 w-px bg-foreground/20" />
@@ -280,7 +274,7 @@ const Hero = () => {
                     </div>
                   </div>
                 </div>
-                <div className="mt-3">
+                <div className="theme-dark mt-3">
                   <RenderTerminal phase={renderPhase} hovered={portraitHovered} />
                 </div>
               </div>

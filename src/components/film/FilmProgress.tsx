@@ -71,7 +71,9 @@ const FilmProgress = () => {
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 60, opacity: 0 }}
                     transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-4 rounded-full border border-foreground/15 bg-[hsl(240_6%_6%)] px-5 py-3 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.8)] sm:inset-x-auto sm:left-1/2 sm:w-[min(720px,92vw)] sm:-translate-x-1/2"
+                    /* Centred by its own margins: Framer owns `transform`, so a Tailwind
+                       translate would be overwritten by the slide-in. */
+                    className="theme-dark fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-[720px] items-center gap-4 rounded-full border border-foreground/15 bg-[hsl(240_6%_6%)] px-5 py-3 shadow-[0_10px_40px_-10px_rgb(0_0_0/0.5)]"
                 >
                     <span className="rec-blink h-2 w-2 shrink-0 rounded-full bg-ember" aria-hidden="true" />
                     <span className="w-36 shrink-0 truncate font-mono text-[11px] uppercase tracking-[0.16em] text-foreground sm:w-48 sm:text-xs">

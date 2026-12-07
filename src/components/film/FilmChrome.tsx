@@ -8,8 +8,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
  */
 export const FilmLayer = () => (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
-        <div className="film-vignette" />
-        <div className="film-scanlines" />
+        <div className="film-overlay" />
         <div className="film-grain" />
     </div>
 );
@@ -60,7 +59,7 @@ export const Letterbox = () => {
     return (
         <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-30 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/75 sm:text-[11px]"
+            className="theme-dark pointer-events-none fixed inset-0 z-30 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/75 sm:text-[11px]"
         >
             <motion.div
                 style={{ y: top }}

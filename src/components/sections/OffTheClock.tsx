@@ -57,7 +57,7 @@ const Sprockets = () => (
 
 /** One frame of the strip. */
 const Frame: React.FC<{ interest: Interest; i: number }> = ({ interest, i }) => (
-  <article className="group relative flex aspect-[4/3] w-[min(560px,82vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[6px] border border-foreground/10 bg-[hsl(240_6%_7%)] p-7 md:p-9">
+  <article className="theme-dark group relative flex aspect-[4/3] w-[min(560px,82vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[6px] border border-foreground/10 bg-[hsl(240_6%_7%)] p-7 md:p-9">
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_30%_20%,hsl(var(--ember)/0.10),transparent_70%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
@@ -123,7 +123,7 @@ const Strip = () => {
   return (
     <div ref={ref} style={{ height: `calc(100svh + ${travel}px)` }} className="relative">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
-        <div className="bg-black py-3">
+        <div className="theme-dark bg-black py-3">
           <Sprockets />
           <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-3 px-6 py-3 will-change-transform">
             {INTERESTS.map((interest, i) => (

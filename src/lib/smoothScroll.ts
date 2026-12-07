@@ -12,7 +12,7 @@ export const startSmoothScroll = () => {
     if (lenis || typeof window === 'undefined') return () => {};
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 
-    lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, smoothWheel: true, autoRaf: false });
+    lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, autoRaf: false });
     let frame = 0;
     const raf = (time: number) => {
         lenis?.raf(time);

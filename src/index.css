@@ -4,13 +4,16 @@
 
 /* ============================================================
    DESIGN TOKENS
-   Theme lock: dark only. Cool near-black neutrals, never #000.
+   Theme: dark. .theme-dark pins the screens inside the film dark.
    Accent lock: ember. One accent, whole page, nothing else.
    Radius lock: interactive = full pill, surfaces = 14px, chips = full.
    ============================================================ */
 
 @layer base {
   :root {
+    /* Dark: cool near-black neutrals, never #000. The same values are
+       repeated in .theme-dark below, which pins the physical screens dark
+       whatever the page theme is. */
     color-scheme: dark;
 
     /* Neutrals (cool ramp, off-black base) */
@@ -62,12 +65,70 @@
     --input: 240 5% 24%;
     --ring: 0 0% 100%;
 
+
     /* Radius lock */
     --radius: 14px;
 
     /* Provenance marker. Carried by any copy of this stylesheet, so a
        cloned site can be traced back to its source. Do not remove. */
     --origin: "dk-9f4c2a17-portfolio-origin";
+  }
+
+  /* Physical screens inside the film keep the dark grade: the demo
+     monitors, the terminal, the film strip, the clapperboard, the letterbox
+     and the loader. Anything inside resolves the dark tokens. */
+  .theme-dark {
+    color-scheme: dark;
+
+    /* Neutrals (cool ramp, off-black base) */
+    --background: 240 6% 4%;
+    --foreground: 240 6% 96%;
+
+    --surface: 240 5% 7%;
+    --surface-raised: 240 5% 10%;
+
+    --card: 240 5% 7%;
+    --card-foreground: 240 6% 96%;
+
+    --popover: 240 5% 7%;
+    --popover-foreground: 240 6% 96%;
+
+    --primary: 240 6% 96%;
+    --primary-foreground: 240 6% 4%;
+
+    --secondary: 240 5% 10%;
+    --secondary-foreground: 240 6% 96%;
+
+    --muted: 240 5% 12%;
+    /* Body copy on a near-black ground. 72% clears 9:1 against the base,
+       where the previous 64% sat closer to the AA floor and read washed out
+       on laptop panels at an angle. */
+    --muted-foreground: 240 5% 76%;
+    /* Genuinely decorative type: index numerals, tick marks, watermarks.
+       Given a token so it is never expressed as an opacity on text, which is
+       how the page ended up with /12 and /70 greys nobody could read.
+       Held above 4.5:1 anyway, because "decorative" kept turning out to mean
+       "small mono text someone still has to read". */
+    --faint: 240 5% 62%;
+
+    /* White is the structural accent: buttons, rings, rules. */
+    --accent: 0 0% 100%;
+    /* Ember is the one hue. It marks only what is live or worth bragging
+       about: the current role, the headline claim, the numbers, the primary
+       action. Spent anywhere else it stops meaning anything. */
+    --ember: 20 92% 58%;
+    --ember-foreground: 240 6% 4%;
+    --accent-foreground: 240 6% 4%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 240 6% 96%;
+
+    /* Hairlines carry all the grouping on this page, so they have to survive
+       a dimmed screen. 16% did not. */
+    --border: 240 5% 24%;
+    --input: 240 5% 24%;
+    --ring: 0 0% 100%;
+
   }
 }
 
@@ -339,41 +400,37 @@
    ============================================================ */
 
 .film-grain {
+  /* Only just larger than the viewport: the jitter moves it by under one
+     tile, so the edges never show, and the layer stays a fraction of the
+     size a 200% layer would be. Transform-only, so it never repaints. */
   position: fixed;
-  inset: -50%;
+  inset: -120px;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.05;
+  background-size: 220px 220px;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  will-change: transform;
   animation: film-grain 0.9s steps(6) infinite;
 }
 @keyframes film-grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-6%, 4%); }
-  40% { transform: translate(5%, -7%); }
-  60% { transform: translate(-3%, 8%); }
-  80% { transform: translate(7%, 2%); }
-  100% { transform: translate(0, 0); }
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-60px, 40px, 0); }
+  40% { transform: translate3d(50px, -70px, 0); }
+  60% { transform: translate3d(-30px, 80px, 0); }
+  80% { transform: translate3d(70px, 20px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
-.film-scanlines {
+
+/* Scanlines and vignette in one static layer: painted once, composited
+   thereafter. */
+.film-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.35;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    hsl(0 0% 0% / 0.18) 3px,
-    hsl(0 0% 0% / 0.18) 4px
-  );
-}
-
-.film-vignette {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 55%, hsl(240 6% 2% / 0.75) 100%);
+  background:
+    radial-gradient(ellipse at center, transparent 55%, hsl(240 6% 2% / 0.75) 100%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 3px, hsl(0 0% 0% / 0.06) 3px, hsl(0 0% 0% / 0.06) 4px);
 }
 
 .rec-blink { animation: rec-blink 1.2s steps(1) infinite; }

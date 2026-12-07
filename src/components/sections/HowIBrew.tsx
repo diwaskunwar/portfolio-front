@@ -5,8 +5,9 @@ import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import SectionHeader from '@/components/common/SectionHeader';
 import Reveal from '@/components/common/Reveal';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useTransform, type MotionValue } from 'framer-motion';
 import { PinnedStage } from '@/components/film/Pinned';
+import { seekStage } from '@/lib/seekStage';
 import { useWide } from '@/lib/useWide';
 
 /**
@@ -82,6 +83,81 @@ const Waveform = () => (
     </span>
 );
 
+const STAGE_ID = 'commentary-track';
+
+/** One chapter row: index, title, timecode, and its own progress line. A
+    button: picking a chapter scrolls the track to it. */
+const TrackRow: React.FC<{ j: number; current: number; progress: MotionValue<number> }> = ({ j, current, progress }) => {
+    const p = PRINCIPLES[j];
+    /* Mirrors PinnedStage's step maths, so the line fills across exactly the
+       stretch of scroll this remark is on screen. */
+    const fill = useTransform(progress, (v) => Math.min(1, Math.max(0, (v / 0.85) * PRINCIPLES.length - j)));
+    const on = j === current;
+    const done = j < current;
+    return (
+        <li>
+          <button
+            type="button"
+            onClick={() => seekStage(STAGE_ID, j, PRINCIPLES.length - 1)}
+            aria-current={on ? 'step' : undefined}
+            aria-label={`Chapter ${j + 1}: ${p.tag}`}
+            className={`relative block w-full overflow-hidden rounded-md text-left transition-colors duration-500 hover:bg-surface ${on ? 'bg-surface-raised' : ''}`}
+        >
+            <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-[3px] transition-colors duration-500 ${on ? 'bg-ember' : 'bg-transparent'}`}
+            />
+            <div className="grid grid-cols-[2.25rem_1fr_auto] items-center gap-3 px-4 py-3.5">
+                <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border font-mono text-[11px] transition-colors duration-500 ${
+                        on ? 'border-ember bg-ember text-ember-foreground' : done ? 'border-foreground/30 text-foreground/60' : 'border-border text-faint'
+                    }`}
+                >
+                    {on ? '▶' : done ? '✓' : String(j + 1).padStart(2, '0')}
+                </span>
+                <span className="min-w-0">
+                    <span
+                        className={`block truncate text-[15px] font-medium tracking-[-0.01em] transition-colors duration-500 md:text-base ${
+                            on ? 'text-foreground' : done ? 'text-foreground/55' : 'text-foreground/35'
+                        }`}
+                    >
+                        {p.tag}
+                    </span>
+                    <span
+                        className={`block truncate text-[12px] transition-colors duration-500 ${on ? 'text-muted-foreground' : 'text-foreground/25'}`}
+                    >
+                        {p.claim}
+                    </span>
+                </span>
+                <span className={`font-mono text-[11px] tabular-nums transition-colors duration-500 ${on ? 'text-ember' : 'text-faint'}`}>
+                    {timecodeOf(j)}
+                </span>
+            </div>
+            <div aria-hidden="true" className="mx-4 mb-2 h-[2px] overflow-hidden rounded-full bg-foreground/[0.07]">
+                <motion.div style={{ scaleX: fill }} className={`h-full origin-left ${on || done ? 'bg-ember' : 'bg-foreground/20'}`} />
+            </div>
+          </button>
+        </li>
+    );
+};
+
+/** The chapter list beside the commentary: where the track is, and what's left. */
+const TrackList: React.FC<{ current: number; progress: MotionValue<number> }> = ({ current, progress }) => (
+    <div className="lg:col-span-4">
+        <div className="mb-3 flex items-baseline justify-between px-1 font-mono text-[10px] uppercase tracking-[0.24em] text-faint">
+            <span>Chapters · {PRINCIPLES.length}</span>
+            <span className="tabular-nums">
+                {String(current + 1).padStart(2, '0')} / {String(PRINCIPLES.length).padStart(2, '0')}
+            </span>
+        </div>
+        <ol className="space-y-1">
+            {PRINCIPLES.map((q, j) => (
+                <TrackRow key={q.tag} j={j} current={current} progress={progress} />
+            ))}
+        </ol>
+    </div>
+);
+
 /**
  * The working principles, played as a director's commentary track. The
  * stage pins and each stretch of scroll cues the next remark: the claim is
@@ -106,8 +182,8 @@ const Commentary = () => {
         );
     }
     return (
-        <PinnedStage steps={PRINCIPLES.length - 1} perStep={42}>
-            {(step) => {
+        <PinnedStage id={STAGE_ID} steps={PRINCIPLES.length - 1} perStep={42}>
+            {(step, progress) => {
                 const i = Math.min(step, PRINCIPLES.length - 1);
                 const p = PRINCIPLES[i];
                 return (
@@ -120,33 +196,21 @@ const Commentary = () => {
                             <span className="tabular-nums text-foreground">{timecodeOf(i)}</span>
                         </div>
                         <div className="grid items-start gap-12 lg:grid-cols-12">
-                            <ol className="lg:col-span-4">
-                                {PRINCIPLES.map((q, j) => (
-                                    <li
-                                        key={q.tag}
-                                        className={`flex items-baseline gap-4 border-b border-border/60 py-3 transition-colors duration-300 ${
-                                            j === i ? 'text-foreground' : j < i ? 'text-foreground/40' : 'text-foreground/20'
-                                        }`}
-                                    >
-                                        <span className={`font-mono text-[11px] tabular-nums ${j === i ? 'text-ember' : ''}`}>{timecodeOf(j)}</span>
-                                        <span className="text-lg font-medium tracking-[-0.01em]">{q.tag}</span>
-                                    </li>
-                                ))}
-                            </ol>
+                            <TrackList current={i} progress={progress} />
                             <div className="relative min-h-[46svh] lg:col-span-8">
                                 <AnimatePresence mode="wait" initial={false}>
                                     <motion.div
                                         key={p.tag}
-                                        initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
-                                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                                        exit={{ opacity: 0, y: -30, filter: 'blur(8px)' }}
+                                        initial={{ opacity: 0, y: 30 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -30 }}
                                         transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                                     >
                                         <p className="text-[clamp(2rem,4.2vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.035em] text-foreground">
                                             “{p.claim}”
                                         </p>
                                         <p className="mt-10 max-w-2xl">
-                                            <span className="box-decoration-clone bg-black/75 px-2 py-1 text-lg leading-loose text-foreground/85 md:text-xl">
+                                            <span className="theme-dark box-decoration-clone bg-black/75 px-2 py-1 text-lg leading-loose text-foreground/85 md:text-xl">
                                                 {p.body}
                                             </span>
                                         </p>
