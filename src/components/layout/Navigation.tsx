@@ -3,7 +3,10 @@ import {
   Home,
   Briefcase,
   Rocket,
-  Code,
+  Sprout,
+  Network,
+  Clapperboard,
+  Film,
   FolderGit2,
   Github,
   Award,
@@ -17,19 +20,22 @@ import { cn } from '@/lib/utils';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { CHAPTERS, chapterLabel, type ChapterId } from '@/lib/chapters';
 
-/* Order mirrors the page: career, what shipped from it, how he works,
-   credentials, open source, the person, then the ask. */
+/* Order mirrors the page: the film (cold open, four acts, now showing,
+   credits), then the bonus features, then the post-credits ask. */
 const NAV_ITEMS = [
-  { id: 'hero', label: 'Home', icon: Home },
-  { id: 'professional-journey', label: 'How I Got Here', icon: Briefcase },
-  { id: 'shipped-work', label: 'What I Have Shipped', icon: Rocket },
-  { id: 'how-i-brew', label: 'How I Brew', icon: FlaskConical },
-  { id: 'technical-expertise', label: 'Technical Expertise', icon: Code },
-  { id: 'certificates', label: 'Certificates', icon: Award },
-  { id: 'projects', label: 'Open Source', icon: FolderGit2 },
-  { id: 'github-activity', label: 'GitHub Activity', icon: Github },
-  { id: 'off-the-clock', label: 'Away From The Terminal', icon: Coffee },
-  { id: 'get-in-touch', label: 'Get In Touch', icon: Send },
+  { id: 'hero', label: 'Cold Open', icon: Home },
+  { id: 'act-1', label: 'Act I · Origin', icon: Sprout },
+  { id: 'act-2', label: 'Act II · The Turn', icon: Briefcase },
+  { id: 'act-3', label: 'Act III · Production', icon: Rocket },
+  { id: 'act-4', label: 'Act IV · Scale', icon: Network },
+  { id: 'now-showing', label: 'Now Showing', icon: Clapperboard },
+  { id: 'credits', label: 'Credits', icon: Film },
+  { id: 'projects', label: 'Deleted Scenes', icon: FolderGit2 },
+  { id: 'github-activity', label: 'Dailies', icon: Github },
+  { id: 'certificates', label: 'Laurels', icon: Award },
+  { id: 'how-i-brew', label: "Director's Commentary", icon: FlaskConical },
+  { id: 'off-the-clock', label: 'Behind The Scenes', icon: Coffee },
+  { id: 'get-in-touch', label: 'Post-Credits · Contact', icon: Send },
 ] as const;
 
 /* Home is in the nav but is not a chapter, so the label lookup has to be

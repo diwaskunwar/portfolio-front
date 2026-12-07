@@ -60,11 +60,11 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
         {chapter && (
             <div className="mb-5 flex items-baseline justify-between gap-6 border-t border-border pt-4 md:mb-6 md:pt-5">
                 <span className="font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-foreground sm:text-xs">
-                    Chapter {chapterLabel(chapter)}
+                    {chapter === 'get-in-touch' ? 'Post-credits scene' : `Bonus feature ${chapterLabel(chapter)}`}
                 </span>
                 <span
                     className="label-faint tabular-nums"
-                    aria-label={`Chapter ${chapterNumber(chapter)} of ${CHAPTER_COUNT}`}
+                    aria-label={`Bonus feature ${chapterNumber(chapter)} of ${CHAPTER_COUNT}`}
                 >
                     {chapterLabel(chapter)} / {CHAPTER_COUNT}
                 </span>

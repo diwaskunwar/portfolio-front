@@ -1,6 +1,6 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Github, Linkedin, Mail, Download, ArrowUpRight, Hammer } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { Github, Linkedin, Mail, Download, ArrowUpRight } from 'lucide-react';
 import {
     EMAIL,
     EMAIL_URL,
@@ -67,8 +67,72 @@ const CHANNELS = [
     { href: EMAIL_URL, label: 'Email', handle: EMAIL, Icon: Mail },
 ] as const;
 
-const GetInTouch = () => {
+const STRIPES = 'repeating-linear-gradient(-60deg, hsl(240 6% 96%) 0 22px, hsl(240 6% 6%) 22px 44px)';
+
+const Field: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className }) => (
+    <div className={`border-foreground/15 p-4 md:p-5 ${className ?? ''}`}>
+        <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">{label}</p>
+        <div className="mt-2 text-lg font-medium tracking-[-0.01em] text-foreground md:text-xl">{children}</div>
+    </div>
+);
+
+const Clapperboard = () => {
     const reduce = useReducedMotion();
+    const ref = useRef<HTMLDivElement>(null);
+    const seen = useInView(ref, { once: true, amount: 0.6 });
+    const shut = reduce || seen;
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    return (
+        <Reveal className="mb-10 md:mb-12 xl:mb-14">
+            <div ref={ref} className="mx-auto max-w-4xl">
+                {/* Sticks. The top one hinges at the left and claps down. */}
+                <div className="relative h-12 md:h-14">
+                    <motion.div
+                        aria-hidden="true"
+                        initial={false}
+                        animate={{ rotate: shut ? 0 : -18 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 22, delay: reduce ? 0 : 0.35 }}
+                        style={{ backgroundImage: STRIPES, transformOrigin: '0% 100%' }}
+                        className="absolute inset-x-0 top-0 h-6 rounded-t-[4px] border border-foreground/20 md:h-7"
+                    />
+                    <div
+                        aria-hidden="true"
+                        style={{ backgroundImage: STRIPES, backgroundPosition: '22px 0' }}
+                        className="absolute inset-x-0 bottom-0 h-6 border border-foreground/20 md:h-7"
+                    />
+                </div>
+                {/* Board. */}
+                <motion.div
+                    initial={false}
+                    animate={shut && !reduce ? { boxShadow: ['0 0 0 0 hsl(var(--ember) / 0)', '0 0 60px 0 hsl(var(--ember) / 0.35)', '0 0 0 0 hsl(var(--ember) / 0)'] } : undefined}
+                    transition={{ duration: 0.9, delay: 0.45 }}
+                    className="grid grid-cols-2 divide-foreground/15 rounded-b-[6px] border border-t-0 border-foreground/20 bg-[hsl(240_6%_7%)] md:grid-cols-4"
+                >
+                    <Field label="Prod." className="col-span-2 border-b md:col-span-4">
+                        <span className="text-2xl md:text-4xl">The sequel <span className="text-ember">· your AI project</span></span>
+                    </Field>
+                    <Field label="Roll" className="border-b border-r">05</Field>
+                    <Field label="Scene" className="border-b md:border-r">Post-credits</Field>
+                    <Field label="Take" className="border-b border-r">1</Field>
+                    <Field label="Date" className="border-b">{today}</Field>
+                    <Field label="Director" className="border-b border-r md:col-span-2 md:border-b-0">Diwas Kunwar</Field>
+                    <Field label="On location · Kathmandu · UTC+05:45" className="border-b md:col-span-2 md:border-b-0">
+                        <span className="font-mono tabular-nums">
+                            <LocalTime />
+                        </span>
+                    </Field>
+                    <Field label="Status" className="col-span-2 border-t md:col-span-4">
+                        <span>{STATUS.headline}</span>
+                        <span className="mt-1.5 block text-[15px] font-normal text-muted-foreground md:text-base">{STATUS.detail}</span>
+                    </Field>
+                </motion.div>
+            </div>
+        </Reveal>
+    );
+};
+
+const GetInTouch = () => {
 
     return (
         <Section id="get-in-touch" className="py-10 sm:py-12 md:py-14 xl:py-16">
@@ -79,61 +143,17 @@ const GetInTouch = () => {
                     No form, no scheduling link, no recruiter in between.
                 </SectionHeader>
 
-                {/* A hammer that actually swings, rather than the pulsing dot
-                    that was here before. The dot was borrowed from status
-                    pages, where it means "the server is up" — fine as a signal
-                    of life, but it said nothing about what the life consists
-                    of. A hammer striking says "building" to a founder, an HR
-                    lead, and an engineer identically, with no vocabulary at
-                    all, and it is the same lucide stroke weight as every other
-                    icon on the page rather than a cartoon bolted on.
-
-                    Long rest between swings on purpose: a tool being used now
-                    and then reads as work, and something twitching constantly
-                    in the corner of the eye reads as a broken GIF. */}
-                <Reveal className="mb-10 md:mb-12 xl:mb-14">
-                    <div className="flex flex-col gap-8 rounded-lg border border-border p-7 sm:flex-row sm:items-center sm:justify-between md:p-10">
-                        <div className="flex items-start gap-4">
-                            <motion.span
-                                aria-hidden="true"
-                                className="mt-0.5 shrink-0 text-foreground"
-                                /* Pivot at the grip, not the icon's centre, so
-                                   the head travels and the handle stays put. */
-                                style={{ transformOrigin: '30% 75%' }}
-                                animate={reduce ? undefined : { rotate: [0, -42, 10, 0] }}
-                                transition={{
-                                    duration: 0.75,
-                                    times: [0, 0.4, 0.65, 1],
-                                    ease: 'easeInOut',
-                                    repeat: Infinity,
-                                    repeatDelay: 1.9,
-                                }}
-                            >
-                                <Hammer size={22} strokeWidth={1.5} />
-                            </motion.span>
-                            <div>
-                                <p className="text-xl font-medium tracking-[-0.02em] text-foreground md:text-2xl">
-                                    {STATUS.headline}
-                                </p>
-                                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground md:text-base">
-                                    {STATUS.detail}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Local time, live. Answers "when is this person
-                            actually awake" without anyone doing the arithmetic. */}
-                        <div className="shrink-0 border-t border-border pt-5 sm:border-l sm:border-t-0 sm:pl-8 sm:pt-0 sm:text-right">
-                            <p className="label-mono">Kathmandu &middot; UTC+05:45</p>
-                            <p className="mt-2 font-mono text-2xl font-medium tracking-[-0.02em] text-foreground md:text-3xl">
-                                <LocalTime />
-                            </p>
-                        </div>
-                    </div>
-                </Reveal>
+                {/* The clapperboard. It snaps shut the first time it is seen:
+                    the sequel's first take. The board carries the status,
+                    the director, and the local time on location. */}
+                <Clapperboard />
 
                 {/* Criteria, before the address. The reader came to evaluate
-                    and is handed a standard to clear instead. */}
+                    and is handed a standard to clear instead: the casting call. */}
+                <p className="mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-ember">
+                    <span className="h-px w-8 bg-ember/70" />
+                    Casting call · what the sequel needs
+                </p>
                 <div className="mb-10 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3 md:mb-12 xl:mb-14">
                     {CRITERIA.map((item, i) => (
                         <Reveal

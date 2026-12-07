@@ -7,148 +7,11 @@ import {
   type Variants,
 } from 'framer-motion';
 import { ArrowUpRight, Layers } from 'lucide-react';
-import Section from '@/components/common/Section';
-import Container from '@/components/common/Container';
-import SectionHeader from '@/components/common/SectionHeader';
 import CommandLine from '@/components/common/CommandLine';
-import Reveal from '@/components/common/Reveal';
-import CountUp from '@/components/common/CountUp';
 import { trackSpotlight } from '@/lib/spotlight';
+import type { Product } from '@/data/products';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-interface Product {
-  name: string;
-  domain: string;
-  /** The company it was built inside. The point of the section. */
-  org: string;
-  summary: string;
-  detail?: string;
-  /** One factual line on what it actually handles in production. */
-  scope: string;
-  /** How it is actually run or reached. Legible to anyone with a shell. */
-  command: string;
-  stack: string[];
-  url?: string;
-  /** The headline number, read before any prose. Only what the copy below already states. */
-  impact?: { value: string; label: string };
-}
-
-/* The three industries the work actually shipped into. */
-const DOMAINS = [
-  {
-    name: 'Education',
-    work: 'Multi-modal language learning and multi-domain assistants, combining ASR, TTS, and vision with adaptive generation.',
-  },
-  {
-    name: 'Legal',
-    work: 'Agentic legal retrieval grounded strictly in Nepali precedents, Acts, Regulations, and the Constitution.',
-  },
-  {
-    name: 'Pharmaceutical',
-    work: 'Regulatory dossier automation with compliance validation and source-grounded calculation.',
-  },
-] as const;
-
-/* Products that reached real users, ordered by what they are proudest of.
-   Distinct from the open source repositories further down the page. */
-const FLAGSHIP: Product = {
-  name: 'Dolpo',
-  command: 'docker compose up -d --force-recreate dolpo-api',
-  domain: 'Pharmaceutical',
-  org: 'CantorDust',
-  summary:
-    'A multi-agent platform automating regulatory dossiers, with orchestrated sub-agents that plan multi-step execution paths and compile technical documentation.',
-  detail:
-    'Deterministic reverse-engineering verifies every numerical calculation against the original source specification, so compliance reports carry no hallucinated figures.',
-  scope: 'Regulatory dossiers, end to end, under audit',
-  stack: ['Python', 'Hermes Agent', 'LLMs', 'FastAPI'],
-  url: 'https://dolpo.ai/',
-  impact: { value: '0', label: 'hallucinated figures in compliance reports' },
-};
-
-const MAJOR: Product[] = [
-  {
-    name: 'LEX',
-    command: 'curl -s lex.nextai.asia/answer -d @najir.json',
-    domain: 'Legal',
-    org: 'Next AI',
-    summary:
-      'Agentic legal retrieval answering strictly from Nepali precedents (Najir), Acts (Ain), Regulations (Niyamawali), and the Constitution (Sambidhan).',
-    detail:
-      'Auto-classification agents run multi-fact synthesis across legal corpora to return citation-verified answers.',
-    scope: 'National legal corpus, citation-verified answers',
-    stack: ['LangChain', 'Agentic RAG', 'Qdrant', 'LLMs'],
-    url: 'https://lex.nextai.asia/',
-    impact: { value: '4', label: 'bodies of law, every answer cited' },
-  },
-  {
-    name: 'EKO',
-    command: 'kubectl scale deploy/eko-router --replicas 4',
-    domain: 'Multi-domain',
-    org: 'Next AI',
-    summary:
-      'A conversational framework routing autonomously across CRM, healthcare, and e-commerce tools through dynamic tool calling.',
-    detail:
-      'Persistent state memory and real-time calls to action carry multi-turn workflows through to completion.',
-    scope: 'Real-time tool calling across live business systems',
-    stack: ['LlamaIndex', 'Qdrant', 'FastAPI', 'Microservices'],
-    url: 'https://eko.nextai.asia/',
-    impact: { value: '3', label: 'business domains, one agent' },
-  },
-];
-
-const SUPPORTING: Product[] = [
-  {
-    name: 'Napp',
-    command: 'python -m asr.serve --stream --lang ne --tts',
-    domain: 'Education',
-    org: 'Next AI',
-    summary:
-      'A multi-modal platform for low-resource language learning, combining real-time speech recognition, synthesis, and vision with adaptive quiz generation.',
-    scope:
-      'Speech, vision and text in one real-time loop, shipped as the AI layer of a larger platform',
-    stack: ['LLMs', 'ASR', 'TTS', 'Computer vision'],
-    impact: { value: '3', label: 'modalities in one real-time loop' },
-  },
-  {
-    name: 'AROMA',
-    command: 'celery -A aroma worker -Q ocr --concurrency 8',
-    domain: 'Documents',
-    org: 'Next AI',
-    summary:
-      'High-throughput digitization ingesting unstructured document formats and emitting structured JSON through worker queues and webhooks.',
-    scope: 'Unstructured documents in, structured JSON out, at volume',
-    stack: ['FastAPI', 'OCR', 'Redis', 'Webhooks'],
-    url: 'https://aromav2.nextai.asia/',
-  },
-  {
-    name: 'PP-Size Validation',
-    command: 'python -m ppsize.validate --edge --no-remote',
-    domain: 'Computer vision',
-    org: 'Next AI',
-    summary:
-      'Edge-ready inspection of passport photo compliance across facial geometry, alignment, background, and lighting, with no third-party APIs.',
-    scope:
-      'Runs on the edge with no third-party API in the path, shipped inside a larger backend',
-    stack: ['MediaPipe', 'OpenCV', 'Python'],
-    impact: { value: '0', label: 'third-party APIs in the path' },
-  },
-];
-
-const ALL: Product[] = [FLAGSHIP, ...MAJOR, ...SUPPORTING];
-
-/* Counted, not asserted, so the header cannot drift from the list below it. */
-const LIVE_COUNT = ALL.filter((product) => product.url).length;
-const EMBEDDED_COUNT = ALL.length - LIVE_COUNT;
-const ORG_COUNT = new Set(ALL.map((product) => product.org)).size;
-
-const FACTS = [
-  { value: ALL.length, label: 'Production platforms' },
-  { value: LIVE_COUNT, label: 'Live at a public URL' },
-  { value: DOMAINS.length, label: 'Regulated industries' },
-  { value: ORG_COUNT, label: 'Companies shipped for' },
-] as const;
 
 /** Hostname alone, so the card can show proof without a full URL. */
 const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
@@ -225,8 +88,12 @@ const Card: React.FC<{
   index: number;
   delay?: number;
   featured?: boolean;
-}> = ({ product, index, delay = 0, featured }) => {
-  const reduce = useReducedMotion();
+  /** Skip the entrance choreography: the card is placed by a parent reel. */
+  still?: boolean;
+}> = ({ product, index, delay = 0, featured, still }) => {
+  const reduceMotion = useReducedMotion();
+  /* `reduce` here only governs entrance choreography and the watermark. */
+  const reduce = reduceMotion || still;
   const cardRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -241,7 +108,7 @@ const Card: React.FC<{
       viewport={{ once: true, amount: 0.2 }}
       // Lift is a spring rather than a duration: a card that answers the
       // cursor with a little weight feels physical, an eased one feels timed.
-      whileHover={reduce || !product.url ? undefined : { y: -6 }}
+      whileHover={reduceMotion || !product.url ? undefined : { y: -6 }}
       transition={{ type: 'spring', stiffness: 300, damping: 26 }}
       onPointerMove={trackSpotlight}
       className={[
@@ -404,98 +271,4 @@ const Card: React.FC<{
   );
 };
 
-const ShippedWork = () => (
-  <Section id="shipped-work" className="py-10 sm:py-12 md:py-14 xl:py-16">
-    <Container className="w-full">
-      <SectionHeader
-        chapter="shipped-work"
-        command="docker ps --filter status=running"
-        title="What I have shipped"
-        wide
-      >
-        None of this is a side project. Every platform below was built inside a
-        company, runs against real users in a regulated industry, and{' '}
-        {LIVE_COUNT} of them are serving traffic at a public URL you can open
-        right now.
-      </SectionHeader>
-
-      {/* The claim above, counted. Numbers derive from the list itself. */}
-      <div className="mb-10 md:mb-12 xl:mb-14 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
-        {FACTS.map((fact, i) => (
-          <Reveal key={fact.label} delay={i * 0.07} className="bg-background p-6 md:p-7">
-            <p className="font-mono text-4xl font-medium tracking-[-0.04em] text-foreground md:text-5xl">
-              <CountUp to={fact.value} duration={1.1} />
-            </p>
-            <p className="label-mono mt-3">{fact.label}</p>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* The three industries, stated before the products that prove them.
-          Each cell lights on its own beat, left to right. */}
-      <div className="mb-10 md:mb-12 xl:mb-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-        {DOMAINS.map((domain, i) => (
-          <Reveal
-            key={domain.name}
-            delay={i * 0.1}
-            className="group/domain relative overflow-hidden bg-background p-6 transition-colors duration-500 hover:bg-surface md:p-8"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-foreground transition-transform duration-700 ease-swift group-hover/domain:scale-x-100 motion-reduce:hidden"
-            />
-            <span className="label-mono">Shipped into</span>
-            <h3 className="mt-3 text-xl font-medium tracking-[-0.02em] text-foreground">
-              {domain.name}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {domain.work}
-            </p>
-          </Reveal>
-        ))}
-      </div>
-
-      {/* Rhythm: one flagship, then a pair, then a trio. Six items, six cells.
-          Index numbers run 01 to 06 straight through, so the three rows read
-          as one sequence rather than three unrelated grids. */}
-      <div className="space-y-4 md:space-y-5">
-        <Card product={FLAGSHIP} index={1} featured />
-
-        <div className="grid gap-4 md:gap-5 md:grid-cols-2">
-          {MAJOR.map((product, i) => (
-            <Card key={product.name} product={product} index={i + 2} delay={i * 0.1} />
-          ))}
-        </div>
-
-        <div className="grid gap-4 md:gap-5 md:grid-cols-3">
-          {SUPPORTING.map((product, i) => (
-            <Card key={product.name} product={product} index={i + 4} delay={i * 0.09} />
-          ))}
-        </div>
-      </div>
-
-      {/* Says out loud why two cards have no link, so the missing address
-          reads as context rather than as the weaker end of the list. */}
-      <Reveal delay={0.1}>
-        <p className="mt-10 flex max-w-3xl items-start gap-4 border-t border-border pt-6 text-[15px] leading-relaxed text-muted-foreground md:mt-12 xl:mt-14">
-          <Layers
-            size={16}
-            strokeWidth={1.75}
-            aria-hidden="true"
-            className="mt-1 shrink-0 text-faint"
-          />
-          <span>
-            {EMBEDDED_COUNT} of these carry no link. They shipped as AI
-            subsystems inside larger products rather than as standalone
-            services, and those products have since been renamed or folded into
-            something else, so I am unable to get hold of them or keep track of
-            where they ended up. Production work does not always leave a URL
-            behind.
-          </span>
-        </p>
-      </Reveal>
-    </Container>
-  </Section>
-);
-
-export default ShippedWork;
+export default Card;

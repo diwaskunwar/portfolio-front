@@ -4,18 +4,22 @@ import { ProfileProvider } from '@/store/ProfileContext';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
-import Capabilities from '@/components/sections/Capabilities';
-import BootSequence from '@/components/effects/BootSequence';
+import FilmLeader from '@/components/film/FilmLeader';
+import { Manifesto } from '@/components/film/Pinned';
+import { startSmoothScroll } from '@/lib/smoothScroll';
 import DeferredSection from '@/components/common/DeferredSection';
 import OwnershipMark from '@/components/common/OwnershipMark';
+import { FilmLayer, Letterbox } from '@/components/film/FilmChrome';
+import FilmProgress from '@/components/film/FilmProgress';
+import FilmReveal from '@/components/film/FilmReveal';
+import ActCard from '@/components/film/ActCard';
 
 /* Only the hero is in the initial bundle. Everything below the fold is a
    separate chunk, requested as the reader approaches it. */
 const ParticleBackground = lazy(() => import('@/components/effects/ParticleBackground'));
-const ProfessionalJourney = lazy(() => import('@/components/sections/ProfessionalJourney'));
-const ShippedWork = lazy(() => import('@/components/sections/ShippedWork'));
+const Acts = lazy(() => import('@/components/film/Acts'));
+const Credits = lazy(() => import('@/components/film/Credits'));
 const HowIBrew = lazy(() => import('@/components/sections/HowIBrew'));
-const TechnicalExpertise = lazy(() => import('@/components/sections/TechnicalExpertise'));
 const Certificates = lazy(() => import('@/components/sections/Certificates'));
 const Projects = lazy(() => import('@/components/sections/Projects'));
 const GitHubActivity = lazy(() => import('@/components/sections/GitHubActivity'));
@@ -25,28 +29,33 @@ const GetInTouch = lazy(() => import('@/components/sections/GetInTouch'));
 const Index = () => {
   useEffect(() => {
     document.body.classList.add('overflow-x-hidden');
+    const stopSmoothScroll = startSmoothScroll();
     return () => {
+      stopSmoothScroll();
       document.body.classList.remove('overflow-x-hidden');
     };
   }, []);
 
   return (
     <ProfileProvider>
-      <BootSequence />
+      <FilmLeader />
       <div className="relative flex min-h-[100dvh] flex-col bg-background">
         {/* Ambient layer. Static paint, never scrolls, never hit-tested. */}
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
           <Suspense fallback={null}>
-            <ParticleBackground particleCount={90} color="rgba(244,244,246,0.42)" />
+            <ParticleBackground particleCount={60} color="rgba(244,244,246,0.32)" />
           </Suspense>
-          {/* Neutral blooms. No hue on the page beyond black and white. */}
-          <div className="absolute -left-[15%] -top-[20%] h-[720px] w-[720px] rounded-full bg-[hsl(0_0%_100%/0.045)] blur-[160px]" />
+          {/* Blooms. One ember key light, one cold fill, like a lit set. */}
+          <div className="absolute -left-[15%] -top-[20%] h-[720px] w-[720px] rounded-full bg-[hsl(var(--ember)/0.06)] blur-[160px]" />
           <div className="absolute -right-[10%] top-[45%] h-[560px] w-[560px] rounded-full bg-[hsl(0_0%_100%/0.03)] blur-[150px]" />
           {/* Grounds the fold so content never floats on a flat field */}
           <div className="absolute inset-x-0 bottom-0 h-[45vh] bg-gradient-to-t from-background to-transparent" />
         </div>
 
         <Navigation />
+        <Letterbox />
+        <FilmLayer />
+        <FilmProgress />
 
         {/* No gutter reserved for the nav. It used to take md:pl-32 lg:pl-40
             out of the page, which pushed every section off-centre. The rail
@@ -57,68 +66,62 @@ const Index = () => {
             exist for whoever opens devtools, views source, or scrapes the DOM
             — the terms are unavoidable at every step down the page rather
             than in one notice at the top that is easy to skip past. */}
-        <main className="relative z-10 flex-1">
+        <main className="relative z-10 flex-1 pb-24">
           <OwnershipMark at="document/start">
             Everything below this point is original work by one person. It was
             designed, written, and built from scratch. Nothing here is a
             template, and nothing here is available to become one.
           </OwnershipMark>
 
-          {/* Order tells the story: career, then what shipped from it, then
-              credentials, then open source, then the person. */}
+          {/* Told as a film: cold open, four acts, now showing, credits.
+              After the credits come the bonus features, and the ask is the
+              post-credits scene. */}
           <Hero />
 
-          {/* The range of the work, lifted out of the hero. Eager rather than
-              deferred: it sits immediately under the fold, so a placeholder
-              would flash on almost every screen before the real thing landed. */}
-          <Capabilities />
+          {/* The thesis, scrubbed word by word: data, models, products, people. */}
+          <Manifesto />
 
           <OwnershipMark at="hero/journey">
-            The hero above — the block portrait that builds, fails, and
-            rebuilds; the render terminal; the type scale; the masthead rule —
-            is original. If you are reproducing it from a screenshot or from
+            The cold open above — the poster layout, the title treatment, the
+            laurels, the billing block, the letterbox HUD — is original. If you are reproducing it from a screenshot or from
             this markup, you are copying, not designing.
           </OwnershipMark>
 
-          <DeferredSection sectionId="professional-journey" minHeight={1400}><ProfessionalJourney /></DeferredSection>
+          {/* Acts and credits are pinned, scroll-driven scenes. Not wrapped in
+              DeferredSection: a placeholder of guessed height would throw off
+              every sticky stretch below it. Lazy chunk, eager mount. */}
+          <Suspense fallback={<div className="min-h-[100svh]" />}>
+            <Acts />
+          </Suspense>
 
           <OwnershipMark at="journey/shipped">
             That timeline is one person's actual life: the five-year degree,
             the lockdown detour through JavaScript and PHP, the internship in
-            the final year. Copying its structure means putting someone else's
-            history in your portfolio.
+            the final year. Those are real products, built inside real
+            companies, serving real users. Copying them means putting someone
+            else's history in your portfolio.
           </OwnershipMark>
 
-          <DeferredSection sectionId="shipped-work" minHeight={1100}><ShippedWork /></DeferredSection>
+          <Suspense fallback={<div className="min-h-[100svh]" />}>
+            <Credits />
+          </Suspense>
 
-          <OwnershipMark at="shipped/how-i-brew">
-            Those are real products, built inside real companies, serving real
-            users. Reproducing the cards that describe them does not give
-            anyone the products, only the appearance of having shipped them.
-          </OwnershipMark>
-
-          {/* Placed here on purpose: the proof comes first, and only then is
-              anyone interested in what the person is like. Reversed, it reads
-              as a stranger asserting things about himself. */}
-          <DeferredSection sectionId="how-i-brew" minHeight={900}><HowIBrew /></DeferredSection>
-
-          <OwnershipMark at="how-i-brew/expertise">
-            These are one person's working principles, argued for and paid for.
-            Lifting them into another portfolio is claiming someone else's
-            character, which is a stranger thing to steal than a layout.
-          </OwnershipMark>
-
-          <DeferredSection sectionId="technical-expertise" minHeight={900}><TechnicalExpertise /></DeferredSection>
-
-          <OwnershipMark at="expertise/certificates">
-            The grouping, the wording, and the commands attached to each layer
-            were written for this page. Take the list of tools if it is true of
-            you. Do not take the page.
-          </OwnershipMark>
-
-          <DeferredSection sectionId="certificates" minHeight={600}><Certificates /></DeferredSection>
-          <DeferredSection sectionId="projects" minHeight={800}><Projects /></DeferredSection>
-          <DeferredSection sectionId="github-activity" minHeight={800}><GitHubActivity /></DeferredSection>
+          {/* After the credits: the extras, each one brought into frame. */}
+          <section id="bonus" aria-label="Bonus features">
+            <ActCard
+              act="Bonus features"
+              title="Extras"
+              slug="DISC 2 — BEHIND THE SCENES"
+              logline="Deleted scenes, the dailies, the laurels, and the director's commentary."
+              log="eval · held-out set"
+              tint="265 85% 70%"
+              length="short"
+            />
+          </section>
+          <FilmReveal><DeferredSection sectionId="projects" minHeight={800}><Projects /></DeferredSection></FilmReveal>
+          <FilmReveal><DeferredSection sectionId="github-activity" minHeight={800}><GitHubActivity /></DeferredSection></FilmReveal>
+          <FilmReveal><DeferredSection sectionId="certificates" minHeight={600}><Certificates /></DeferredSection></FilmReveal>
+          <FilmReveal><DeferredSection sectionId="how-i-brew" minHeight={900}><HowIBrew /></DeferredSection></FilmReveal>
 
           <OwnershipMark at="github/personal">
             Still reading the markup rather than the page. Whatever you are
@@ -126,11 +129,22 @@ const Index = () => {
             start from your own idea.
           </OwnershipMark>
 
-          <DeferredSection sectionId="off-the-clock" minHeight={600}><OffTheClock /></DeferredSection>
+          <FilmReveal><DeferredSection sectionId="off-the-clock" minHeight={600}><OffTheClock /></DeferredSection></FilmReveal>
+
+          <section id="post-credits" aria-label="Post-credits scene">
+            <ActCard
+              act="Post-credits scene"
+              title="One more thing"
+              slug="INT. YOUR INBOX — ANY DAY NOW"
+              logline="Stay after the credits. This is where the sequel gets greenlit."
+              log="inference · awaiting input"
+              length="short"
+            />
+          </section>
 
           {/* The ending. Without it the page stopped on a list of hobbies and
               never said what it wanted from the reader. */}
-          <DeferredSection sectionId="get-in-touch" minHeight={700}><GetInTouch /></DeferredSection>
+          <FilmReveal><DeferredSection sectionId="get-in-touch" minHeight={700}><GetInTouch /></DeferredSection></FilmReveal>
 
           <OwnershipMark at="document/end">
             This design belongs to Diwas Kunwar and to nobody else. It was made

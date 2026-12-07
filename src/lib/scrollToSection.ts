@@ -1,3 +1,5 @@
+import { getLenis } from './smoothScroll';
+
 /**
  * Scrolls to a section by id.
  *
@@ -13,6 +15,8 @@ export const scrollToSection = (id: string) => {
         document.querySelector(`[data-section-placeholder="${id}"]`);
 
     if (!target) return false;
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target as HTMLElement, { duration: 1.6 });
+    else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return true;
 };
