@@ -8,8 +8,18 @@ interface Line {
     text: string;
 }
 
-const CPS = 82; // characters per second while typing
-const PAUSE_MS = 85; // beat between finished lines
+/* Commands are typed by a person: uneven keystrokes, a beat after each
+   word, the odd pause to think. Output is printed by the program: it lands
+   whole after a short latency, the way a real shell answers. */
+const KEY_MS = [55, 135] as const; // range per keystroke
+const WORD_PAUSE_MS = [90, 220] as const; // after a space or punctuation
+const THINK_CHANCE = 0.06; // chance of a longer hesitation mid-command
+const THINK_MS = 380;
+const ENTER_MS = 420; // finished typing, then Enter
+const OUTPUT_MS = [160, 420] as const; // program latency before a line prints
+const PAUSE_MS = 120; // beat between finished lines
+
+const between = ([lo, hi]: readonly [number, number]) => lo + Math.random() * (hi - lo);
 const HISTORY = 14; // lines kept before the top is dropped
 
 /* The render narrates itself: a first attempt at a grid too coarse to hold a
@@ -118,6 +128,9 @@ const RenderTerminal: React.FC<RenderTerminalProps> = ({ phase, hovered }) => {
         if (!active) return;
 
         const finish = () => {
+            /* Clear the typing line before it is committed, or the same
+               command shows twice for the beat between lines. */
+            if (typingRef.current) typingRef.current.textContent = '';
             setCommitted((prev) => [...prev, active].slice(-HISTORY));
             window.setTimeout(() => setActive(null), PAUSE_MS);
         };
@@ -127,21 +140,33 @@ const RenderTerminal: React.FC<RenderTerminalProps> = ({ phase, hovered }) => {
             return;
         }
 
-        let frame = 0;
-        let start = 0;
-        const tick = (now: number) => {
-            if (!start) start = now;
-            const shown = Math.floor(((now - start) / 1000) * CPS);
-            const node = typingRef.current;
+        const node = typingRef.current;
+        let timer = 0;
+
+        /* Output prints whole after the program "thinks". */
+        if (active.kind !== 'cmd') {
+            if (node) node.textContent = '';
+            timer = window.setTimeout(finish, between(OUTPUT_MS));
+            return () => window.clearTimeout(timer);
+        }
+
+        /* Commands type one key at a time on a human clock. */
+        let shown = 0;
+        const type = () => {
+            shown += 1;
             if (node) node.textContent = active.text.slice(0, shown);
             if (shown >= active.text.length) {
-                finish();
+                timer = window.setTimeout(finish, ENTER_MS);
                 return;
             }
-            frame = requestAnimationFrame(tick);
+            const ch = active.text[shown - 1];
+            let wait = between(KEY_MS);
+            if (ch === ' ' || ch === '-' || ch === '.' || ch === '/') wait += between(WORD_PAUSE_MS);
+            if (Math.random() < THINK_CHANCE) wait += THINK_MS;
+            timer = window.setTimeout(type, wait);
         };
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
+        timer = window.setTimeout(type, between(KEY_MS));
+        return () => window.clearTimeout(timer);
     }, [active, reduce]);
 
     /* Start the next line once the previous one lands. */

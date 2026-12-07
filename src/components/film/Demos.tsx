@@ -42,7 +42,7 @@ const Monitor: React.FC<{
     children: React.ReactNode;
     frameRef: React.Ref<HTMLDivElement>;
 }> = ({ title, done, onReplay, children, frameRef }) => (
-    <div ref={frameRef} className="relative rounded-lg border border-border bg-[hsl(240_6%_5%)] p-5 md:p-7">
+    <div ref={frameRef} className="theme-dark relative rounded-lg border border-border bg-[hsl(240_6%_5%)] p-5 text-foreground shadow-[0_30px_80px_-30px_rgb(0_0_0/0.45)] md:p-7">
         <Brackets className="border-ember/60" />
         <div className="mb-5 flex items-center justify-between gap-4 border-b border-border pb-4">
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground">{title}</span>

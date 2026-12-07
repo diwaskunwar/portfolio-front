@@ -40,14 +40,14 @@ const Index = () => {
     <ProfileProvider>
       <FilmLeader />
       <div className="relative flex min-h-[100dvh] flex-col bg-background">
-        {/* Ambient layer. Static paint, never scrolls, never hit-tested. */}
+        {/* Ambient layer: particles and one ember bloom. Never scrolls, never
+            hit-tested. */}
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
           <Suspense fallback={null}>
             <ParticleBackground particleCount={60} color="rgba(244,244,246,0.32)" />
           </Suspense>
           {/* Blooms. One ember key light, one cold fill, like a lit set. */}
           <div className="absolute -left-[15%] -top-[20%] h-[720px] w-[720px] rounded-full bg-[hsl(var(--ember)/0.06)] blur-[160px]" />
-          <div className="absolute -right-[10%] top-[45%] h-[560px] w-[560px] rounded-full bg-[hsl(0_0%_100%/0.03)] blur-[150px]" />
           {/* Grounds the fold so content never floats on a flat field */}
           <div className="absolute inset-x-0 bottom-0 h-[45vh] bg-gradient-to-t from-background to-transparent" />
         </div>

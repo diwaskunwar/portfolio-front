@@ -9,7 +9,7 @@ import {
 import { Brackets } from './FilmChrome';
 import Scramble from './Scramble';
 
-interface ActCardProps {
+export interface ActCardProps {
     /** "Act I", "Now showing". */
     act: string;
     /** One word or two. Set huge and letter-spaced. */
@@ -31,7 +31,7 @@ interface ActCardProps {
 
 /**
  * The title card that opens each act. It pins while the title pulls focus
- * (blur clears, letter-spacing tightens, the logline lands), then the act's
+ * (a soft copy fades as a sharp one resolves, the logline lands), then the act's
  * first scene slides up over it while the card blurs and dims behind: a blur
  * cut, with no empty frame between card and scene. The parent pulls the
  * scenes up with a negative margin to make the overlap (see Acts.tsx).
@@ -58,10 +58,12 @@ const ActCard: React.FC<ActCardProps> = ({ act, title, slug, logline, log, tint 
         offset: ['start 0.6', 'end end'],
     });
     /* In: 0 to 0.4. Hold: 0.4 to 0.6. Out under the next scene: 0.6 to 1. */
-    const blur = useTransform(p, [0, 0.35, 0.6, 1], ['blur(16px)', 'blur(0px)', 'blur(0px)', 'blur(10px)']);
-    const spacing = useTransform(p, [0, 0.4], ['0.6em', '0.12em']);
-    /* Starts as a visible ghost, never an empty frame. */
-    const opacity = useTransform(p, [0, 0.2, 0.6, 1], [0.35, 1, 1, 0.25]);
+    /* Focus pull without animating a filter: a pre-blurred copy and a sharp
+       copy are stacked, and only their opacity moves. A blur on a still layer
+       is rasterised once; animating `filter` repaints the title every frame.
+       The soft copy is there from the first frame, so it is never empty. */
+    const softOpacity = useTransform(p, [0, 0.35, 0.6, 1], [0.9, 0, 0, 0.6]);
+    const sharpOpacity = useTransform(p, [0, 0.12, 0.35, 0.6, 1], [0, 0.15, 1, 1, 0.2]);
     const scale = useTransform(p, [0, 1], [1.12, 0.9]);
     const loglineOpacity = useTransform(p, [0.25, 0.45], [0, 1]);
     const loglineY = useTransform(p, [0.25, 0.45], [24, 0]);
@@ -116,12 +118,21 @@ const ActCard: React.FC<ActCardProps> = ({ act, title, slug, logline, log, tint 
                 <Brackets className="border-foreground/25" />
                 {meta}
                 {label}
-                <motion.h2
-                    style={{ filter: blur, letterSpacing: spacing, opacity, scale }}
-                    className="mt-6 whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none text-foreground"
-                >
-                    {title}
-                </motion.h2>
+                <motion.div style={{ scale }} className="relative mt-6 will-change-transform">
+                    <motion.span
+                        aria-hidden="true"
+                        style={{ opacity: softOpacity }}
+                        className="absolute inset-0 select-none whitespace-nowrap text-center text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground [filter:blur(14px)] will-change-[opacity]"
+                    >
+                        {title}
+                    </motion.span>
+                    <motion.h2
+                        style={{ opacity: sharpOpacity }}
+                        className="whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground will-change-[opacity]"
+                    >
+                        {title}
+                    </motion.h2>
+                </motion.div>
                 <motion.span
                     aria-hidden="true"
                     style={{ scaleX: rule, backgroundColor: `hsl(${tint} / 0.8)` }}
@@ -139,3 +150,79 @@ const ActCard: React.FC<ActCardProps> = ({ act, title, slug, logline, log, tint 
 };
 
 export default ActCard;
+
+/**
+ * The same title card, played inside a scene reel rather than pinned on its
+ * own: stage 0 resolves the title (soft copy fades as the sharp one lands),
+ * stage 1 brings in the rule and logline. Time-based, so the reel's scroll
+ * only decides which stage is on, and the card dissolves straight into the
+ * first scene with no handoff between two pinned sections.
+ */
+export const CardFrame: React.FC<Omit<ActCardProps, 'length'> & { stage: number }> = ({
+    act,
+    title,
+    slug,
+    logline,
+    log,
+    tint = '20 92% 58%',
+    stage,
+}) => {
+    const reduce = useReducedMotion();
+    const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease: [0.16, 1, 0.3, 1] as const, delay: reduce ? 0 : delay });
+    return (
+        <div className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{ background: `radial-gradient(ellipse 60% 45% at 50% 55%, hsl(${tint} / 0.14), transparent 70%)` }}
+            />
+            <div className="absolute inset-x-6 top-0 flex justify-between gap-6 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground sm:inset-x-10 sm:text-xs">
+                <Scramble text={slug} />
+                <span className="hidden tabular-nums sm:inline">{log}</span>
+            </div>
+            <span className="font-mono text-xs uppercase tracking-[0.4em] sm:text-sm" style={{ color: `hsl(${tint})` }}>
+                {act}
+            </span>
+            <motion.div
+                initial={{ scale: 1.08 }}
+                animate={{ scale: 1 }}
+                transition={t(1.4)}
+                className="relative mt-6 will-change-transform"
+            >
+                <motion.span
+                    aria-hidden="true"
+                    initial={{ opacity: reduce ? 0 : 0.9 }}
+                    animate={{ opacity: 0 }}
+                    transition={t(1.1, 0.1)}
+                    className="absolute inset-0 select-none whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground [filter:blur(14px)]"
+                >
+                    {title}
+                </motion.span>
+                <motion.h2
+                    initial={{ opacity: reduce ? 1 : 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={t(1, 0.25)}
+                    className="whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground"
+                >
+                    {title}
+                </motion.h2>
+            </motion.div>
+            <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleX: stage >= 1 ? 1 : 0 }}
+                transition={t(0.9)}
+                style={{ backgroundColor: `hsl(${tint} / 0.8)` }}
+                className="mt-8 block h-px w-48 origin-center"
+            />
+            <motion.p
+                initial={false}
+                animate={{ opacity: stage >= 1 ? 1 : 0, y: stage >= 1 ? 0 : 20 }}
+                transition={t(0.9, 0.1)}
+                className="mt-8 max-w-xl text-lg text-foreground/80 md:text-2xl"
+            >
+                {logline}
+            </motion.p>
+        </div>
+    );
+};

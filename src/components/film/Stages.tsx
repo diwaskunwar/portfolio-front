@@ -3,6 +3,7 @@ import { useWide } from '@/lib/useWide';
 import type { Product } from '@/data/products';
 import type { Entry } from '@/data/journey';
 import Scene from './Scene';
+import ActCard, { CardFrame, type ActCardProps } from './ActCard';
 import BeatScene from './BeatScene';
 import { beatsOf } from './beats';
 import Container from '@/components/common/Container';
@@ -159,9 +160,9 @@ export const ProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) 
                         <AnimatePresence mode="wait" initial={false}>
                             <motion.div
                                 key={p.name}
-                                initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
-                                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                                exit={{ opacity: 0, y: -40, filter: 'blur(8px)' }}
+                                initial={{ opacity: 0, y: 40 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -40 }}
                                 transition={{ duration: 0.28, ease: EASE }}
                             >
                                 <ProductCard product={p} index={indexOf(p)} featured still />
@@ -175,63 +176,77 @@ export const ProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) 
 );
 
 /**
- * Scenes played beat by beat. The stage pins; every stretch of scroll is one
- * beat (the epigraph alone, the slate, the command, each line of the story,
- * the wrap), and the last beat of a scene cuts to the next scene. A counter
- * and ticks say where we are. Phones get the scenes stacked.
+ * An act, played in one pinned stage: the title card first (title resolves,
+ * then the logline), then every scene beat by beat (the epigraph alone, the
+ * slate, the command, each line of the story, the wrap). Card and scenes
+ * share the stage, so the card dissolves straight into the first epigraph:
+ * both layers overlap for the length of the cut, with no jump between
+ * sections. Phones get the scroll-driven card and the scenes stacked.
  */
-export const SceneReel: React.FC<{ entries: Entry[] }> = ({ entries }) => {
+type Shot = { kind: 'card'; stage: number } | { kind: 'scene'; scene: number; beat: number };
+
+export const SceneReel: React.FC<{ entries: Entry[]; card?: Omit<ActCardProps, 'length'> }> = ({ entries, card }) => {
     const wide = useWide();
-    /* Flatten every scene's beats into one timeline. Beats hold for
-       different lengths: the epigraph and the slate get room to breathe,
-       each story line long enough to read, the command and wrap shorter. */
+    /* Beats hold for different lengths: the card and epigraph get room to
+       breathe, each story line long enough to read, the command shorter. */
     const HOLD = { epigraph: 3, slate: 2, command: 1, story: 2, wrap: 2 } as const;
-    const timeline = entries.flatMap((entry, scene) =>
-        beatsOf(entry).flatMap((b, beat) => Array.from({ length: HOLD[b.kind] }, () => ({ scene, beat }))),
-    );
+    const timeline: Shot[] = [
+        ...(card
+            ? [
+                  ...Array.from({ length: 2 }, () => ({ kind: 'card', stage: 0 }) as const),
+                  ...Array.from({ length: 3 }, () => ({ kind: 'card', stage: 1 }) as const),
+              ]
+            : []),
+        ...entries.flatMap((entry, scene) =>
+            beatsOf(entry).flatMap((b, beat) =>
+                Array.from({ length: HOLD[b.kind] }, () => ({ kind: 'scene', scene, beat }) as const),
+            ),
+        ),
+    ];
 
     if (!wide) {
         return (
-            <Container className="w-full">
-                {entries.map((e) => (
-                    <Scene key={e.title} entry={e} />
-                ))}
-            </Container>
+            <>
+                {card && <ActCard {...card} />}
+                <Container className="w-full">
+                    {entries.map((e) => (
+                        <Scene key={e.title} entry={e} />
+                    ))}
+                </Container>
+            </>
         );
     }
+
     return (
         <PinnedStage steps={timeline.length - 1} perStep={30}>
             {(step) => {
-                const { scene, beat } = timeline[Math.min(step, timeline.length - 1)];
-                const e = entries[scene];
-                const total = beatsOf(e).length;
+                const shot = timeline[Math.min(step, timeline.length - 1)];
+                const key = shot.kind === 'card' ? 'card' : entries[shot.scene].title;
                 return (
-                    <div className="relative mx-auto w-full max-w-7xl px-6">
-                        <div className="absolute -top-[6svh] left-6 right-6 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.24em] text-faint">
-                            <span className="flex items-center gap-4">
-                                <span className="tabular-nums text-foreground">
-                                    Scene {String(scene + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}
-                                </span>
-                                <span className="flex gap-1">
-                                    {Array.from({ length: total }, (_, j) => (
-                                        <span
-                                            key={j}
-                                            className={`h-[3px] w-5 rounded-full transition-colors duration-300 ${j <= beat ? 'bg-ember' : 'bg-foreground/15'}`}
-                                        />
-                                    ))}
-                                </span>
-                            </span>
-                            <span className="hidden sm:inline">Take {beat + 1}</span>
-                        </div>
-                        <AnimatePresence mode="wait" initial={false}>
+                    <div className="relative mx-auto h-[86svh] w-full max-w-7xl px-6">
+                        {shot.kind === 'scene' && (
+                            <SceneCounter
+                                scene={shot.scene}
+                                scenes={entries.length}
+                                beat={shot.beat}
+                                beats={beatsOf(entries[shot.scene]).length}
+                            />
+                        )}
+                        {/* Both layers overlap during the cut: a dissolve. */}
+                        <AnimatePresence initial={false}>
                             <motion.div
-                                key={e.title}
-                                initial={{ opacity: 0, filter: 'blur(14px)' }}
-                                animate={{ opacity: 1, filter: 'blur(0px)' }}
-                                exit={{ opacity: 0, filter: 'blur(14px)' }}
-                                transition={{ duration: 0.6, ease: EASE }}
+                                key={key}
+                                initial={{ opacity: 0, scale: 1.04 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.96 }}
+                                transition={{ duration: 0.9, ease: EASE }}
+                                className="absolute inset-0 flex items-center px-6 will-change-transform"
                             >
-                                <BeatScene entry={e} beat={beat} />
+                                {shot.kind === 'card' && card ? (
+                                    <CardFrame {...card} stage={shot.stage} />
+                                ) : shot.kind === 'scene' ? (
+                                    <BeatScene entry={entries[shot.scene]} beat={shot.beat} />
+                                ) : null}
                             </motion.div>
                         </AnimatePresence>
                     </div>
@@ -240,3 +255,27 @@ export const SceneReel: React.FC<{ entries: Entry[] }> = ({ entries }) => {
         </PinnedStage>
     );
 };
+
+const SceneCounter: React.FC<{ scene: number; scenes: number; beat: number; beats: number }> = ({
+    scene,
+    scenes,
+    beat,
+    beats,
+}) => (
+    <div className="absolute left-6 right-6 top-0 z-10 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.24em] text-faint">
+        <span className="flex items-center gap-4">
+            <span className="tabular-nums text-foreground">
+                Scene {String(scene + 1).padStart(2, '0')} / {String(scenes).padStart(2, '0')}
+            </span>
+            <span className="flex gap-1">
+                {Array.from({ length: beats }, (_, j) => (
+                    <span
+                        key={j}
+                        className={`h-[3px] w-5 rounded-full transition-colors duration-300 ${j <= beat ? 'bg-ember' : 'bg-foreground/15'}`}
+                    />
+                ))}
+            </span>
+        </span>
+        <span className="hidden sm:inline">Take {beat + 1}</span>
+    </div>
+);

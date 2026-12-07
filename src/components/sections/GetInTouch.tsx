@@ -107,7 +107,7 @@ const Clapperboard = () => {
                     initial={false}
                     animate={shut && !reduce ? { boxShadow: ['0 0 0 0 hsl(var(--ember) / 0)', '0 0 60px 0 hsl(var(--ember) / 0.35)', '0 0 0 0 hsl(var(--ember) / 0)'] } : undefined}
                     transition={{ duration: 0.9, delay: 0.45 }}
-                    className="grid grid-cols-2 divide-foreground/15 rounded-b-[6px] border border-t-0 border-foreground/20 bg-[hsl(240_6%_7%)] md:grid-cols-4"
+                    className="theme-dark grid grid-cols-2 divide-foreground/15 rounded-b-[6px] border border-t-0 border-foreground/20 bg-[hsl(240_6%_7%)] md:grid-cols-4"
                 >
                     <Field label="Prod." className="col-span-2 border-b md:col-span-4">
                         <span className="text-2xl md:text-4xl">The sequel <span className="text-ember">· your AI project</span></span>

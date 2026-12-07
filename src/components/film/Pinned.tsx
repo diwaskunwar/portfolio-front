@@ -19,8 +19,10 @@ export const PinnedStage: React.FC<{
     steps: number;
     perStep?: number;
     className?: string;
+    /** Id on the scroll track, so a control can seek within the stage. */
+    id?: string;
     children: (step: number, progress: MotionValue<number>) => React.ReactNode;
-}> = ({ steps, perStep = 38, className, children }) => {
+}> = ({ steps, perStep = 38, className, id, children }) => {
     const reduce = useReducedMotion();
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -35,7 +37,7 @@ export const PinnedStage: React.FC<{
     if (reduce) return <div className={className}>{children(steps, scrollYProgress)}</div>;
 
     return (
-        <div ref={ref} style={{ height: `calc(100svh + ${steps * perStep}svh)` }} className="relative">
+        <div id={id} ref={ref} style={{ height: `calc(100svh + ${steps * perStep}svh)` }} className="relative">
             <div className={`sticky top-0 flex h-[100svh] items-center ${className ?? ''}`}>
                 {children(step, scrollYProgress)}
             </div>
@@ -71,7 +73,7 @@ const ScrubWord: React.FC<{ word: Word; i: number; n: number; p: MotionValue<num
     const end = start + 0.8 / n;
     const opacity = useTransform(p, [start, end], [0.16, 1]);
     const fill = useTransform(p, [start, end], [0, 1]);
-    const ink = useTransform(fill, (f) => (f > 0.6 ? 'hsl(240 6% 4%)' : 'hsl(240 6% 96%)'));
+    const ink = useTransform(fill, (f) => (f > 0.6 ? 'hsl(240 6% 4%)' : 'hsl(var(--foreground))'));
     if (!word.pill) {
         return <motion.span style={{ opacity }}>{word.text} </motion.span>;
     }

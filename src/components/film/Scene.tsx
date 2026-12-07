@@ -87,7 +87,7 @@ const Scene: React.FC<{ entry: Entry; children?: React.ReactNode; still?: boolea
                     {/* Epigraph as a film subtitle. */}
                     {entry.epigraph && (
                         <motion.p {...rise(4)} className="mt-8">
-                            <span className="box-decoration-clone bg-black/70 px-2 py-1 text-[15px] italic leading-loose text-foreground/90">
+                            <span className="theme-dark box-decoration-clone bg-black/70 px-2 py-1 text-[15px] italic leading-loose text-foreground/90">
                                 {entry.epigraph}
                             </span>
                         </motion.p>

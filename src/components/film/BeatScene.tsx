@@ -14,9 +14,9 @@ const slugOf = (e: Entry) => {
 };
 
 const rise = {
-    initial: { opacity: 0, y: 28, filter: 'blur(8px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    exit: { opacity: 0, y: -20, filter: 'blur(8px)' },
+    initial: { opacity: 0, y: 28 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 },
     transition: { duration: 0.8, ease: EASE },
 };
 
@@ -91,11 +91,10 @@ const BeatScene: React.FC<{ entry: Entry; beat: number }> = ({ entry, beat }) =>
                                     i <= storyReached ? (
                                         <motion.p
                                             key={line}
-                                            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+                                            initial={{ opacity: 0, y: 20 }}
                                             animate={{
                                                 opacity: i === storyReached && current.kind === 'story' ? 1 : 0.55,
                                                 y: 0,
-                                                filter: 'blur(0px)',
                                             }}
                                             transition={{ duration: 0.5, ease: EASE }}
                                             className="text-lg leading-relaxed text-foreground md:text-xl"
@@ -128,7 +127,7 @@ const BeatScene: React.FC<{ entry: Entry; beat: number }> = ({ entry, beat }) =>
                         {/* The epigraph stays on as a subtitle once the scene starts. */}
                         {entry.epigraph && (
                             <p className="absolute -bottom-10 left-1/2 w-max max-w-[90%] -translate-x-1/2 text-center">
-                                <span className="bg-black/75 px-2 py-1 text-[15px] italic text-foreground/85">{entry.epigraph}</span>
+                                <span className="theme-dark bg-black/75 px-2 py-1 text-[15px] italic text-foreground/85">{entry.epigraph}</span>
                             </p>
                         )}
                     </motion.div>
