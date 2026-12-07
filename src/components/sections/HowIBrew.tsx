@@ -5,6 +5,9 @@ import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import SectionHeader from '@/components/common/SectionHeader';
 import Reveal from '@/components/common/Reveal';
+import { AnimatePresence, motion } from 'framer-motion';
+import { PinnedStage } from '@/components/film/Pinned';
+import { useWide } from '@/lib/useWide';
 
 /**
  * The rest of the page argues that the work is real. This one argues that the
@@ -63,6 +66,101 @@ const PRINCIPLES: Principle[] = [
     },
 ];
 
+/* Commentary timecodes, one per principle, as if spoken over the film. */
+const timecodeOf = (i: number) => `00:${String(4 + i * 9).padStart(2, '0')}:${String((i * 23) % 60).padStart(2, '0')}`;
+
+/** A breathing waveform: the commentary track is "playing". */
+const Waveform = () => (
+    <span aria-hidden="true" className="flex h-5 items-center gap-[3px]">
+        {Array.from({ length: 28 }, (_, i) => (
+            <span
+                key={i}
+                className="wave-bar h-full w-[2px] rounded-full bg-ember/80"
+                style={{ animationDelay: `${(i * 137) % 900}ms`, animationDuration: `${900 + ((i * 53) % 500)}ms` }}
+            />
+        ))}
+    </span>
+);
+
+/**
+ * The working principles, played as a director's commentary track. The
+ * stage pins and each stretch of scroll cues the next remark: the claim is
+ * spoken large, the reason under it runs as a subtitle, and a track list on
+ * the left keeps the timecodes. Phones get the remarks as a list.
+ */
+const Commentary = () => {
+    const wide = useWide();
+    if (!wide) {
+        return (
+            <ol className="space-y-px overflow-hidden rounded-lg border border-border bg-border">
+                {PRINCIPLES.map((p, i) => (
+                    <Reveal as="li" key={p.tag} delay={i * 0.05} className="bg-background p-6">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">
+                            {timecodeOf(i)} · {p.tag}
+                        </span>
+                        <p className="mt-3 text-xl font-medium leading-snug tracking-[-0.02em] text-foreground">“{p.claim}”</p>
+                        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{p.body}</p>
+                    </Reveal>
+                ))}
+            </ol>
+        );
+    }
+    return (
+        <PinnedStage steps={PRINCIPLES.length - 1} perStep={42}>
+            {(step) => {
+                const i = Math.min(step, PRINCIPLES.length - 1);
+                const p = PRINCIPLES[i];
+                return (
+                    <div className="mx-auto w-full max-w-7xl px-6">
+                        <div className="mb-10 flex items-center justify-between gap-6 border-b border-border pb-5 font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                            <span className="flex items-center gap-4">
+                                <span className="text-ember">▶ Commentary · Track 2</span>
+                                <Waveform />
+                            </span>
+                            <span className="tabular-nums text-foreground">{timecodeOf(i)}</span>
+                        </div>
+                        <div className="grid items-start gap-12 lg:grid-cols-12">
+                            <ol className="lg:col-span-4">
+                                {PRINCIPLES.map((q, j) => (
+                                    <li
+                                        key={q.tag}
+                                        className={`flex items-baseline gap-4 border-b border-border/60 py-3 transition-colors duration-300 ${
+                                            j === i ? 'text-foreground' : j < i ? 'text-foreground/40' : 'text-foreground/20'
+                                        }`}
+                                    >
+                                        <span className={`font-mono text-[11px] tabular-nums ${j === i ? 'text-ember' : ''}`}>{timecodeOf(j)}</span>
+                                        <span className="text-lg font-medium tracking-[-0.01em]">{q.tag}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                            <div className="relative min-h-[46svh] lg:col-span-8">
+                                <AnimatePresence mode="wait" initial={false}>
+                                    <motion.div
+                                        key={p.tag}
+                                        initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
+                                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                                        exit={{ opacity: 0, y: -30, filter: 'blur(8px)' }}
+                                        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                                    >
+                                        <p className="text-[clamp(2rem,4.2vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.035em] text-foreground">
+                                            “{p.claim}”
+                                        </p>
+                                        <p className="mt-10 max-w-2xl">
+                                            <span className="box-decoration-clone bg-black/75 px-2 py-1 text-lg leading-loose text-foreground/85 md:text-xl">
+                                                {p.body}
+                                            </span>
+                                        </p>
+                                    </motion.div>
+                                </AnimatePresence>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }}
+        </PinnedStage>
+    );
+};
+
 const HowIBrew = () => (
     <Section id="how-i-brew" className="py-10 sm:py-12 md:py-14 xl:py-16">
         <Container className="w-full">
@@ -70,37 +168,17 @@ const HowIBrew = () => (
                 before you install it — dependencies, version, what it was
                 built from. This is the same question about a person, and the
                 pun runs both directions: Homebrew, or an actual pot of tea. */}
-            <SectionHeader chapter="how-i-brew" command="brew info diwas" title="How I brew">
+            <SectionHeader chapter="how-i-brew" command="brew info diwas" title="Director's commentary">
                 Anyone can list the frameworks. Harder to tell from a CV whether
                 someone is a pleasure to have on a team, and whether the thing
-                they start is the thing they finish. Six ingredients, so you can
-                decide before we ever speak.
+                they start is the thing they finish. Six remarks over the film,
+                so you can decide before we ever speak.
             </SectionHeader>
+        </Container>
 
-            {/* Same hairline grid the rest of the page uses. Two registers per
-                cell: the claim carries the weight, the line under it pays for
-                the claim. */}
-            <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-                {PRINCIPLES.map((principle, i) => (
-                    <Reveal
-                        key={principle.tag}
-                        delay={i * 0.06}
-                        amount={0.15}
-                        className="group/principle flex flex-col bg-background p-6 transition-colors duration-500 hover:bg-surface md:p-8"
-                    >
-                        <span className="label-faint transition-colors duration-500 group-hover/principle:text-foreground">
-                            {principle.tag}
-                        </span>
-                        <p className="mt-4 text-xl font-medium leading-[1.25] tracking-[-0.02em] text-foreground md:text-[1.375rem]">
-                            {principle.claim}
-                        </p>
-                        <p className="mt-3.5 text-[15px] leading-relaxed text-muted-foreground">
-                            {principle.body}
-                        </p>
-                    </Reveal>
-                ))}
-            </div>
+        <Commentary />
 
+        <Container className="w-full">
             {/* The ask. The page has spent this long making a case; it should
                 say what it wants rather than trailing off into a footer. */}
             <Reveal delay={0.1} className="mt-10 md:mt-12 xl:mt-14">
@@ -115,7 +193,7 @@ const HowIBrew = () => (
                     </p>
                     <a
                         href={EMAIL_URL}
-                        className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground transition-transform duration-200 active:translate-y-px"
+                        className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ember px-7 py-3.5 text-sm font-semibold text-ember-foreground transition-transform duration-200 active:translate-y-px"
                     >
                         Ask me something hard
                         <ArrowRight

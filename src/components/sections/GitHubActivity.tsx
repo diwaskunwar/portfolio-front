@@ -53,11 +53,11 @@ const GitHubActivity = () => {
         <SectionHeader
           chapter="github-activity"
           command="curl -s api.github.com/users/diwaskunwar"
-          title="On GitHub"
+          title="Dailies"
         >
-          A year of real activity, and the account totals GitHub reports.
-          The repositories themselves, with real stars and forks on each
-          one, are in Open source below.
+          The raw footage, shot every day. A year of commits straight off the
+          camera, with nothing edited out. The reels themselves are in Deleted
+          scenes above.
         </SectionHeader>
 
         {/* The calendar. Loading, error, and data states mirror the pattern

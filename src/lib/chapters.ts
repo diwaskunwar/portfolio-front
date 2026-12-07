@@ -13,15 +13,15 @@
  * what hand-written "01", "02" labels drift into.
  *
  * The hero is deliberately absent. It is the cover, not chapter one.
+ *
+ * Since the page became a film, the career is told in acts (components/film)
+ * and these are the bonus features after the credits.
  */
 export const CHAPTERS = [
-    'professional-journey',
-    'shipped-work',
-    'how-i-brew',
-    'technical-expertise',
-    'certificates',
     'projects',
     'github-activity',
+    'certificates',
+    'how-i-brew',
     'off-the-clock',
     'get-in-touch',
 ] as const;

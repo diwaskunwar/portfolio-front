@@ -42,8 +42,9 @@ const Projects = () => {
       <Container className="relative z-10 w-full">
         {/* Header. Distinct from "What I have shipped": this is the public
             repository trail, not the products that reached users. */}
-        <SectionHeader chapter="projects" command="gh repo list diwaskunwar --source" title="Open source">
-          Public repositories and things built for their own sake.
+        <SectionHeader chapter="projects" command="gh repo list diwaskunwar --source" title="Deleted scenes">
+          Footage that never made the final cut: experiments, side builds, and
+          things made for their own sake. Every reel is public, so roll any of them.
         </SectionHeader>
 
         <div className="mb-10 md:mb-12 xl:mb-14 flex justify-start">

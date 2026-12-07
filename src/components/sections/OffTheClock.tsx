@@ -1,5 +1,6 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useWide } from '@/lib/useWide';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import SectionHeader from '@/components/common/SectionHeader';
@@ -42,77 +43,119 @@ const INTERESTS: Interest[] = [
   },
 ];
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+/* Sprocket holes along the edge of the stock. */
+const Sprockets = () => (
+  <div
+    aria-hidden="true"
+    className="h-3 w-full"
+    style={{
+      backgroundImage: 'linear-gradient(90deg, hsl(240 5% 16%) 0 55%, transparent 55%)',
+      backgroundSize: '26px 100%',
+    }}
+  />
+);
 
-const OffTheClock = () => {
+/** One frame of the strip. */
+const Frame: React.FC<{ interest: Interest; i: number }> = ({ interest, i }) => (
+  <article className="group relative flex aspect-[4/3] w-[min(560px,82vw)] shrink-0 flex-col justify-between overflow-hidden rounded-[6px] border border-foreground/10 bg-[hsl(240_6%_7%)] p-7 md:p-9">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_30%_20%,hsl(var(--ember)/0.10),transparent_70%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
+    />
+    <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-faint md:text-[11px]">
+      <span>Frame {String(i + 1).padStart(2, '0')} · 35mm</span>
+      <span className="text-ember">{interest.tag}</span>
+    </div>
+    <div className="relative">
+      <h3 className="text-[clamp(2.5rem,5vw,4.25rem)] font-medium leading-none tracking-[-0.04em] text-foreground">
+        {interest.name}
+      </h3>
+      <p className="mt-4 text-lg leading-relaxed text-foreground/85">{interest.detail}</p>
+      <p className="mt-4 flex items-start gap-3 font-mono text-[13px] leading-relaxed text-muted-foreground">
+        <span aria-hidden="true" className="mt-[0.6em] h-px w-4 shrink-0 bg-ember/70" />
+        {interest.aside}
+      </p>
+    </div>
+    <span aria-hidden="true" className="relative font-mono text-[9px] tracking-[0.3em] text-foreground/25">
+      KTM ▸ {String(12 + i * 7).padStart(2, '0')}A · BTS · TAKE {i + 1}
+    </span>
+  </article>
+);
+
+/**
+ * Behind the scenes, as a strip of 35mm stock. The section pins and the
+ * strip runs sideways past the gate as the reader scrolls down, one frame
+ * per interest. Phones get the frames stacked.
+ */
+const Strip = () => {
   const reduce = useReducedMotion();
+  const wide = useWide();
+  const ref = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [travel, setTravel] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -travel]);
 
-  return (
-    <Section id="off-the-clock" className="py-10 sm:py-12 md:py-14 xl:py-16">
+  useLayoutEffect(() => {
+    const measure = () => {
+      const track = trackRef.current;
+      if (track) setTravel(Math.max(0, track.scrollWidth - window.innerWidth + 48));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [wide]);
+
+  if (reduce || !wide) {
+    return (
       <Container className="w-full">
-        <SectionHeader
-          chapter="off-the-clock"
-          command="sudo systemctl stop training.service"
-          title="Away from the terminal"
-        >
-          A training run takes hours, and nobody improves it by watching the
-          loss curve. This is where the rest of the time goes.
-        </SectionHeader>
-
-        {/* Hairline-divided rows rather than a card grid, so this section does
-            not repeat the chip-and-node layout of the timeline above. The row
-            fills and the name slides on hover, so the section has a pulse of
-            its own instead of reading as a static list. */}
-        <ul className="border-t border-border">
+        <div className="flex flex-col items-center gap-4">
           {INTERESTS.map((interest, i) => (
-            <Reveal
-              as="li"
-              key={interest.name}
-              delay={i * 0.06}
-              y={18}
-              className="group relative overflow-hidden border-b border-border"
-            >
-              {/* Ground wipes in from the left on hover */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 origin-left scale-x-0 bg-surface transition-transform duration-500 ease-swift group-hover:scale-x-100 motion-reduce:hidden"
-              />
-
-              <div className="relative grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-8 md:px-5">
-                <div className="md:col-span-3">
-                  <span className="label-faint transition-colors duration-300 group-hover:text-foreground">
-                    {interest.tag}
-                  </span>
-                  <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-foreground transition-transform duration-500 ease-swift group-hover:translate-x-1.5 motion-reduce:transition-none md:text-[1.75rem]">
-                    {interest.name}
-                  </h3>
-                </div>
-
-                <p className="text-base leading-relaxed text-foreground md:col-span-4">
-                  {interest.detail}
-                </p>
-
-                {/* The joke sits in mono, visually marked as an aside. */}
-                <motion.p
-                  initial={reduce ? false : { opacity: 0.55 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ duration: 0.6, ease: EASE }}
-                  className="flex items-start gap-3 font-mono text-[13px] leading-relaxed text-muted-foreground md:col-span-5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-[0.6em] h-px w-4 shrink-0 bg-faint transition-all duration-500 ease-swift group-hover:w-7 group-hover:bg-foreground"
-                  />
-                  {interest.aside}
-                </motion.p>
-              </div>
+            <Reveal key={interest.name} delay={i * 0.05} className="w-full">
+              <Frame interest={interest} i={i} />
             </Reveal>
           ))}
-        </ul>
+        </div>
       </Container>
-    </Section>
+    );
+  }
+
+  return (
+    <div ref={ref} style={{ height: `calc(100svh + ${travel}px)` }} className="relative">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+        <div className="bg-black py-3">
+          <Sprockets />
+          <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-3 px-6 py-3 will-change-transform">
+            {INTERESTS.map((interest, i) => (
+              <Frame key={interest.name} interest={interest} i={i} />
+            ))}
+            {/* End slate. */}
+            <div className="flex aspect-[4/3] w-[min(420px,70vw)] shrink-0 flex-col items-center justify-center rounded-[6px] border border-dashed border-foreground/15 text-center">
+              <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-faint">End of roll</span>
+              <span className="mt-3 text-2xl font-medium text-foreground/70">That&rsquo;s a wrap.</span>
+            </div>
+          </motion.div>
+          <Sprockets />
+        </div>
+      </div>
+    </div>
   );
 };
+
+const OffTheClock = () => (
+  <Section id="off-the-clock" className="py-10 sm:py-12 md:py-14 xl:py-16">
+    <Container className="w-full">
+      <SectionHeader
+        chapter="off-the-clock"
+        command="sudo systemctl stop training.service"
+        title="Behind the scenes"
+      >
+        A training run takes hours, and nobody improves it by watching the
+        loss curve. This is where the rest of the time goes, one frame at a time.
+      </SectionHeader>
+    </Container>
+    <Strip />
+  </Section>
+);
 
 export default OffTheClock;

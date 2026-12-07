@@ -40,9 +40,13 @@ const RepositoryCard: React.FC<RepositoryCardProps> = ({ repo, index }) => {
         />
       </div>
 
-      <p className="mb-5 line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-muted-foreground">
-        {repo.description || 'No description provided.'}
-      </p>
+      {/* No placeholder for an empty description: "No description provided"
+          on a portfolio reads as unfinished work. */}
+      {repo.description && (
+        <p className="mb-5 line-clamp-2 min-h-[2.75rem] text-sm leading-relaxed text-muted-foreground">
+          {repo.description}
+        </p>
+      )}
 
       {repo.topics && repo.topics.length > 0 && (
         <ul className="mb-5 flex flex-wrap gap-1.5">
