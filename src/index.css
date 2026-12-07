@@ -481,3 +481,10 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
 .wave-bar { animation: wave 1.1s ease-in-out infinite; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .wave-bar { animation: none; transform: scaleY(0.5); } }
+
+/* Copy protection: no selection on the page except opted-in elements (the
+   email address, form fields). See src/lib/protect.ts for what this does
+   and does not stop. */
+body { -webkit-user-select: none; user-select: none; }
+[data-allow-copy], [data-allow-copy] *, input, textarea { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }

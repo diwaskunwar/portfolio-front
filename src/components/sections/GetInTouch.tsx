@@ -184,7 +184,7 @@ const GetInTouch = () => {
                     >
                         <span className="label-mono">Write to me</span>
                         <span className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                            <span className="break-all text-[clamp(1.5rem,4.2vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.035em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
+                            <span data-allow-copy className="break-all text-[clamp(1.5rem,4.2vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.035em] text-foreground transition-opacity duration-300 group-hover:opacity-70">
                                 {EMAIL}
                             </span>
                             <ArrowUpRight
