@@ -5,7 +5,7 @@ import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import Reveal from '@/components/common/Reveal';
 import { Brackets } from '@/components/film/FilmChrome';
-import { SERVICES, productOf, type Service } from '@/data/services';
+import { ALSO, SERVICES, productOf, type Service } from '@/data/services';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { useWide } from '@/lib/useWide';
 
@@ -110,9 +110,7 @@ const Selector = () => {
             <div className="relative min-h-[420px] rounded-lg border border-border bg-surface/60 p-8 xl:p-10 lg:col-span-7">
                 <Brackets className="border-ember/50" />
                 <p className="mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
-                    <span className="text-ember">
-                        {pad(active)} / {pad(SERVICES.length - 1)}
-                    </span>
+                    <span className="text-ember">Example {pad(active)}</span>
                     <span>{service.sceneLabel}</span>
                 </p>
                 <AnimatePresence mode="wait" initial={false}>
@@ -145,9 +143,12 @@ const Stack = () => (
 
 /**
  * The short answer, straight after the cover. The film below tells the
- * career in order, which takes a while; a reader with one minute gets the
- * four things the work comes to, the number behind each, and a way to jump
- * to the scene that shows it. Plain words on purpose, like the cover.
+ * career in order, which takes a while; a reader with one minute gets a few
+ * examples of the work, the number behind each, and a way to jump to the
+ * scene that shows it. Plain words on purpose, like the cover.
+ *
+ * Framed as examples, never as a count: a heading like "four things I
+ * build" reads as the whole of what he does, and it is not.
  */
 const WhatIDo = () => {
     const wide = useWide();
@@ -160,11 +161,37 @@ const WhatIDo = () => {
                         What I do
                     </p>
                     <h2 className="mt-5 max-w-5xl text-[clamp(1.9rem,3.6vw,3.25rem)] font-medium leading-[1.08] tracking-[-0.035em] text-foreground">
-                        Four things I build.{' '}
-                        <span className="text-muted-foreground">Each one is running in production somewhere.</span>
+                        Some of what I build.{' '}
+                        <span className="text-muted-foreground">Each of these is running in production.</span>
                     </h2>
                 </Reveal>
                 {wide ? <Selector /> : <Stack />}
+
+                {/* The examples are not the limit. The rest of the range, in
+                    one line, and the way to the full story. */}
+                <Reveal className="mt-10 flex flex-col gap-4 md:mt-12 lg:flex-row lg:items-baseline lg:gap-8" amount={0.2}>
+                    <p className="label-mono shrink-0">And also</p>
+                    <ul className="flex flex-wrap gap-2">
+                        {ALSO.map((item) => (
+                            <li
+                                key={item}
+                                className="rounded-full border border-border px-3 py-1.5 font-mono text-[12px] tracking-[0.04em] text-muted-foreground"
+                            >
+                                {item}
+                            </li>
+                        ))}
+                        <li>
+                            <button
+                                type="button"
+                                onClick={() => scrollToSection('manifesto')}
+                                className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[12px] tracking-[0.04em] text-ember"
+                            >
+                                the rest is in the film
+                                <ArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+                            </button>
+                        </li>
+                    </ul>
+                </Reveal>
             </Container>
         </Section>
     );

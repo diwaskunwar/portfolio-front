@@ -89,7 +89,7 @@ const Index = () => {
               post-credits scene. */}
           <Hero />
 
-          {/* The short answer, before the film: four things, the number
+          {/* The short answer, before the film: a few examples, the number
               behind each, and a jump to the scene that shows it. */}
           <WhatIDo />
 

@@ -1,7 +1,8 @@
 import { ALL, type Product } from './products';
 
 /*
- * What the work comes to, in four lines anyone can read. Each one points at
+ * Examples of the work, in lines anyone can read. Not a full list, and the
+ * page must not present it as one: see ALSO below. Each example points at
  * the product that proves it and the act of the film that shows it. Every
  * figure here is already stated in journey.ts or products.ts; nothing is
  * claimed in this file that is not backed there.
@@ -78,5 +79,17 @@ export const SERVICES: Service[] = [
         sceneLabel: 'Act III · Production',
     },
 ];
+
+/* The rest of the range, so the examples above do not read as the limit.
+   Each is backed by a product or a role elsewhere in the data. */
+export const ALSO = [
+    'Computer vision',
+    'Speech recognition and synthesis',
+    'OCR and document digitization',
+    'Web data pipelines',
+    'Backend APIs and microservices',
+    'Kubernetes, Docker and CI/CD',
+    'Enterprise AI rollout',
+] as const;
 
 export const productOf = (service: Service): Product | undefined => ALL.find((p) => p.name === service.product);
