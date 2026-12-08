@@ -86,43 +86,122 @@ const AGENT_STAGES: Stage[] = [
     { label: 'Ship', caption: 'A section a regulator can follow, line by line.', until: 7 },
 ];
 
-/** Act III: retrieval pipeline, driven by scroll. */
-export const RagStage = () => (
-    <PinnedStage steps={7} perStep={30}>
-        {(step) => (
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                    <Pipeline title="Scene · Retrieval that cites" stages={RAG_STAGES} step={step} />
-                </div>
-                <div className="lg:col-span-7">
-                    <CitationDemo step={step} />
-                </div>
-            </div>
-        )}
-    </PinnedStage>
+/**
+ * The same scene below `lg`, where a pinned stage does not fit: the pipeline
+ * and the monitor together are taller than a phone screen, and a pinned frame
+ * cannot scroll, so its top and bottom were cut off. Here it sits in the
+ * page's own flow and the demo plays itself once it is on screen.
+ */
+const FlowScene: React.FC<{ title: string; stages: Stage[]; children: React.ReactNode }> = ({ title, stages, children }) => (
+    <Container className="w-full py-14">
+        <p className="mb-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-ember">
+            <span className="h-px w-8 bg-ember/70" />
+            {title}
+        </p>
+        <ol className="mb-6 flex flex-wrap gap-x-3 gap-y-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+            {stages.map((stage, i) => (
+                <li key={stage.label} className="flex items-center gap-3">
+                    <span>
+                        <span className="text-faint">{String(i + 1).padStart(2, '0')}</span> {stage.label}
+                    </span>
+                    {i < stages.length - 1 && <span aria-hidden="true" className="text-faint">→</span>}
+                </li>
+            ))}
+        </ol>
+        {children}
+    </Container>
 );
 
+/** Act III: retrieval pipeline, driven by scroll. */
+export const RagStage = () => {
+    const wide = useWide();
+    if (!wide) {
+        return (
+            <FlowScene title="Scene · Retrieval that cites" stages={RAG_STAGES}>
+                <CitationDemo />
+            </FlowScene>
+        );
+    }
+    return (
+        <PinnedStage steps={7} perStep={30}>
+            {(step) => (
+                <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 lg:grid-cols-12">
+                    <div className="lg:col-span-5">
+                        <Pipeline title="Scene · Retrieval that cites" stages={RAG_STAGES} step={step} />
+                    </div>
+                    <div className="lg:col-span-7">
+                        <CitationDemo step={step} />
+                    </div>
+                </div>
+            )}
+        </PinnedStage>
+    );
+};
+
 /** Act IV: multi-agent orchestration, driven by scroll. */
-export const AgentStage = () => (
-    <PinnedStage steps={7} perStep={30}>
-        {(step) => (
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                    <Pipeline title="Scene · Agents that leave a trace" stages={AGENT_STAGES} step={step} />
+export const AgentStage = () => {
+    const wide = useWide();
+    if (!wide) {
+        return (
+            <FlowScene title="Scene · Agents that leave a trace" stages={AGENT_STAGES}>
+                <AgentTraceDemo />
+            </FlowScene>
+        );
+    }
+    return (
+        <PinnedStage steps={7} perStep={30}>
+            {(step) => (
+                <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 lg:grid-cols-12">
+                    <div className="lg:col-span-5">
+                        <Pipeline title="Scene · Agents that leave a trace" stages={AGENT_STAGES} step={step} />
+                    </div>
+                    <div className="lg:col-span-7">
+                        <AgentTraceDemo step={step} />
+                    </div>
                 </div>
-                <div className="lg:col-span-7">
-                    <AgentTraceDemo step={step} />
-                </div>
-            </div>
-        )}
-    </PinnedStage>
+            )}
+        </PinnedStage>
+    );
+};
+
+/**
+ * The products below `lg`: a strip the reader swipes sideways, one card to a
+ * screen. Native scroll with snap points, so it tracks the finger exactly and
+ * costs no script; the page stays one card tall instead of five.
+ */
+const ProductStrip: React.FC<{ products: Product[]; indexOf: (p: Product) => number }> = ({ products, indexOf }) => (
+    <div className="py-14">
+        <Container className="w-full">
+            <p className="mb-6 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.24em] text-ember">
+                <span className="flex items-center gap-3">
+                    <span className="h-px w-8 bg-ember/70" />
+                    Shipped from this act
+                </span>
+                <span className="text-muted-foreground">
+                    {String(products.length).padStart(2, '0')} · swipe <span aria-hidden="true">→</span>
+                </span>
+            </p>
+        </Container>
+        <ul className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 xs:px-5 sm:px-6">
+            {products.map((p) => (
+                <li key={p.name} className="w-[86vw] max-w-xl shrink-0 snap-center">
+                    <ProductCard product={p} index={indexOf(p)} featured still />
+                </li>
+            ))}
+        </ul>
+    </div>
 );
 
 /**
  * Products as a reel. The stage pins, scroll moves the focus through the
  * list one product at a time, and the focused one plays full size.
  */
-export const ProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) => number }> = ({
+export const ProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) => number }> = (props) => {
+    const wide = useWide();
+    return wide ? <PinnedProductReel {...props} /> : <ProductStrip {...props} />;
+};
+
+const PinnedProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) => number }> = ({
     products,
     indexOf,
 }) => (
@@ -179,9 +258,10 @@ export const ProductReel: React.FC<{ products: Product[]; indexOf: (p: Product) 
  * An act, played in one pinned stage: the title card first (title resolves,
  * then the logline), then every scene beat by beat (the epigraph alone, the
  * slate, the command, each line of the story, the wrap). Card and scenes
- * share the stage, so the card dissolves straight into the first epigraph:
- * both layers overlap for the length of the cut, with no jump between
- * sections. Phones get the scroll-driven card and the scenes stacked.
+ * share the stage, so the card cuts straight to the first epigraph with no
+ * jump between sections: the outgoing shot clears quickly, and the incoming
+ * one comes up as it goes, so two blocks of text are never readable at once.
+ * Phones get the scroll-driven card and the scenes stacked.
  */
 type Shot = { kind: 'card'; stage: number } | { kind: 'scene'; scene: number; beat: number };
 
@@ -189,11 +269,11 @@ export const SceneReel: React.FC<{ entries: Entry[]; card?: Omit<ActCardProps, '
     const wide = useWide();
     /* Beats hold for different lengths: the card and epigraph get room to
        breathe, each story line long enough to read, the command shorter. */
-    const HOLD = { epigraph: 3, slate: 2, command: 1, story: 2, wrap: 2 } as const;
+    const HOLD = { epigraph: 2, slate: 1, command: 1, story: 2, wrap: 2 } as const;
     const timeline: Shot[] = [
         ...(card
             ? [
-                  ...Array.from({ length: 2 }, () => ({ kind: 'card', stage: 0 }) as const),
+                  { kind: 'card', stage: 0 } as const,
                   ...Array.from({ length: 3 }, () => ({ kind: 'card', stage: 1 }) as const),
               ]
             : []),
@@ -218,7 +298,7 @@ export const SceneReel: React.FC<{ entries: Entry[]; card?: Omit<ActCardProps, '
     }
 
     return (
-        <PinnedStage steps={timeline.length - 1} perStep={30}>
+        <PinnedStage steps={timeline.length - 1} perStep={28}>
             {(step) => {
                 const shot = timeline[Math.min(step, timeline.length - 1)];
                 const key = shot.kind === 'card' ? 'card' : entries[shot.scene].title;
@@ -232,14 +312,14 @@ export const SceneReel: React.FC<{ entries: Entry[]; card?: Omit<ActCardProps, '
                                 beats={beatsOf(entries[shot.scene]).length}
                             />
                         )}
-                        {/* Both layers overlap during the cut: a dissolve. */}
+                        {/* The cut. Out fast, in just behind it: a short dip
+                            rather than two shots printed over each other. */}
                         <AnimatePresence initial={false}>
                             <motion.div
                                 key={key}
-                                initial={{ opacity: 0, scale: 1.04 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.96 }}
-                                transition={{ duration: 0.9, ease: EASE }}
+                                initial={{ opacity: 0, scale: 1.03 }}
+                                animate={{ opacity: 1, scale: 1, transition: { duration: 0.6, ease: EASE, delay: 0.16 } }}
+                                exit={{ opacity: 0, scale: 0.985, transition: { duration: 0.24, ease: 'easeIn' } }}
                                 className="absolute inset-0 flex items-center px-6 will-change-transform"
                             >
                                 {shot.kind === 'card' && card ? (

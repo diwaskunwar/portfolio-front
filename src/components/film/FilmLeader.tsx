@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { markBooted } from '@/lib/bootState';
+import { isLite } from '@/lib/device';
 
 /* Plays on every visit, never for reduced motion. Skippable at any time. */
 
 const INTRO_MS = 450; // corners and frame arrive
-const TRAIN_MS = 3000; // dataset converges, log fills
 const COLLAPSE_MS = 420; // cluster folds to a point
-const TITLE_MS = 1100; // the name holds before the curtain
-const POINTS = 1400;
+/* Phones get a shorter run and a lighter cloud: the reader is on a slower
+   chip and a slower network, and came for the page, not the loader. */
+const FULL = { train: 2200, title: 950, points: 1400 } as const;
+const LITE = { train: 1300, title: 800, points: 520 } as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /* The run log, one line per stage of the career. Each lands at its share of
@@ -29,7 +31,8 @@ const pad = (n: number, w = 3) => String(Math.round(n)).padStart(w, '0');
  * scatter of data points swirls into one glowing embedding cluster while the
  * epoch counter runs and the loss falls; the run log fills a line at a time;
  * the cluster folds to a point; the name rises out of it; then the curtain
- * lifts on the cold open. About five seconds; any key or click skips it.
+ * lifts on the cold open. About four seconds, three on a phone; any key or
+ * click skips it.
  */
 const FilmLeader = () => {
     const [active, setActive] = useState(() => {
@@ -60,9 +63,11 @@ const FilmLeader = () => {
         const prev = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
+        const lite = isLite();
+        const { train: TRAIN_MS, title: TITLE_MS, points: POINTS } = lite ? LITE : FULL;
         const canvas = canvasRef.current;
         const ctx = canvas?.getContext('2d');
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
         const w = window.innerWidth;
         const h = window.innerHeight;
         if (canvas && ctx) {
@@ -115,22 +120,30 @@ const FilmLeader = () => {
             if (ctx) {
                 ctx.clearRect(0, 0, w, h);
                 const fade = Math.min(1, Math.max(0, (now - start) / INTRO_MS));
-                for (const p of pts) {
-                    const local = ease(Math.min(1, Math.max(0, t - p.delay * (1 - t))));
-                    const swirl = (1 - local) * p.orbit * 2.4;
-                    let x = p.sx + (p.hx - p.sx) * local;
-                    let y = p.sy + (p.hy - p.sy) * local;
-                    const dx = x - cx;
-                    const dy = y - cy;
-                    x = cx + dx * Math.cos(swirl) - dy * Math.sin(swirl);
-                    y = cy + dx * Math.sin(swirl) + dy * Math.cos(swirl);
-                    const k = 1 - ease(c);
-                    x = cx + (x - cx) * k;
-                    y = cy + (y - cy) * k;
-                    const alpha = (0.25 + local * 0.65) * fade * (1 - c * 0.6);
-                    ctx.fillStyle = p.ember ? `hsl(${ember} / ${alpha})` : `hsl(240 6% 96% / ${alpha * 0.8})`;
-                    ctx.fillRect(x, y, p.size, p.size);
+                /* Two passes, one per colour, with alpha on the context: setting
+                   a new fillStyle string for every point parses a colour 1400
+                   times a frame. */
+                for (const pass of [false, true]) {
+                    ctx.fillStyle = pass ? `hsl(${ember})` : 'hsl(240 6% 96%)';
+                    for (const p of pts) {
+                        if (p.ember !== pass) continue;
+                        const local = ease(Math.min(1, Math.max(0, t - p.delay * (1 - t))));
+                        const swirl = (1 - local) * p.orbit * 2.4;
+                        let x = p.sx + (p.hx - p.sx) * local;
+                        let y = p.sy + (p.hy - p.sy) * local;
+                        const dx = x - cx;
+                        const dy = y - cy;
+                        x = cx + dx * Math.cos(swirl) - dy * Math.sin(swirl);
+                        y = cy + dx * Math.sin(swirl) + dy * Math.cos(swirl);
+                        const k = 1 - ease(c);
+                        x = cx + (x - cx) * k;
+                        y = cy + (y - cy) * k;
+                        const alpha = (0.25 + local * 0.65) * fade * (1 - c * 0.6);
+                        ctx.globalAlpha = pass ? alpha : alpha * 0.8;
+                        ctx.fillRect(x, y, p.size, p.size);
+                    }
                 }
+                ctx.globalAlpha = 1;
                 const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, R * (1.2 - c * 0.6)));
                 g.addColorStop(0, `hsl(${ember} / ${0.18 * t + 0.35 * c})`);
                 g.addColorStop(1, 'transparent');
@@ -183,10 +196,11 @@ const FilmLeader = () => {
                     <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
                     <motion.div {...corner(0)} className="absolute left-6 top-6 sm:left-10 sm:top-8">
-                        <span className="text-foreground">Diwas Kunwar</span> / AI · ML engineer
+                        <span className="text-foreground">Diwas Kunwar</span>
+                        <span className="hidden sm:inline"> / AI · ML engineer</span>
                     </motion.div>
                     <motion.div {...corner(1)} className="absolute right-6 top-6 text-right sm:right-10 sm:top-8">
-                        00 — Training · epoch <span ref={epochRef} className="tabular-nums text-ember">000</span> / 100
+                        <span className="hidden sm:inline">00 — </span>Training · epoch <span ref={epochRef} className="tabular-nums text-ember">000</span> / 100
                         <div className="ml-auto mt-3 h-px w-40 bg-foreground/15">
                             <div ref={barRef} className="h-full origin-left scale-x-0 bg-ember" />
                         </div>

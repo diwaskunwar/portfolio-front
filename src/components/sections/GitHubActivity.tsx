@@ -7,7 +7,7 @@ import SectionHeader from '@/components/common/SectionHeader';
 import Reveal from '@/components/common/Reveal';
 import CountUp from '@/components/common/CountUp';
 import ContributionsChart from './ContributionsChart';
-import { useGithubData } from '@/hooks/useGithubData';
+import { useGithubProfile } from '@/hooks/useGithub';
 import { useContributionCalendar } from '@/hooks/useContributionCalendar';
 import { GITHUB_URL } from '@/lib/links';
 
@@ -32,7 +32,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * the calendar and the two totals GitHub's cheapest endpoint gives up front.
  */
 const GitHubActivity = () => {
-  const { profile, fetchProfile } = useGithubData(false);
+  const profile = useGithubProfile();
   const contributions = useContributionCalendar();
   const reduce = useReducedMotion();
   const requested = useRef(false);
@@ -40,7 +40,6 @@ const GitHubActivity = () => {
   useEffect(() => {
     if (requested.current) return;
     requested.current = true;
-    fetchProfile();
     contributions.fetchContributions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -97,7 +96,7 @@ const GitHubActivity = () => {
           <div className="rounded-lg border border-border p-10">
             <p className="text-muted-foreground">Could not reach GitHub just now.</p>
             <button
-              onClick={() => fetchProfile()}
+              onClick={profile.retry}
               className="mt-5 rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/35 hover:bg-surface-raised"
             >
               Try again

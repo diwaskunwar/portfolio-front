@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import {
     motion,
     useMotionValueEvent,
@@ -7,6 +7,25 @@ import {
     useTransform,
     type MotionValue,
 } from 'framer-motion';
+import { useWide } from '@/lib/useWide';
+
+/**
+ * Opacity for a pinned stage, so one stage dissolves into the next instead of
+ * being pushed off by it. The frame fades up as it rises into place, holds
+ * while it is pinned, and fades out over the half screen after it lets go.
+ *
+ * `screens` is the height of the scroll track in viewport heights. Opacity
+ * only: nothing moves, so there is nothing to lag behind the scroll.
+ */
+const useDissolve = (track: RefObject<HTMLElement>, screens: number) => {
+    const { scrollYProgress } = useScroll({ target: track, offset: ['start end', 'end start'] });
+    const total = screens + 1;
+    return useTransform(
+        scrollYProgress,
+        [0, 0.45 / total, 1 / total, screens / total, (screens + 0.5) / total, 1],
+        [0, 0, 1, 1, 0, 0],
+    );
+};
 
 /**
  * A stage that pins for a stretch of scroll and hands its children the
@@ -24,9 +43,14 @@ export const PinnedStage: React.FC<{
     children: (step: number, progress: MotionValue<number>) => React.ReactNode;
 }> = ({ steps, perStep = 38, className, id, children }) => {
     const reduce = useReducedMotion();
+    const wide = useWide();
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
     const [step, setStep] = useState(0);
+    /* A phone screen is a shorter read per step, and a thumb has further to
+       travel: the same scene in three quarters of the scroll. */
+    const stretch = steps * (wide ? perStep : perStep * 0.75);
+    const opacity = useDissolve(ref, 1 + stretch / 100);
 
     useMotionValueEvent(scrollYProgress, 'change', (p) => {
         /* Hold the final step for the last stretch so it can be read. */
@@ -37,10 +61,10 @@ export const PinnedStage: React.FC<{
     if (reduce) return <div className={className}>{children(steps, scrollYProgress)}</div>;
 
     return (
-        <div id={id} ref={ref} style={{ height: `calc(100svh + ${steps * perStep}svh)` }} className="relative">
-            <div className={`sticky top-0 flex h-[100svh] items-center ${className ?? ''}`}>
+        <div id={id} ref={ref} style={{ height: `${100 + stretch}svh` }} className="relative">
+            <motion.div style={{ opacity }} className={`sticky top-0 flex h-[100svh] items-center ${className ?? ''}`}>
                 {children(step, scrollYProgress)}
-            </div>
+            </motion.div>
         </div>
     );
 };
@@ -100,14 +124,20 @@ const ScrubWord: React.FC<{ word: Word; i: number; n: number; p: MotionValue<num
  */
 export const Manifesto = () => {
     const reduce = useReducedMotion();
+    const wide = useWide();
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
     const sentence = MANIFESTO.map((w) => w.text).join(' ');
+    const screens = wide ? 2.3 : 1.9;
+    const opacity = useDissolve(ref, screens);
 
     return (
         <section id="manifesto" aria-label="What I do">
-            <div ref={ref} className={reduce ? 'py-32' : 'relative h-[230svh]'}>
-                <div className={reduce ? '' : 'sticky top-0 flex h-[100svh] items-center'}>
+            <div ref={ref} className={reduce ? 'py-32' : 'relative'} style={reduce ? undefined : { height: `${screens * 100}svh` }}>
+                <motion.div
+                    style={reduce ? undefined : { opacity }}
+                    className={reduce ? '' : 'sticky top-0 flex h-[100svh] items-center'}
+                >
                     <div className="mx-auto w-full max-w-6xl px-6">
                         <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.3em] text-ember">
                             Logline
@@ -120,7 +150,7 @@ export const Manifesto = () => {
                                   ))}
                         </p>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

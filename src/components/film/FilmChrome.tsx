@@ -27,6 +27,10 @@ export const Timecode = ({ className }: { className?: string }) => {
         const start = performance.now();
         const pad = (n: number) => String(n).padStart(2, '0');
         const id = window.setInterval(() => {
+            /* Nothing to draw once the bars have slid away, or where they are
+               never shown (phones). The clock is derived from the start time,
+               so it is still right when it comes back. */
+            if (window.scrollY > 520 || node.offsetParent === null) return;
             const ms = performance.now() - start;
             const f = Math.floor((ms % 1000) / (1000 / 24));
             const s = Math.floor(ms / 1000);

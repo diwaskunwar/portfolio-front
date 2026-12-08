@@ -51,12 +51,19 @@ const FilmProgress = () => {
             { threshold: [0, 0.05, 0.1, 0.25, 0.5] },
         );
         /* Sections mount lazily, so look again until they are all there. */
-        const watch = () => ACTS.forEach(({ id }) => {
-            const el = document.getElementById(id);
-            if (el) observer.observe(el);
-        });
-        watch();
+        const found = new Set<string>();
+        const watch = () => {
+            for (const { id } of ACTS) {
+                if (found.has(id)) continue;
+                const el = document.getElementById(id);
+                if (!el) continue;
+                observer.observe(el);
+                found.add(id);
+            }
+            if (found.size === ACTS.length) window.clearInterval(retry);
+        };
         const retry = window.setInterval(watch, 1500);
+        watch();
         return () => {
             window.clearInterval(retry);
             observer.disconnect();

@@ -1,6 +1,5 @@
 
 import React, { useEffect, lazy, Suspense } from 'react';
-import { ProfileProvider } from '@/store/ProfileContext';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
@@ -40,7 +39,7 @@ const Index = () => {
   }, []);
 
   return (
-    <ProfileProvider>
+    <>
       <FilmLeader />
       <div className="relative flex min-h-[100dvh] flex-col bg-background">
         {/* Ambient layer: particles and one ember bloom. Never scrolls, never
@@ -49,8 +48,9 @@ const Index = () => {
           <Suspense fallback={null}>
             <ParticleBackground particleCount={60} color="rgba(244,244,246,0.32)" />
           </Suspense>
-          {/* Blooms. One ember key light, one cold fill, like a lit set. */}
-          <div className="absolute -left-[15%] -top-[20%] h-[720px] w-[720px] rounded-full bg-[hsl(var(--ember)/0.06)] blur-[160px]" />
+          {/* One ember key light, like a lit set. A gradient rather than a
+              blurred disc: same look, and no filter for the GPU to run. */}
+          <div className="absolute -left-[30%] -top-[35%] h-[1100px] w-[1100px] bg-[radial-gradient(closest-side,hsl(var(--ember)/0.07),transparent)]" />
           {/* Grounds the fold so content never floats on a flat field */}
           <div className="absolute inset-x-0 bottom-0 h-[45vh] bg-gradient-to-t from-background to-transparent" />
         </div>
@@ -165,7 +165,7 @@ const Index = () => {
 
         <Footer />
       </div>
-    </ProfileProvider>
+    </>
   );
 };
 

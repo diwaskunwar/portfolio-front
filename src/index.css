@@ -471,6 +471,27 @@
   .glitch::before, .glitch::after { display: none; }
 }
 
+/* Phones and tablets get the lighter cut. Two full-screen layers blended
+   over every frame are cheap on a desktop GPU and not on a phone's, and
+   one-pixel scanlines on a dense small screen only muddy the type. The
+   vignette stays; the grain and the scanlines go. */
+@media (pointer: coarse), (max-width: 767px) {
+  .film-grain { display: none; }
+  .film-overlay { background: radial-gradient(ellipse at center, transparent 60%, hsl(240 6% 2% / 0.6) 100%); }
+}
+
+/* A swipe strip does not need a scrollbar drawn under it. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Ambient particles on touch devices: the field is painted once, two tiles
+   tall, and slides up by exactly one tile. Compositor only. */
+.particle-drift { will-change: transform; animation: particle-drift 150s linear infinite; }
+@keyframes particle-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
 /* Lenis owns the scroll when it runs; native smooth scrolling would fight it. */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
