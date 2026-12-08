@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Home,
+  LayoutList,
   Briefcase,
   Rocket,
   Sprout,
@@ -24,6 +25,7 @@ import { CHAPTERS, chapterLabel, type ChapterId } from '@/lib/chapters';
    credits), then the bonus features, then the post-credits ask. */
 const NAV_ITEMS = [
   { id: 'hero', label: 'Cold Open', icon: Home },
+  { id: 'what-i-do', label: 'What I Do', icon: LayoutList },
   { id: 'act-1', label: 'Act I · Origin', icon: Sprout },
   { id: 'act-2', label: 'Act II · The Turn', icon: Briefcase },
   { id: 'act-3', label: 'Act III · Production', icon: Rocket },

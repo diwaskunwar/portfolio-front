@@ -121,9 +121,9 @@ const Hero = () => {
 
             <motion.div variants={item} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
-                href="#manifesto"
+                href="#what-i-do"
                 onClick={(e) => {
-                  if (scrollToSection('manifesto')) e.preventDefault();
+                  if (scrollToSection('what-i-do')) e.preventDefault();
                 }}
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-ember px-7 py-3.5 text-sm font-semibold text-ember-foreground transition-transform duration-200 active:translate-y-px"
               >

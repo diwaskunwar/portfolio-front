@@ -3,6 +3,7 @@ import React, { useEffect, lazy, Suspense } from 'react';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
+import WhatIDo from '@/components/sections/WhatIDo';
 import FilmLeader from '@/components/film/FilmLeader';
 import { Manifesto } from '@/components/film/Pinned';
 import { startSmoothScroll } from '@/lib/smoothScroll';
@@ -87,6 +88,10 @@ const Index = () => {
               After the credits come the bonus features, and the ask is the
               post-credits scene. */}
           <Hero />
+
+          {/* The short answer, before the film: four things, the number
+              behind each, and a jump to the scene that shows it. */}
+          <WhatIDo />
 
           {/* The thesis, scrubbed word by word: data, models, products, people. */}
           <Manifesto />
