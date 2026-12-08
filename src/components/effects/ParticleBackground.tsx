@@ -21,7 +21,7 @@ interface Particle {
 /** Number of pre-rendered width variants. Blitting a sprite is far cheaper
  *  than building and filling a rounded path per particle per frame. */
 const SPRITE_COUNT = 6;
-const MOUSE_RADIUS = 150;
+const MOUSE_RADIUS = 190;
 const MOUSE_RADIUS_SQ = MOUSE_RADIUS * MOUSE_RADIUS;
 
 const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
@@ -114,9 +114,9 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
                     x: Math.random() * width,
                     y: Math.random() * height,
                     sprite: (Math.random() * SPRITE_COUNT) | 0,
-                    speedX: (Math.random() - 0.5) * 0.3,
-                    speedY: (Math.random() - 0.5) * 0.2 - 0.1,
-                    opacity: Math.random() * 0.5 + 0.1,
+                    speedX: (Math.random() - 0.5) * 0.42,
+                    speedY: (Math.random() - 0.5) * 0.28 - 0.16,
+                    opacity: Math.random() * 0.55 + 0.2,
                     rotation: Math.random() * Math.PI * 2,
                     rotationSpeed: (Math.random() - 0.5) * 0.01
                 };
@@ -139,7 +139,7 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
                     // on every frame; the sqrt only runs inside the small radius.
                     if (distSq < MOUSE_RADIUS_SQ && distSq > 0) {
                         const dist = Math.sqrt(distSq);
-                        const force = ((MOUSE_RADIUS - dist) / MOUSE_RADIUS) * 0.02;
+                        const force = ((MOUSE_RADIUS - dist) / MOUSE_RADIUS) * 0.9;
                         p.x -= (dx / dist) * force;
                         p.y -= (dy / dist) * force;
                     }

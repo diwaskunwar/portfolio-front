@@ -47,7 +47,7 @@ const Index = () => {
             hit-tested. */}
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
           <Suspense fallback={null}>
-            <ParticleBackground particleCount={60} color="rgba(244,244,246,0.32)" />
+            <ParticleBackground particleCount={84} color="rgba(244,244,246,0.42)" />
           </Suspense>
           {/* One ember key light, like a lit set. A gradient rather than a
               blurred disc: same look, and no filter for the GPU to run. */}
