@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, memo } from 'react';
+import { isLite } from '@/lib/device';
 
 interface ParticleBackgroundProps {
     /** Target count at a 1440px-wide viewport. Scaled down on smaller screens. */
@@ -37,6 +38,13 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
         if (!ctx) return;
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* Phones and tablets: the field is painted once onto a canvas two
+           tiles tall, and CSS slides it up by one tile on a loop. That runs on
+           the compositor, so the drift costs the main thread nothing. Clearing
+           and redrawing a full-screen canvas every frame was the single
+           largest cost on a phone, even with the page at rest. */
+        const lite = isLite();
 
         let frame = 0;
         let width = 0;
@@ -79,11 +87,15 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
             const parent = canvas.parentElement;
             width = parent ? parent.offsetWidth : window.innerWidth;
             height = parent ? parent.offsetHeight : window.innerHeight;
+            // The tile is a little taller than the screen, so the URL bar
+            // collapsing on scroll never uncovers its edge.
+            if (lite) height = Math.ceil(height * 1.2);
 
+            const tiles = lite ? 2 : 1;
             canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
+            canvas.height = Math.floor(height * tiles * dpr);
             canvas.style.width = `${width}px`;
-            canvas.style.height = `${height}px`;
+            canvas.style.height = `${height * tiles}px`;
 
             buildSprites();
         };
@@ -161,6 +173,27 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
             ctx.setTransform(1, 0, 0, 1, 0, 0);
         };
 
+        /* The same field drawn at every tile offset that touches the canvas,
+           so the picture repeats exactly one tile down and the loop has no
+           seam. */
+        const renderTiled = () => {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                const sprite = sprites[p.sprite];
+                const size = spriteSizes[p.sprite];
+                const cos = Math.cos(p.rotation);
+                const sin = Math.sin(p.rotation);
+                ctx.globalAlpha = p.opacity;
+                for (let k = -1; k <= 2; k++) {
+                    ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, p.x * dpr, (p.y + k * height) * dpr);
+                    ctx.drawImage(sprite, -size.w / 2, -size.h / 2, size.w, size.h);
+                }
+            }
+            ctx.globalAlpha = 1;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        };
+
         const loop = () => {
             render(true);
             frame = requestAnimationFrame(loop);
@@ -179,12 +212,19 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
 
         /* -- listeners --------------------------------------------------- */
         let resizeTimer = 0;
+        let lastWidth = 0;
         const handleResize = () => {
             window.clearTimeout(resizeTimer);
             resizeTimer = window.setTimeout(() => {
+                /* A phone fires resize every time the URL bar shows or hides.
+                   Only a change of width (rotation, a real window resize) is
+                   worth rebuilding the tile for. */
+                if (lite && window.innerWidth === lastWidth) return;
+                lastWidth = window.innerWidth;
                 resize();
                 initParticles();
-                if (reduceMotion) render(false);
+                if (lite) renderTiled();
+                else if (reduceMotion) render(false);
             }, 150);
         };
 
@@ -201,10 +241,14 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
             else if (!reduceMotion) start();
         };
 
+        lastWidth = window.innerWidth;
         resize();
         initParticles();
 
-        if (reduceMotion) {
+        if (lite) {
+            renderTiled();
+            if (!reduceMotion) canvas.classList.add('particle-drift');
+        } else if (reduceMotion) {
             // Static field, drawn once. No rAF loop at all.
             render(false);
         } else {
@@ -220,6 +264,7 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
             window.removeEventListener('resize', handleResize);
             window.removeEventListener('mousemove', handleMouseMove);
             document.removeEventListener('visibilitychange', handleVisibility);
+            canvas.classList.remove('particle-drift');
         };
     }, [particleCount, color]);
 
@@ -227,7 +272,7 @@ const ParticleBackground: React.FC<ParticleBackgroundProps> = ({
         <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full pointer-events-none"
+            className="pointer-events-none absolute left-0 top-0"
         />
     );
 };

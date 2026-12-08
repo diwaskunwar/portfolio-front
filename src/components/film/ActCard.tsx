@@ -153,10 +153,11 @@ export default ActCard;
 
 /**
  * The same title card, played inside a scene reel rather than pinned on its
- * own: stage 0 resolves the title (soft copy fades as the sharp one lands),
- * stage 1 brings in the rule and logline. Time-based, so the reel's scroll
- * only decides which stage is on, and the card dissolves straight into the
- * first scene with no handoff between two pinned sections.
+ * own: the title resolves as the card comes on screen (soft copy fades as
+ * the sharp one lands), then stage 1 brings in the rule and logline.
+ * Time-based, so the reel's scroll only decides which stage is on, and the
+ * card cuts straight to the first scene with no handoff between two pinned
+ * sections.
  */
 export const CardFrame: React.FC<Omit<ActCardProps, 'length'> & { stage: number }> = ({
     act,
@@ -168,9 +169,14 @@ export const CardFrame: React.FC<Omit<ActCardProps, 'length'> & { stage: number 
     stage,
 }) => {
     const reduce = useReducedMotion();
+    /* Acts mount long before they are scrolled to. Tied to the viewport, the
+       title resolves when the reader arrives, not while they are still on
+       the cover. */
+    const ref = useRef<HTMLDivElement>(null);
+    const seen = useInView(ref, { once: true, amount: 0.55 });
     const t = (d: number, delay = 0) => ({ duration: reduce ? 0 : d, ease: [0.16, 1, 0.3, 1] as const, delay: reduce ? 0 : delay });
     return (
-        <div className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
+        <div ref={ref} className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -185,23 +191,23 @@ export const CardFrame: React.FC<Omit<ActCardProps, 'length'> & { stage: number 
             </span>
             <motion.div
                 initial={{ scale: 1.08 }}
-                animate={{ scale: 1 }}
-                transition={t(1.4)}
+                animate={{ scale: seen ? 1 : 1.08 }}
+                transition={t(1.1)}
                 className="relative mt-6 will-change-transform"
             >
                 <motion.span
                     aria-hidden="true"
                     initial={{ opacity: reduce ? 0 : 0.9 }}
-                    animate={{ opacity: 0 }}
-                    transition={t(1.1, 0.1)}
+                    animate={{ opacity: seen || reduce ? 0 : 0.9 }}
+                    transition={t(0.9, 0.05)}
                     className="absolute inset-0 select-none whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground [filter:blur(14px)]"
                 >
                     {title}
                 </motion.span>
                 <motion.h2
                     initial={{ opacity: reduce ? 1 : 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={t(1, 0.25)}
+                    animate={{ opacity: seen || reduce ? 1 : 0 }}
+                    transition={t(0.8, 0.15)}
                     className="whitespace-nowrap text-[clamp(2.75rem,12vw,10rem)] font-medium uppercase leading-none tracking-[0.12em] text-foreground"
                 >
                     {title}
@@ -211,14 +217,14 @@ export const CardFrame: React.FC<Omit<ActCardProps, 'length'> & { stage: number 
                 aria-hidden="true"
                 initial={false}
                 animate={{ scaleX: stage >= 1 ? 1 : 0 }}
-                transition={t(0.9)}
+                transition={t(0.7)}
                 style={{ backgroundColor: `hsl(${tint} / 0.8)` }}
                 className="mt-8 block h-px w-48 origin-center"
             />
             <motion.p
                 initial={false}
-                animate={{ opacity: stage >= 1 ? 1 : 0, y: stage >= 1 ? 0 : 20 }}
-                transition={t(0.9, 0.1)}
+                animate={{ opacity: stage >= 1 ? 1 : 0, y: stage >= 1 ? 0 : 16 }}
+                transition={t(0.7, 0.08)}
                 className="mt-8 max-w-xl text-lg text-foreground/80 md:text-2xl"
             >
                 {logline}

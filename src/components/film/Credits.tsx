@@ -5,6 +5,7 @@ import Container from '@/components/common/Container';
 import MagneticLink from '@/components/common/MagneticLink';
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
+import { useWide } from '@/lib/useWide';
 import { EMAIL, EMAIL_URL, GITHUB_URL, LINKEDIN_URL } from '@/lib/links';
 
 /* Everything here is derived from the data, so the credits cannot list a
@@ -58,12 +59,11 @@ const Roll = () => (
 );
 
 /**
- * End credits that roll with the scroll, then the ask. The roll is pinned
- * and translated from below the frame to above it, so the reader drives the
- * credits the way a projector would. Reduced motion gets a static list.
+ * The roll, pinned and translated from below the frame to above it, so the
+ * reader drives the credits the way a projector would. For a wheel or a
+ * trackpad, where the scroll is smoothed.
  */
-const Credits = () => {
-    const reduce = useReducedMotion();
+const PinnedRoll = () => {
     const ref = useRef<HTMLDivElement>(null);
     const rollRef = useRef<HTMLDivElement>(null);
     const [h, setH] = useState({ roll: 2000, view: 800 });
@@ -85,19 +85,34 @@ const Credits = () => {
     const y = useTransform(scrollYProgress, [0, 1], [h.view * 0.75, -h.roll + h.view * 0.15]);
 
     return (
+        <div ref={ref} style={{ height: h.roll + h.view * 0.6 }} className="relative">
+            <div className="sticky top-0 h-[100svh] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
+                <motion.div ref={rollRef} style={{ y }} className="px-6">
+                    <Roll />
+                </motion.div>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * End credits, then the ask. On a desktop the roll is pinned and scrubbed.
+ * Below `lg`, and for reduced motion, it is simply part of the page: a
+ * finger scrolling a list of names already is a credit roll, and the
+ * browser moves it more smoothly than a script following the scroll can.
+ */
+const Credits = () => {
+    const reduce = useReducedMotion();
+    const wide = useWide();
+
+    return (
         <section id="credits" aria-label="Credits">
-            {reduce ? (
+            {reduce || !wide ? (
                 <Container className="w-full py-24">
                     <Roll />
                 </Container>
             ) : (
-                <div ref={ref} style={{ height: h.roll + h.view * 0.6 }} className="relative">
-                    <div className="sticky top-0 h-[100svh] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]">
-                        <motion.div ref={rollRef} style={{ y }} className="px-6">
-                            <Roll />
-                        </motion.div>
-                    </div>
-                </div>
+                <PinnedRoll />
             )}
 
             {/* The ask. Credits end, the house lights stay down. */}
