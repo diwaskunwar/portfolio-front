@@ -6,6 +6,8 @@ import { useProfile } from '@/store/ProfileContext';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import CountUp from '@/components/common/CountUp';
+import Strike from '@/components/common/Strike';
+import WordCycle from '@/components/common/WordCycle';
 import BlockPortrait from '@/components/effects/BlockPortrait';
 import { useIsBooted } from '@/lib/bootState';
 import { scrollToSection } from '@/lib/scrollToSection';
@@ -28,6 +30,17 @@ const STATS = [
   { to: 4, label: 'Industries: education, law, pharma, enterprise' },
   { to: 35, prefix: '~', suffix: '%', label: 'More accurate answers from document search' },
 ] as const satisfies readonly { to: number; prefix?: string; suffix?: string; label: string }[];
+
+/* What follows "I build", in words anyone can read. The last phrase is the
+   one shown when motion is reduced. */
+const BUILDS = [
+  'AI that businesses actually use.',
+  'assistants that answer from your documents.',
+  'AI agents that do the work for you.',
+  'search that shows its sources.',
+  'AI models small enough to run anywhere.',
+  'things that keep working after launch.',
+] as const;
 
 /* Past employers, newest first, from the journey data. */
 const PREVIOUSLY = [...new Set(ENTRIES.filter((e) => e.kind === 'work' && !e.current).map((e) => e.org))].reverse();
@@ -99,7 +112,8 @@ const Hero = () => {
               variants={item}
               className="mt-6 max-w-2xl text-[clamp(1.35rem,3vw,2rem)] font-medium leading-[1.2] tracking-[-0.025em] text-foreground"
             >
-              I build AI that businesses <span className="text-ember">actually use</span>.
+              I <Strike from={['code']} to="build" />
+              <WordCycle phrases={BUILDS} className="text-ember" />
             </motion.p>
 
             <motion.p
