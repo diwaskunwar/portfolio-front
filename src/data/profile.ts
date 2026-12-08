@@ -11,9 +11,8 @@ export interface Certification {
  * bundle, so they are there on the first render: no request, no loading
  * state, no provider.
  *
- * Written out here rather than imported from the full profile record
- * (response.json): importing that file put every field of it into the public
- * bundle, including ones the page never shows.
+ * Kept to what is printed on purpose: anything in this file is public, in
+ * the bundle and in the repository.
  */
 export const PROFILE = {
     name: 'Diwas Kunwar',
