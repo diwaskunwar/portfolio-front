@@ -18,12 +18,10 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  *
  * The account totals (public repos, followers) come from an unauthenticated
  * call straight to GitHub's REST API — one request, no credential, safe to
- * make from the browser. The contribution calendar comes from this site's
- * own edge function (`api/github-contributions.ts`), which holds a GitHub
- * token server side and calls GitHub's GraphQL API once, cached for an hour
- * at Vercel's edge. That token must never reach the browser — see the
- * function's own comment for why — so the client only ever talks to our own
- * `/api/github-contributions`, never to GitHub with a credential attached.
+ * make from the browser. The contribution calendar is the public profile
+ * calendar, fetched in the browser from a public, CORS-enabled service (see
+ * useContributionCalendar). No backend and no token: a token must never be
+ * sent from the browser, where every visitor can read it.
  *
  * This section used to fetch the full repo list a second way and build an
  * approximate twelve-month calendar out of per-repo commit pages: roughly
