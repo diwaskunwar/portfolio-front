@@ -1,10 +1,10 @@
 import React, { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Star, GitFork, ArrowUpRight } from 'lucide-react';
-import { GitHubRepo } from '@/types/github';
+import type { GithubRepo } from '@/hooks/useGithub';
 
 interface RepositoryCardProps {
-  repo: GitHubRepo;
+  repo: GithubRepo;
   index: number;
 }
 

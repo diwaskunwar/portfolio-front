@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowRight, Download, Github, Linkedin, Mail } from 'lucide-react';
 import { RESUME_DOWNLOAD_URL, GITHUB_URL, LINKEDIN_URL, HUGGINGFACE_URL, EMAIL_URL } from '@/lib/links';
-import { useProfile } from '@/store/ProfileContext';
+import { PROFILE } from '@/data/profile';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import CountUp from '@/components/common/CountUp';
@@ -53,7 +53,6 @@ const PREVIOUSLY = [...new Set(ENTRIES.filter((e) => e.kind === 'work' && !e.cur
  * starts below; the cover just says who this is.
  */
 const Hero = () => {
-  const { profileData, loading } = useProfile();
   const reduce = useReducedMotion();
   const booted = useIsBooted();
   const portraitRef = useRef<HTMLDivElement>(null);
@@ -67,21 +66,7 @@ const Hero = () => {
     show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
   };
 
-  if (loading || !profileData) {
-    return (
-      <Section id="hero" className="flex min-h-[100svh] items-center">
-        <Container className="w-full">
-          <div className="skeleton h-4 w-48 rounded-full" />
-          <div className="skeleton mt-6 h-20 w-full max-w-xl rounded-md" />
-          <div className="skeleton mt-6 h-6 w-full max-w-lg rounded-md" />
-          <div className="skeleton mt-10 h-14 w-full max-w-md rounded-full" />
-        </Container>
-      </Section>
-    );
-  }
-
-  const { name } = profileData.profile;
-  const current = profileData.experience?.companies?.[0];
+  const { name, role } = PROFILE;
 
   return (
     <Section id="hero" className="relative flex min-h-[100svh] items-center py-[12vh]">
@@ -98,7 +83,7 @@ const Hero = () => {
               className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground"
             >
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ember" />
-              {current ? `${current.title} at ${current.name}` : 'AI Engineer'} · Kathmandu, Nepal
+              {role.title} at {role.company} · Kathmandu, Nepal
             </motion.p>
 
             <motion.h1

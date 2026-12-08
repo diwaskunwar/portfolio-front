@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 
 /* Stamped into every emitted chunk. Anyone who opens the bundle, or pastes it
    into a model to be re-derived, reads the terms before they read the code. */
@@ -22,16 +21,12 @@ const BANNER = `/*!
  */`;
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   server: {
     host: "::",
     port: 3000,
   },
-  plugins: [
-    react(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -50,7 +45,14 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         banner: BANNER,
+        // The libraries change far less often than the page does. Split out,
+        // a returning visitor keeps them cached across deploys and only
+        // downloads the part that changed.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          motion: ['framer-motion', 'lenis'],
+        },
       },
     },
   },
-}));
+});

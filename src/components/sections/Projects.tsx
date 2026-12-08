@@ -1,41 +1,19 @@
-import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
+import { useMemo, useState, memo } from 'react';
 import { Code, ArrowRight } from 'lucide-react';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import SectionHeader from '@/components/common/SectionHeader';
 import RepositoryCard from '@/components/github/RepositoryCard';
-import { GitHubRepo } from '@/types/github';
-import { useGithubData } from '@/hooks/useGithubData';
+import { featured, pythonFirst, useGithubRepos } from '@/hooks/useGithub';
 import { GITHUB_URL } from '@/lib/links';
 
 const Projects = () => {
   const [viewType, setViewType] = useState<'top' | 'all'>('top');
-  const { repos, fetchTopRepos, fetchAllRepos } = useGithubData(false);
-  const [displayedRepos, setDisplayedRepos] = useState<GitHubRepo[]>([]);
-  const initialFetchDoneRef = useRef<boolean>(false);
-  const lastViewTypeRef = useRef<string>(viewType);
-
-  const fetchRepositories = useCallback(() => {
-    if (viewType === 'top') {
-      fetchTopRepos(6);
-    } else {
-      fetchAllRepos();
-    }
-    lastViewTypeRef.current = viewType;
-  }, [viewType, fetchTopRepos, fetchAllRepos]);
-
-  useEffect(() => {
-    if (!initialFetchDoneRef.current || lastViewTypeRef.current !== viewType) {
-      fetchRepositories();
-      initialFetchDoneRef.current = true;
-    }
-  }, [viewType, fetchRepositories]);
-
-  useEffect(() => {
-    if (repos.data) {
-      setDisplayedRepos(repos.data);
-    }
-  }, [repos.data]);
+  const repos = useGithubRepos();
+  const displayedRepos = useMemo(
+    () => (repos.data ? (viewType === 'top' ? featured(repos.data, 6) : pythonFirst(repos.data)) : []),
+    [repos.data, viewType],
+  );
 
   return (
     <Section id="projects" className="relative overflow-hidden py-10 sm:py-12 md:py-14 xl:py-16">
@@ -50,6 +28,8 @@ const Projects = () => {
         <div className="mb-10 md:mb-12 xl:mb-14 flex justify-start">
           <div className="inline-flex overflow-hidden rounded-full border border-border">
             <button
+              type="button"
+              aria-pressed={viewType === 'top'}
               onClick={() => setViewType('top')}
               className={`px-7 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-200 ${viewType === 'top'
                 ? 'bg-foreground text-background'
@@ -59,6 +39,8 @@ const Projects = () => {
               Featured
             </button>
             <button
+              type="button"
+              aria-pressed={viewType === 'all'}
               onClick={() => setViewType('all')}
               className={`px-7 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-200 ${viewType === 'all'
                 ? 'bg-foreground text-background'
@@ -71,7 +53,7 @@ const Projects = () => {
         </div>
 
         {/* Loading. Skeletons match the card grid, so nothing shifts on arrival. */}
-        {repos.loading && (!displayedRepos || displayedRepos.length === 0) && (
+        {repos.loading && displayedRepos.length === 0 && (
           <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="skeleton h-44 rounded-lg" />
@@ -86,7 +68,7 @@ const Projects = () => {
               Could not reach GitHub just now.
             </p>
             <button
-              onClick={fetchRepositories}
+              onClick={repos.retry}
               className="mt-5 rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/35 hover:bg-surface-raised"
             >
               Try again
@@ -95,7 +77,7 @@ const Projects = () => {
         )}
 
         {/* Empty */}
-        {!repos.loading && !repos.error && (!displayedRepos || displayedRepos.length === 0) && (
+        {!repos.loading && !repos.error && displayedRepos.length === 0 && (
           <div className="rounded-lg border border-border p-10">
             <p className="text-muted-foreground">
               No public repositories to show yet.
@@ -104,7 +86,7 @@ const Projects = () => {
         )}
 
         {/* Grid */}
-        {!repos.error && displayedRepos && displayedRepos.length > 0 && (
+        {!repos.error && displayedRepos.length > 0 && (
           <>
             <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:grid-cols-3">
               {displayedRepos.map((repo, index) => (

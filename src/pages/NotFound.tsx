@@ -1,27 +1,17 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from 'react-router-dom';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
-    </div>
-  );
-};
+const NotFound = () => (
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-background px-6 text-center">
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-ember">Scene missing</p>
+        <h1 className="mt-6 text-[clamp(4rem,18vw,10rem)] font-medium leading-none tracking-[-0.04em] text-foreground">404</h1>
+        <p className="mt-6 max-w-md text-lg text-muted-foreground">This page is not in the film.</p>
+        <Link
+            to="/"
+            className="mt-10 rounded-full bg-foreground px-7 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+        >
+            Back to the start
+        </Link>
+    </main>
+);
 
 export default NotFound;
