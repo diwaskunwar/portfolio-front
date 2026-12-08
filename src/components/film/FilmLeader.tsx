@@ -7,8 +7,8 @@ import { isLite } from '@/lib/device';
 /* Plays on every visit, never for reduced motion. It has no button: any key,
    a click, a scroll or a swipe starts the film, at any moment. Left alone it
    starts itself when the timeout runs out, the way a model call gives up
-   waiting. Pushing the cluster around with the pointer keeps it open, and
-   the clock holds while the tab is in the background. */
+   waiting. The clock pauses while the pointer is pushing the cluster
+   around, and while the tab is in the background; it never resets. */
 
 const INTRO_MS = 450; // corners and frame arrive
 /* Phones get a shorter run and a lighter cloud: the reader is on a slower
@@ -121,13 +121,15 @@ const FilmLeader = () => {
         });
 
         const pointer = { x: -9999, y: -9999 };
-        /* Time spent waiting with nothing happening. Any movement of the
-           pointer puts it back to zero: someone playing is not idle. */
+        /* Time spent waiting with nothing happening. Moving the pointer
+           pauses the count; it does not put it back. It picks up from where
+           it stopped a moment after the pointer comes to rest. */
         let idle = 0;
+        let lastMove = -Infinity;
         const onMove = (e: PointerEvent) => {
             pointer.x = e.clientX;
             pointer.y = e.clientY;
-            idle = 0;
+            lastMove = performance.now();
         };
         const onLeave = () => {
             pointer.x = -9999;
@@ -166,7 +168,7 @@ const FilmLeader = () => {
                would otherwise arrive carrying the whole absence. */
             const dt = now - last;
             last = now;
-            if (formed && !document.hidden && dt < 250) idle += dt;
+            if (formed && !document.hidden && dt < 250 && now - lastMove > 350) idle += dt;
             if (formed) {
                 const left = Math.max(0, Math.ceil((TIMEOUT_MS - idle) / 1000));
                 if (left !== shownWait) {
@@ -354,7 +356,7 @@ const FilmLeader = () => {
                                 <span className="no-hover:hidden">Scroll, click or press any key to start</span>
                                 <span className="normal-case tracking-[0.06em] text-muted-foreground">
                                     starts on its own in <span ref={waitRef} className="tabular-nums text-foreground">10</span>s
-                                    <span className="no-hover:hidden"> · move the pointer to stay</span>
+                                    <span className="no-hover:hidden"> · paused while you move</span>
                                 </span>
                                 <ChevronDown size={18} strokeWidth={1.5} className="cue-bob text-ember" />
                             </motion.p>
