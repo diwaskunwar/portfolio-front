@@ -54,7 +54,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|api/).*)",
+      "source": "/((?!assets/|api/|_vercel/).*)",
       "destination": "/index.html"
     }
   ]
