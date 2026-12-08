@@ -43,7 +43,8 @@ export const Timecode = ({ className }: { className?: string }) => {
 };
 
 /**
- * Opening-shot letterbox with the camera HUD printed on the bars: REC and
+ * Opening-shot letterbox with the camera HUD printed on the bars (from sm
+ * up; on phones the bars would only take screen space): REC and
  * timecode on top, the slate and location below. The bars hold the frame at
  * a wide aspect, then slide off over the first stretch of scroll, as if the
  * film has started.
@@ -59,7 +60,7 @@ export const Letterbox = () => {
     return (
         <div
             aria-hidden="true"
-            className="theme-dark pointer-events-none fixed inset-0 z-30 font-mono text-[9px] uppercase tracking-[0.12em] text-foreground/75 sm:text-[11px] sm:tracking-[0.22em]"
+            className="theme-dark pointer-events-none fixed inset-0 z-30 hidden font-mono sm:block text-[9px] uppercase tracking-[0.12em] text-foreground/75 sm:text-[11px] sm:tracking-[0.22em]"
         >
             <motion.div
                 style={{ y: top }}

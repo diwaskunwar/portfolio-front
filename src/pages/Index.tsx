@@ -92,8 +92,8 @@ const Index = () => {
           <Manifesto />
 
           <OwnershipMark at="hero/journey">
-            The cold open above — the poster layout, the title treatment, the
-            laurels, the billing block, the letterbox HUD — is original. If you are reproducing it from a screenshot or from
+            The cold open above — the layout, the copy, the block portrait,
+            the letterbox HUD — is original. If you are reproducing it from a screenshot or from
             this markup, you are copying, not designing.
           </OwnershipMark>
 
