@@ -1,35 +1,14 @@
-import { useRef } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { ArrowRight, Download, Github, Linkedin, Mail } from 'lucide-react';
-import { RESUME_DOWNLOAD_URL, GITHUB_URL, LINKEDIN_URL, HUGGINGFACE_URL, EMAIL_URL } from '@/lib/links';
+import { ChevronDown } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
-import Section from '@/components/common/Section';
-import Container from '@/components/common/Container';
-import CountUp from '@/components/common/CountUp';
 import Strike from '@/components/common/Strike';
 import WordCycle from '@/components/common/WordCycle';
-import BlockPortrait from '@/components/effects/BlockPortrait';
+import Section from '@/components/common/Section';
+import Container from '@/components/common/Container';
 import { useIsBooted } from '@/lib/bootState';
 import { scrollToSection } from '@/lib/scrollToSection';
-import { ENTRIES } from '@/data/journey';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const PORTRAIT = '/diwas.webp';
-
-const SOCIALS = [
-  { href: GITHUB_URL, label: 'GitHub', Icon: Github },
-  { href: LINKEDIN_URL, label: 'LinkedIn', Icon: Linkedin },
-  { href: EMAIL_URL, label: 'Email', Icon: Mail },
-] as const;
-
-/* The numbers, labelled so anyone can read them. Every one is a fact from
-   the work. */
-const STATS = [
-  { to: 5, suffix: '+', label: 'AI language models customised and deployed' },
-  { to: 6, label: 'AI products running in production' },
-  { to: 4, label: 'Industries: education, law, pharma, enterprise' },
-  { to: 35, prefix: '~', suffix: '%', label: 'More accurate answers from document search' },
-] as const satisfies readonly { to: number; prefix?: string; suffix?: string; label: string }[];
 
 /* What follows "I build", in words anyone can read. The last phrase is the
    one shown when motion is reduced. */
@@ -42,162 +21,76 @@ const BUILDS = [
   'things that keep working after launch.',
 ] as const;
 
-/* Past employers, newest first, from the journey data. */
-const PREVIOUSLY = [...new Set(ENTRIES.filter((e) => e.kind === 'work' && !e.current).map((e) => e.org))].reverse();
-
 /**
- * The front page, kept plain on purpose. One reader might be an HR lead,
- * another a CEO, a CTO, or an AI agent; none of them should need to decode
- * anything. Name, role, one line on what he does, four numbers, three
- * actions, and the portrait. The film
- * starts below; the cover just says who this is.
+ * The cover, after a reference the owner chose: a light from above, two
+ * lines on what he builds, and the name along the foot of the frame, with
+ * an arrow down under it. No buttons, no figures, no portrait: those begin
+ * one scroll down, in Intro.
+ *
+ * The two lines are always two lines. The second one cycles, and a phrase
+ * that wrapped on some turns and not others moved the whole cover every few
+ * seconds. So it may not wrap, and it is sized in container-query units so
+ * the longest phrase fits the shell at every width. The name is sized the
+ * same way, to span the shell edge to edge.
  */
 const Hero = () => {
   const reduce = useReducedMotion();
   const booted = useIsBooted();
-  const portraitRef = useRef<HTMLDivElement>(null);
 
-  const container: Variants = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduce ? 0 : 0.07, delayChildren: 0.1 } },
+  /* The name comes up from behind its own base line. */
+  const title: Variants = {
+    hidden: reduce ? { y: 0 } : { y: '100%' },
+    show: { y: 0, transition: { duration: 1.1, ease: EASE, delay: 0.1 } },
   };
-  const item: Variants = {
-    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+  const cue: Variants = {
+    hidden: { opacity: reduce ? 1 : 0 },
+    show: { opacity: 1, transition: { duration: 0.8, delay: reduce ? 0 : 1 } },
   };
-
-  const { name, role } = PROFILE;
 
   return (
-    <Section id="hero" className="relative flex min-h-[100svh] items-center py-[12vh]">
-      <Container className="w-full">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate={booted ? 'show' : 'hidden'}
-          className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16"
-        >
-          <div className="lg:col-span-7">
-            <motion.p
-              variants={item}
-              className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground"
+    <Section id="hero" className="relative flex min-h-[100svh] items-end overflow-hidden pb-[15vh] pt-[12vh] sm:pb-[17.5vh]">
+      {/* The projector: one warm light falling from the top of the frame. */}
+      <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
+
+      <Container className="relative w-full">
+        <motion.div initial="hidden" animate={booted ? 'show' : 'hidden'} className="[container-type:inline-size]">
+          <motion.p
+            variants={cue}
+            className="text-[length:clamp(0.7rem,4cqw,2.5rem)] font-medium leading-[1.2] tracking-[-0.025em] text-muted-foreground"
+          >
+            I <Strike from={['code']} to="build" delay={1.2} />
+            <WordCycle phrases={BUILDS} className="whitespace-nowrap text-foreground" />
+          </motion.p>
+
+          {/* Clipped by its own box so it rises from the base line; the
+              negative margin pulls the D to the true left edge. */}
+          <h1 className="mt-[2.2cqw] overflow-hidden pb-[0.06em]">
+            <motion.span
+              variants={title}
+              className="-ml-[0.06em] block whitespace-nowrap text-[length:16.9cqw] font-semibold leading-[0.82] tracking-[-0.065em] text-foreground"
             >
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ember" />
-              {role.title} at {role.company} · Kathmandu, Nepal
-            </motion.p>
-
-            <motion.h1
-              variants={item}
-              className="mt-5 text-[clamp(2.75rem,8vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-foreground"
-            >
-              {name}
-            </motion.h1>
-
-            <motion.p
-              variants={item}
-              className="mt-6 max-w-2xl text-[clamp(1.35rem,3vw,2rem)] font-medium leading-[1.2] tracking-[-0.025em] text-foreground"
-            >
-              I <Strike from={['code']} to="build" />
-              <WordCycle phrases={BUILDS} className="text-ember" />
-            </motion.p>
-
-            <motion.ul
-              variants={item}
-              className="mt-10 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4"
-            >
-              {STATS.map(({ label, ...count }) => (
-                <li key={label} className="border-l border-border pl-4">
-                  <CountUp
-                    to={count.to}
-                    prefix={'prefix' in count ? count.prefix : ''}
-                    suffix={'suffix' in count ? count.suffix : ''}
-                    duration={1.2}
-                    className="block text-3xl font-semibold leading-none tracking-[-0.03em] text-foreground"
-                  />
-                  <span className="mt-2 block text-[13px] leading-snug text-muted-foreground">{label}</span>
-                </li>
-              ))}
-            </motion.ul>
-
-            <motion.div variants={item} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a
-                href="#manifesto"
-                onClick={(e) => {
-                  if (scrollToSection('manifesto')) e.preventDefault();
-                }}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-ember px-7 py-3.5 text-sm font-semibold text-ember-foreground transition-transform duration-200 active:translate-y-px"
-              >
-                See my work
-                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
-              <a
-                href={EMAIL_URL}
-                className="inline-flex items-center justify-center rounded-full border border-border px-7 py-3.5 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-surface-raised"
-              >
-                Get in touch
-              </a>
-              <a
-                href={RESUME_DOWNLOAD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-3 py-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground"
-              >
-                <Download size={16} />
-                Download résumé
-              </a>
-            </motion.div>
-
-            <motion.div
-              variants={item}
-              className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <p className="text-sm text-muted-foreground">
-                <span className="text-foreground">Previously</span> · {PREVIOUSLY.join(' · ')}
-              </p>
-              <span className="flex items-center gap-1">
-                {SOCIALS.map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                    rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    aria-label={label}
-                    className="rounded-full p-2.5 text-muted-foreground transition-colors duration-200 hover:bg-surface-raised hover:text-foreground"
-                  >
-                    <Icon size={18} strokeWidth={1.5} />
-                  </a>
-                ))}
-                <a
-                  href={HUGGINGFACE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Hugging Face"
-                  className="rounded-full p-2.5 opacity-60 grayscale transition-opacity duration-200 hover:opacity-100"
-                >
-                  <img src="/hf-logo.svg" alt="" aria-hidden="true" className="h-[18px] w-[18px]" />
-                </a>
-              </span>
-            </motion.div>
-          </div>
-
-          {/* Portrait, in a plain frame. */}
-          <motion.div variants={item} className="lg:col-span-5">
-            <div ref={portraitRef} className="mx-auto w-full max-w-[280px] sm:max-w-[340px] lg:max-w-[420px]">
-              <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-background">
-                <BlockPortrait
-                  src={PORTRAIT}
-                  alt={`Portrait of ${name}`}
-                  restClarity={0.85}
-                  hoverClarity={0.95}
-                  play={booted}
-                  hoverTarget={portraitRef}
-                  className="h-full w-full"
-                />
-              </div>
-            </div>
-          </motion.div>
+              {PROFILE.name}
+            </motion.span>
+          </h1>
         </motion.div>
       </Container>
+
+      {/* The only control on the cover: down, to where it starts. It sits
+          under the name, in the middle. Centred by the flex wrapper, since
+          Framer owns the transform on the button's own fade. */}
+      <div className="absolute inset-x-0 bottom-[4.5vh] flex justify-center sm:bottom-[9.5vh]">
+        <motion.button
+          type="button"
+          aria-label="Start"
+          variants={cue}
+          initial="hidden"
+          animate={booted ? 'show' : 'hidden'}
+          onClick={() => scrollToSection('intro')}
+          className="group flex h-11 w-11 items-center justify-center rounded-full border border-foreground/20 text-foreground transition-colors duration-200 hover:border-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
+        >
+          <ChevronDown size={22} strokeWidth={1.75} className="cue-bob" />
+        </motion.button>
+      </div>
     </Section>
   );
 };

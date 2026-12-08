@@ -3,6 +3,8 @@ import React, { useEffect, lazy, Suspense } from 'react';
 import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
+import WhatIDo from '@/components/sections/WhatIDo';
+import Intro from '@/components/sections/Intro';
 import FilmLeader from '@/components/film/FilmLeader';
 import { Manifesto } from '@/components/film/Pinned';
 import { startSmoothScroll } from '@/lib/smoothScroll';
@@ -46,7 +48,7 @@ const Index = () => {
             hit-tested. */}
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
           <Suspense fallback={null}>
-            <ParticleBackground particleCount={60} color="rgba(244,244,246,0.32)" />
+            <ParticleBackground particleCount={84} color="rgba(244,244,246,0.42)" />
           </Suspense>
           {/* One ember key light, like a lit set. A gradient rather than a
               blurred disc: same look, and no filter for the GPU to run. */}
@@ -87,6 +89,14 @@ const Index = () => {
               After the credits come the bonus features, and the ask is the
               post-credits scene. */}
           <Hero />
+
+          {/* What the cover leaves out: who this is, the one line on what
+              he builds, the actions, the figures and the employers. */}
+          <Intro />
+
+          {/* The short answer, before the film: a few examples, the number
+              behind each, and a jump to the scene that shows it. */}
+          <WhatIDo />
 
           {/* The thesis, scrubbed word by word: data, models, products, people. */}
           <Manifesto />

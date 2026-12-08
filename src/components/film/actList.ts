@@ -2,6 +2,7 @@
    Acts.tsx so the scrubber and the nav can read it without pulling every
    act into the first bundle. */
 export const ACTS = [
+    { id: 'what-i-do', label: 'What I do' },
     { id: 'manifesto', label: 'Logline' },
     { id: 'act-1', label: 'Act I · Origin' },
     { id: 'act-2', label: 'Act II · The turn' },

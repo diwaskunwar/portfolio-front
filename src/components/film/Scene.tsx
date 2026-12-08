@@ -35,11 +35,16 @@ const Scene: React.FC<{ entry: Entry; children?: React.ReactNode; still?: boolea
 
     return (
         <article className="relative py-16 md:py-24">
-            {/* Set number. Drifts in from the right, sits behind the scene. */}
+            {/* Set number, behind the scene. It fades in where it stands. It
+                used to drift in from 80px to the right, which put it past the
+                edge of the page until it played: on a phone that widened the
+                whole layout to 454px on a 390px screen, so every section
+                rendered zoomed out. Nothing here may start outside the
+                page's own width. */}
             <motion.span
                 aria-hidden="true"
-                initial={reduce ? false : { opacity: 0, x: 80 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={reduce ? false : { opacity: 0 }}
+                whileInView={{ opacity: 1 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 1.2, ease: EASE }}
                 className="pointer-events-none absolute -top-4 right-0 select-none font-mono text-[clamp(6rem,22vw,18rem)] font-medium leading-none tracking-[-0.06em] text-foreground/[0.05]"
