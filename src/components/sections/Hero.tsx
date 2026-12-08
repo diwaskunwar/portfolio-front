@@ -48,8 +48,8 @@ const PREVIOUSLY = [...new Set(ENTRIES.filter((e) => e.kind === 'work' && !e.cur
 /**
  * The front page, kept plain on purpose. One reader might be an HR lead,
  * another a CEO, a CTO, or an AI agent; none of them should need to decode
- * anything. Name, role, one sentence on what he does, a short paragraph in
- * plain English, four numbers, three actions, and the portrait. The film
+ * anything. Name, role, one line on what he does, four numbers, three
+ * actions, and the portrait. The film
  * starts below; the cover just says who this is.
  */
 const Hero = () => {
@@ -114,15 +114,6 @@ const Hero = () => {
             >
               I <Strike from={['code']} to="build" />
               <WordCycle phrases={BUILDS} className="text-ember" />
-            </motion.p>
-
-            <motion.p
-              variants={item}
-              className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
-            >
-              Assistants that answer from a company&rsquo;s own documents, AI agents that handle
-              multi-step work, and language models tuned to run fast and affordably. Shipped into
-              education, law and pharma, and now building AI across a large enterprise.
             </motion.p>
 
             <motion.ul
