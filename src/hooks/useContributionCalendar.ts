@@ -12,22 +12,28 @@ interface State {
     error: string | null;
 }
 
+/* Public contribution calendar for the profile, straight from the browser.
+   No token and no backend: the service reads the public GitHub profile
+   calendar and allows cross-origin requests. Public contributions only. */
+const USERNAME = 'diwaskunwar';
+const SOURCE = `https://github-contributions-api.jogruber.de/v4/${USERNAME}?y=last`;
+
+interface SourcePayload {
+    total: { lastYear: number };
+    contributions: ContributionDay[];
+}
+
 /* Module scope, so it survives a remount — StrictMode's double-invoke in
    dev, or the reader scrolling away from this section and back — without a
-   second network round trip. The edge function is already cached for hours
-   at Vercel's layer; this is the same idea one hop closer, for the one
-   visitor who is still on the page. */
+   second network round trip. */
 let cached: ContributionsPayload | null = null;
 let cachedAt = 0;
 const CLIENT_CACHE_MS = 5 * 60 * 1000;
 
 /**
- * Fetches the real contribution calendar from this site's own edge function
- * (`api/github-contributions.ts`), never from GitHub directly.
- *
- * The function holds the token and does the GitHub call server side, so this
- * hook is a same-origin, credential-free request — nothing here can leak
- * anything, unlike a browser call authenticated with a token would.
+ * Fetches the public contribution calendar directly in the browser. Nothing
+ * here is authenticated, so there is no token to leak: never add one here,
+ * since anything the browser sends is readable by every visitor.
  */
 export const useContributionCalendar = () => {
     const [state, setState] = useState<State>(() =>
@@ -42,10 +48,11 @@ export const useContributionCalendar = () => {
 
         setState((s) => ({ ...s, loading: true, error: null }));
         try {
-            const res = await fetch('/api/github-contributions');
-            const body = await res.json();
-            if (!res.ok) throw new Error(body?.error || `Request failed (${res.status})`);
-            cached = body as ContributionsPayload;
+            const res = await fetch(SOURCE);
+            if (!res.ok) throw new Error(`Request failed (${res.status})`);
+            const body = (await res.json()) as SourcePayload;
+            if (!Array.isArray(body?.contributions)) throw new Error('Unexpected response.');
+            cached = { total: body.total?.lastYear ?? 0, days: body.contributions };
             cachedAt = Date.now();
             setState({ data: cached, loading: false, error: null });
         } catch (error) {
