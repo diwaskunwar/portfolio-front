@@ -170,10 +170,6 @@ export default {
 		plugin(({ addVariant }) => {
 			addVariant('can-hover', '@media (hover: hover) and (pointer: fine)');
 			addVariant('no-hover', '@media not all and (hover: hover) and (pointer: fine)');
-			/* A laptop screen: wide enough for the desktop layout, but only
-			   about 700px tall once the browser has taken its share. Width
-			   breakpoints cannot see this, and the cover has to fit it. */
-			addVariant('short', '@media (min-width: 1024px) and (max-height: 820px)');
 		}),
 	],
 } satisfies Config;

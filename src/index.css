@@ -480,6 +480,18 @@
   .film-overlay { background: radial-gradient(ellipse at center, transparent 60%, hsl(240 6% 2% / 0.6) 100%); }
 }
 
+/* The cover's light: one warm glow falling from the top of the frame, like
+   a projector over the title. Opacity only, so the slow breath costs
+   nothing; still for reduced motion. */
+.hero-glow {
+  background:
+    radial-gradient(ellipse 68% 62% at 50% 0%, hsl(var(--ember) / 0.62), hsl(var(--ember) / 0.2) 46%, transparent 76%),
+    radial-gradient(ellipse 30% 26% at 50% 0%, hsl(40 95% 70% / 0.35), transparent 70%);
+  animation: hero-glow 9s ease-in-out infinite;
+}
+@keyframes hero-glow { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
+
 /* A swipe strip does not need a scrollbar drawn under it. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
