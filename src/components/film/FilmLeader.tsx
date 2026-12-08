@@ -4,10 +4,11 @@ import { ChevronDown } from 'lucide-react';
 import { markBooted } from '@/lib/bootState';
 import { isLite } from '@/lib/device';
 
-/* Plays on every visit, never for reduced motion. It does not end on its own
-   and it has no button: any key, a click, a scroll or a swipe starts the
-   film, at any moment. Until then the cluster is the reader's to push
-   around with the pointer. */
+/* Plays on every visit, never for reduced motion. It has no button: any key,
+   a click, a scroll or a swipe starts the film, at any moment. Left alone it
+   starts itself when the timeout runs out, the way a model call gives up
+   waiting. Pushing the cluster around with the pointer keeps it open, and
+   the clock holds while the tab is in the background. */
 
 const INTRO_MS = 450; // corners and frame arrive
 /* Phones get a shorter run and a lighter cloud: the reader is on a slower
@@ -17,6 +18,8 @@ const LITE = { train: 1300, min: 600, max: 900 } as const;
 /* One point per this many square pixels of screen, so a large display gets
    a fuller cloud and a small one is not crowded. */
 const AREA_PER_POINT = 805;
+/* How long the finished loader waits with nobody touching it. */
+const TIMEOUT_MS = 10_000;
 /* The cluster once it has formed. Each point is on a spring to its place in
    it and is pushed away by the pointer. */
 const REACH = 150; // px around the pointer that pushes
@@ -58,6 +61,8 @@ const FilmLeader = () => {
     const lossRef = useRef<HTMLSpanElement>(null);
     const tpsRef = useRef<HTMLSpanElement>(null);
     const barRef = useRef<HTMLDivElement>(null);
+    const ttlRef = useRef<HTMLSpanElement>(null);
+    const waitRef = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
         if (!active) {
@@ -116,9 +121,13 @@ const FilmLeader = () => {
         });
 
         const pointer = { x: -9999, y: -9999 };
+        /* Time spent waiting with nothing happening. Any movement of the
+           pointer puts it back to zero: someone playing is not idle. */
+        let idle = 0;
         const onMove = (e: PointerEvent) => {
             pointer.x = e.clientX;
             pointer.y = e.clientY;
+            idle = 0;
         };
         const onLeave = () => {
             pointer.x = -9999;
@@ -129,6 +138,14 @@ const FilmLeader = () => {
         let frame = 0;
         let shownLogs = 0;
         let formed = false;
+        let last = start;
+        let shownWait = -1;
+        /* Tokens per second is an average over the run, so it is shown as
+           one: a running mean of the samples so far, read out a few times a
+           second. It settles as the run goes on instead of flickering. */
+        let tps = 0;
+        let samples = 0;
+        let nextSample = 0;
         const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
         const tick = (now: number) => {
@@ -137,7 +154,32 @@ const FilmLeader = () => {
 
             if (epochRef.current) epochRef.current.textContent = pad(ease(t) * 100);
             if (lossRef.current) lossRef.current.textContent = (2.41 - ease(t) * 2.1).toFixed(2);
-            if (tpsRef.current && t > 0) tpsRef.current.textContent = String(1200 + Math.floor(Math.random() * 180));
+            if (t > 0 && !formed && now >= nextSample) {
+                nextSample = now + 220;
+                samples += 1;
+                tps += (1190 + Math.random() * 190 - tps) / samples;
+                if (tpsRef.current) tpsRef.current.textContent = String(Math.round(tps));
+            }
+
+            /* The timeout. Counted in frame time, with long gaps thrown
+               away: a hidden tab gets no frames, and the first one back
+               would otherwise arrive carrying the whole absence. */
+            const dt = now - last;
+            last = now;
+            if (formed && !document.hidden && dt < 250) idle += dt;
+            if (formed) {
+                const left = Math.max(0, Math.ceil((TIMEOUT_MS - idle) / 1000));
+                if (left !== shownWait) {
+                    shownWait = left;
+                    const text = `${String(left).padStart(2, '0')}s`;
+                    if (ttlRef.current) ttlRef.current.textContent = text;
+                    if (waitRef.current) waitRef.current.textContent = String(left);
+                }
+                if (idle >= TIMEOUT_MS) {
+                    finish();
+                    return;
+                }
+            }
             if (barRef.current) barRef.current.style.transform = `scaleX(${ease(t)})`;
 
             const due = LOG.filter((l) => t >= l.at).length;
@@ -271,8 +313,12 @@ const FilmLeader = () => {
                         </div>
                     </motion.div>
                     <motion.div {...corner(2)} className="absolute bottom-6 left-6 sm:bottom-8 sm:left-10">
-                        Tokens/s <span ref={tpsRef} className="tabular-nums text-foreground">0000</span> · loss{' '}
+                        Avg tokens/s <span ref={tpsRef} className="tabular-nums text-foreground">0000</span> · loss{' '}
                         <span ref={lossRef} className="tabular-nums text-foreground">2.41</span>
+                        <span className="hidden sm:inline">
+                            {' '}
+                            · timeout <span ref={ttlRef} className="tabular-nums text-foreground">10s</span>
+                        </span>
                     </motion.div>
                     <motion.div {...corner(3)} className="absolute bottom-6 right-6 sm:bottom-8 sm:right-10">
                         Kathmandu · 27.7°N
@@ -306,6 +352,10 @@ const FilmLeader = () => {
                             >
                                 <span className="can-hover:hidden">Swipe or tap to start</span>
                                 <span className="no-hover:hidden">Scroll, click or press any key to start</span>
+                                <span className="normal-case tracking-[0.06em] text-muted-foreground">
+                                    starts on its own in <span ref={waitRef} className="tabular-nums text-foreground">10</span>s
+                                    <span className="no-hover:hidden"> · move the pointer to stay</span>
+                                </span>
                                 <ChevronDown size={18} strokeWidth={1.5} className="cue-bob text-ember" />
                             </motion.p>
                         </div>
