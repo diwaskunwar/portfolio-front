@@ -492,6 +492,11 @@
 @keyframes hero-glow { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
 
+/* The arrow on the cover nods downward, slowly. */
+.cue-bob { animation: cue-bob 1.8s ease-in-out infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .cue-bob { animation: none; } }
+
 /* A swipe strip does not need a scrollbar drawn under it. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

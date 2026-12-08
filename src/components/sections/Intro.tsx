@@ -1,3 +1,4 @@
+import { ArrowRight, Download } from 'lucide-react';
 import Section from '@/components/common/Section';
 import Container from '@/components/common/Container';
 import CountUp from '@/components/common/CountUp';
@@ -5,6 +6,8 @@ import Reveal from '@/components/common/Reveal';
 import { PROFILE } from '@/data/profile';
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
+import { EMAIL_URL, RESUME_DOWNLOAD_URL } from '@/lib/links';
+import { scrollToSection } from '@/lib/scrollToSection';
 
 /* The numbers, each with the thing it counts written out beside it. A bare
    figure asks to be taken on trust; the names under it are the proof. Every
@@ -39,13 +42,51 @@ const FACTS = [
 const PREVIOUSLY = [...new Set(ENTRIES.filter((e) => e.kind === 'work' && !e.current).map((e) => e.org))].reverse();
 
 /**
- * The proof, one scroll below the cover. The cover itself carries only the
- * name and one line; the figures and the employers that used to crowd it
- * sit here, where a reader who wants them finds them straight away.
+ * The first thing under the cover. The cover is the name and nothing else,
+ * so this is where the reader learns who that is: the role, the ways to act
+ * on it, then the four figures and every employer by name.
  */
-const ProofBand = () => (
-  <Section id="proof" className="py-10 md:py-14">
+const Intro = () => (
+  <Section id="intro" className="py-16 md:py-24">
     <Container className="w-full">
+      <Reveal amount={0.2} className="mb-10 flex flex-col gap-6 md:mb-12 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground sm:text-base">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ember" />
+            {PROFILE.role.title} at <span className="text-foreground">{PROFILE.role.company}</span>
+            <span className="hidden sm:inline">· Kathmandu, Nepal</span>
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-3">
+          <a
+            href="#what-i-do"
+            onClick={(e) => {
+              if (scrollToSection('what-i-do')) e.preventDefault();
+            }}
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-ember px-6 py-3 text-sm font-semibold text-ember-foreground transition-transform duration-200 active:translate-y-px"
+          >
+            See my work
+            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
+          <a
+            href={EMAIL_URL}
+            className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-6 py-3 text-sm font-semibold text-foreground transition-colors duration-200 hover:bg-surface-raised"
+          >
+            Get in touch
+          </a>
+          <a
+            href={RESUME_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 px-2 py-3 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-foreground"
+          >
+            <Download size={16} />
+            Résumé
+          </a>
+        </div>
+      </Reveal>
+
       <Reveal amount={0.2}>
         <ul className="grid grid-cols-2 border-t border-border lg:grid-cols-4">
           {FACTS.map(({ label, detail, ...count }, i) => (
@@ -88,4 +129,4 @@ const ProofBand = () => (
   </Section>
 );
 
-export default ProofBand;
+export default Intro;

@@ -4,7 +4,7 @@ import Navigation from '@/components/layout/Navigation';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
 import WhatIDo from '@/components/sections/WhatIDo';
-import ProofBand from '@/components/sections/ProofBand';
+import Intro from '@/components/sections/Intro';
 import FilmLeader from '@/components/film/FilmLeader';
 import { Manifesto } from '@/components/film/Pinned';
 import { startSmoothScroll } from '@/lib/smoothScroll';
@@ -90,8 +90,9 @@ const Index = () => {
               post-credits scene. */}
           <Hero />
 
-          {/* What the cover leaves out: the figures and the employers. */}
-          <ProofBand />
+          {/* What the cover leaves out: who this is, the one line on what
+              he builds, the actions, the figures and the employers. */}
+          <Intro />
 
           {/* The short answer, before the film: a few examples, the number
               behind each, and a jump to the scene that shows it. */}
