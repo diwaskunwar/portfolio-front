@@ -6,15 +6,14 @@
  * any path that matches no file, and does two things:
  *
  *  - Page requests from scripted clients and declared AI crawlers get the
- *    licence notice as plain text. The notice lives in ../middleware.ts, which
- *    Vercel also runs, so the two hosts cannot drift apart while both are live.
+ *    licence notice as plain text (licenceNotice.ts).
  *  - Every other page request gets the app, which shows the page or its own
  *    404. A missing file stays a real 404.
  *
  * public/_headers adds the security headers to everything served from the
  * files, including the responses passed through here.
  */
-import licenceNotice from '../middleware';
+import { licenceNotice } from './licenceNotice';
 
 interface Env {
     ASSETS: { fetch(request: Request): Promise<Response> };

@@ -19,5 +19,16 @@
         // The home page is a real file, so without this the Worker would
         // never see a request for it. Every other file is served directly.
         "run_worker_first": ["/"]
+    },
+    // Worker logs in the Cloudflare dashboard. Only page requests and missing
+    // files reach the Worker, so only those are logged.
+    "observability": {
+        "logs": {
+            "enabled": true,
+            "invocation_logs": true
+        },
+        "traces": {
+            "enabled": false
+        }
     }
 }

@@ -1,5 +1,5 @@
-# Response headers on Cloudflare. Keep in step with vercel.json while both
-# hosts are live.
+# Response headers for every file Cloudflare serves. The licence notice sets
+# its own in worker/licenceNotice.ts.
 
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
