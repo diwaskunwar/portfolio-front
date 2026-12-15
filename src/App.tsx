@@ -18,7 +18,7 @@ const App = () => (
                 }
             />
         </Routes>
-        <SpeedInsights />
+        {__VERCEL_INSIGHTS__ && <SpeedInsights />}
     </BrowserRouter>
 );
 
