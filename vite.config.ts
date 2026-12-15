@@ -27,6 +27,12 @@ export default defineConfig({
     port: 3000,
   },
   plugins: [react()],
+  define: {
+    // Vercel Speed Insights only exists on Vercel. Cloudflare's builder sets
+    // WORKERS_CI, so a build made there leaves the reporter out instead of
+    // requesting a script that host does not serve.
+    __VERCEL_INSIGHTS__: JSON.stringify(process.env.WORKERS_CI !== '1'),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

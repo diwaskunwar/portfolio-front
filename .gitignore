@@ -32,3 +32,9 @@ dist-ssr
 !.env.example
 # Local tooling. Icon/social-card generator is not part of the site.
 scripts/
+
+# Cloudflare Wrangler local state
+.wrangler
+.dev.vars*
+
+.claude
