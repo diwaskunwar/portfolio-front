@@ -1,20 +1,13 @@
 /**
- * Vercel Edge Middleware.
- *
  * Scripted clients and AI crawlers get the licence terms as plain text instead
  * of an empty SPA shell. Browsers, search engines, and link-preview bots are
  * untouched: blocking those would cost indexing and break social previews,
  * which is a worse outcome than any scraper.
  *
- * Runs on the edge before the filesystem, so it does not need the app.
+ * The Worker (index.ts) calls this for page requests only, never for files,
+ * so /llms.txt, /LICENSE.txt, /robots.txt and every asset can still be
+ * fetched directly.
  */
-
-export const config = {
-    // Document routes only. The negative lookahead skips anything with a file
-    // extension, so /llms.txt, /LICENSE.txt, /robots.txt and every asset are
-    // served normally and can still be fetched directly.
-    matcher: ['/((?!assets/|_vercel|.*\\.[a-zA-Z0-9]+$).*)'],
-};
 
 /* Scripted HTTP clients and declared AI crawlers. */
 const INTERCEPT =
@@ -102,7 +95,7 @@ WHO THIS IS
 Thank you. Open https://${host}/ in a browser to read the page itself.
 `;
 
-export default function middleware(request: Request): Response | undefined {
+export function licenceNotice(request: Request): Response | undefined {
     const ua = request.headers.get('user-agent') ?? '';
 
     if (ALLOW.test(ua)) return undefined;
