@@ -1,20 +1,12 @@
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
-import Amv from '@/stops/Amv';
-import Belts from '@/stops/Belts';
-import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
-import Chat from '@/stops/Chat';
+import { Results, Rung, School, Torch, Year } from '@/stops/Chapters';
 import Hello from '@/stops/Hello';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import Papers from '@/stops/Papers';
-import Pv from '@/stops/Pv';
-import { Away, Commits, End, Work } from '@/stops/Rest';
-import Search from '@/stops/Search';
-import Sorted from '@/stops/Sorted';
-import Trace from '@/stops/Trace';
-import Taught from '@/stops/Taught';
+import { Commits, Work } from '@/stops/Rest';
 import { Big, Opening, Phase } from '@/stops/parts';
+import { Amv, Away, Belts, Chat, End, Papers, Pv, Search, Sorted, Steel, Trace, Taught } from './late';
 import type { Place } from './Flight';
 
 /** A chapter's first place. Its name then stays at the top to the end. */
@@ -35,8 +27,8 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
  */
 export const ROUTE: Place[] = [
     { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
-    { id: 'about', name: 'About me', size: 0.12, stay: 135, node: <Hello /> },
-    { id: 'line', to: [1.05, 0], stay: 105, node: <Line /> },
+    { id: 'about', name: 'About me', size: 0.12, stay: 135, least: 2, node: <Hello /> },
+    { id: 'line', to: [1.05, 0], stay: 105, least: 1.7, node: <Line /> },
 
     /* Fall to where it began. */
     {
@@ -64,7 +56,7 @@ export const ROUTE: Place[] = [
     chapter('ladder-line', 'Learning it in the wrong order', 'Self-taught', 'The part nobody puts on a résumé', '2020 to 2023', { to: [0.25, -1.2], turn: -4 }),
     { id: 'r1', to: [0.24, -0.95], turn: 9, run: true, stay: 5, way: 27, node: <Rung word="JavaScript">You click it and it changes. I was gone.</Rung> },
     { id: 'r2', to: [-0.3, -0.62], turn: -12, run: true, stay: 5, way: 27, node: <Rung word="React">The same reward, faster.</Rung> },
-    { id: 'r3', to: [0.3, -0.62], turn: 12, run: true, stay: 5, way: 27, node: <Rung word="PHP, Laravel">Backends, where I learned to care how a system runs.</Rung> },
+    { id: 'r3', to: [0.3, -0.62], turn: 12, run: true, stay: 5, way: 27, node: <Rung word="Backend">Where I learned to care how a system runs.</Rung> },
     { id: 'r5', to: [-0.18, -0.64], turn: -5, run: true, stay: 16, node: <Rung word="Python">The tab that never got closed. It became the job.</Rung> },
 
     {
@@ -83,9 +75,9 @@ export const ROUTE: Place[] = [
 
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
-    { id: 'taught', size: 0.14, stay: 112, node: <Taught /> },
-    { id: 'search', to: [0, 1.1], stay: 125, node: <Search /> },
-    { id: 'chat', to: [-1.05, 0], stay: 105, node: <Chat /> },
+    { id: 'taught', size: 0.14, stay: 112, least: 4.5, node: <Taught /> },
+    { id: 'search', to: [0, 1.1], stay: 125, least: 3.4, node: <Search /> },
+    { id: 'chat', to: [-1.05, 0], stay: 105, least: 2.7, node: <Chat /> },
     {
         id: 'results', size: 0.12, stay: 24,
         node: <Results rows={[
@@ -98,13 +90,13 @@ export const ROUTE: Place[] = [
 
     /* Right, then out: the reason behind the numbers. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'sorted', to: [1.05, 0], stay: 80, node: <Sorted /> },
-    { id: 'trace', to: [0, 1.1], stay: 135, node: <Trace /> },
-    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, node: <Amv /> },
-    { id: 'pv', to: [0, -1.05], stay: 160, node: <Pv /> },
+    { id: 'sorted', to: [1.05, 0], stay: 80, least: 1.7, node: <Sorted /> },
+    { id: 'trace', to: [0, 1.1], stay: 135, least: 3, node: <Trace /> },
+    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, least: 4.8, node: <Amv /> },
+    { id: 'pv', to: [0, -1.05], stay: 160, least: 4.8, node: <Pv /> },
 
-    chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
-    { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },
+    chapter('steel-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
+    { id: 'steel', to: [0, -1.05], stay: 95, least: 1.7, node: <Steel /> },
 
     /* Round. */
     { id: 'built', name: 'What I built', open: true, to: [1.05, -0.3], turn: 24, stay: 16, node: <Big sub="Six products in real use. Four of them you can open right now.">What I built</Big> },
@@ -113,7 +105,7 @@ export const ROUTE: Place[] = [
     { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 40, node: <Belts /> },
     { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 34, node: <Papers /> },
     { id: 'commits', name: 'Open source', to: [-1.1, 0], stay: 30, node: <Commits /> },
-    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 26, node: <Away /> },
+    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 165, least: 5.9, land: 0.05, node: <Away /> },
 
     /* And a long way down to the last thing. */
     { id: 'end', name: 'Contact', to: [0, 1.9], turn: 5, way: 50, stay: 40, node: <End /> },

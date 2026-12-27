@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent } from 'framer-motion';
+import { AnimatePresence, m, useMotionValueEvent } from 'framer-motion';
 import { EASE, useStop } from '@/flight/state';
 import { Frame } from './parts';
 
@@ -37,7 +37,7 @@ const Taught = () => {
                 <p className="text-[clamp(1.6rem,3.8vw,3.6rem)] font-medium tracking-[-0.04em] text-muted-foreground">I taught it to</p>
                 <div className="relative mt-2 h-[clamp(8rem,min(27vw,44vh),27rem)]">
                     <AnimatePresence initial={false}>
-                        <motion.div
+                        <m.div
                             key={word}
                             initial={{ opacity: 0, y: '55%', scale: 0.86 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -47,12 +47,12 @@ const Taught = () => {
                         >
                             {act === 'w-scale' && [3, 2, 1].map((k) => <span key={k} className="many" style={{ '--k': k } as CSSProperties}>{word}</span>)}
                             {[...word].map((c, k) => <span key={k} data-c={c} style={{ '--i': k } as CSSProperties}>{c}</span>)}
-                        </motion.div>
+                        </m.div>
                     </AnimatePresence>
                 </div>
                 <div className="relative mt-3 h-16 text-[clamp(1.15rem,2.1vw,1.9rem)] font-medium leading-tight tracking-[-0.025em]">
                     <AnimatePresence initial={false}>
-                        <motion.p key={says} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.4, ease: EASE }} className="absolute inset-x-0 text-balance">{says}</motion.p>
+                        <m.p key={says} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.4, ease: EASE }} className="absolute inset-x-0 text-balance">{says}</m.p>
                     </AnimatePresence>
                 </div>
                 <div className="mx-auto mt-3 flex w-40 gap-1.5">{WORDS.map((w, k) => <span key={w.word} className={`h-[3px] flex-1 transition-colors duration-300 ${k <= i ? 'bg-foreground' : 'bg-foreground/20'}`} />)}</div>

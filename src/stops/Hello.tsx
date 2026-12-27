@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { PROFILE } from '@/data/profile';
 import { EASE, useStop } from '@/flight/state';
 import Domains from './Domains';
@@ -59,6 +59,7 @@ const Hello = () => {
         if (!active || still || !name.current) return;
         const letters = [...name.current.children] as HTMLElement[];
         const weight = letters.map(() => 500);
+        const drawn = letters.map(() => 0);
         const mouse = { x: 0, y: 0, at: -1e9 };
         const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now(); } };
         let frame = 0;
@@ -77,6 +78,9 @@ const Hello = () => {
             boxes.forEach((b, i) => {
                 const near = Math.exp(-(((b.left + b.width / 2 - x) / reach) ** 2)) * lift;
                 weight[i] += (330 + near * 570 - weight[i]) * (1 - Math.exp(-dt * 9));
+                /* Every change lays the name out again, so small ones wait. */
+                if (Math.abs(weight[i] - drawn[i]) < 5) return;
+                drawn[i] = weight[i];
                 letters[i].style.fontVariationSettings = `"wght" ${weight[i].toFixed(0)}`;
             });
         };
@@ -91,10 +95,10 @@ const Hello = () => {
         <>
             <div ref={top} className={`px-6 text-center ${still ? 'w-full' : 'absolute inset-x-0 top-0'}`}>
                 <h2 aria-label={`Hi, I’m ${PROFILE.name}.`} className="whitespace-nowrap text-[clamp(1.7rem,8.1vw,2.6rem)] leading-[1.05] tracking-[-0.045em] md:text-[clamp(2.8rem,min(4.9vw,8.4vh),4.8rem)]">
-                    <motion.span aria-hidden="true" {...rise(0)} className="inline-block whitespace-pre font-medium text-muted-foreground">Hi, I’m </motion.span>
+                    <m.span aria-hidden="true" {...rise(0)} className="inline-block whitespace-pre font-medium text-muted-foreground">Hi, I’m </m.span>
                     <span ref={name} aria-hidden="true" className="font-medium">{[...`${PROFILE.name}.`].map((c, i) => <span key={i} className="inline-block whitespace-pre">{c}</span>)}</span>
                 </h2>
-                <motion.p {...rise(0.2)} className="mt-3 text-base text-muted-foreground md:mt-4 md:text-xl">AI Engineer in Kathmandu, where it is <time className="tabular-nums text-foreground">{time}</time></motion.p>
+                <m.p {...rise(0.2)} className="mt-3 text-base text-muted-foreground md:mt-4 md:text-xl">AI Engineer in Kathmandu, where it is <time className="tabular-nums text-foreground">{time}</time></m.p>
             </div>
             <div ref={fields} className={`mx-auto max-w-[78rem] px-3 md:px-[4vw] ${still ? 'mt-12 w-full' : 'absolute inset-x-0'}`}>
                 <Domains />

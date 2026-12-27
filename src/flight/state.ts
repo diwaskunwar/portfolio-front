@@ -14,6 +14,6 @@ export const StopContext = createContext<Stop>({ active: true, progress: motionV
 export const useStop = () => useContext(StopContext);
 
 /** Travel by id, or one place on. Set by the running camera. */
-export const pilot: { flyTo: (id: string) => void; on: () => void } = { flyTo: () => {}, on: () => {} };
+export const pilot: { flyTo: (id: string) => void; on: () => void; at: () => string } = { flyTo: () => {}, on: () => {}, at: () => '' };
 
 export const EASE = [0.16, 1, 0.3, 1] as const;

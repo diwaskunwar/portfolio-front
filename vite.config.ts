@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
@@ -20,13 +20,25 @@ const BANNER = `/*!
  * Licensing: diwas.kuwar@gmail.com
  */`;
 
+/* The one font the first screen needs, asked for with the page rather than
+   after the stylesheet has been read. */
+const preloadFont = (): Plugin => ({
+  name: 'preload-font',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, { bundle }) => Object.keys(bundle ?? {})
+      .filter((f) => /geist-latin-wght-normal.*\.woff2$/.test(f))
+      .map((f) => ({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' as const })),
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
   server: {
     host: "::",
     port: 3000,
   },
-  plugins: [react()],
+  plugins: [react(), preloadFont()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -49,7 +61,7 @@ export default defineConfig({
         // a returning visitor keeps them cached across deploys and only
         // downloads the part that changed.
         manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
+          react: ['react', 'react-dom'],
           motion: ['framer-motion'],
         },
       },

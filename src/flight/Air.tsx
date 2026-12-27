@@ -25,11 +25,15 @@ const Air = () => {
             canvas.height = h * d;
             g.setTransform(d, 0, 0, d, 0, 0);
         };
+        /* Dashes of about the same light and width are painted together. */
+        const LIGHTS = 14;
+        const WIDTHS = 5;
         const wrap = (v: number) => (v > 1.12 ? v - 2.24 : v < -1.12 ? v + 2.24 : v);
         const draw = (dt: number) => {
             g.clearRect(0, 0, w, h);
             g.lineCap = 'round';
             const calm = 1 - air.snow * 0.55;
+            const batch: (Path2D | undefined)[] = [];
             for (const p of dots) {
                 /* Speed over the screen, nearer dashes faster. */
                 const vx = (-air.x * 2 * p.d + p.x * air.z * p.d * 0.9 + p.y * (h / w) * air.r) * calm + Math.sin(p.s + p.y * 3) * 0.03 * (0.4 + air.snow);
@@ -50,13 +54,21 @@ const Air = () => {
                 /* At rest each keeps its own small slant. */
                 const rest = Math.max(0, 1 - long / 9) * (2.5 + 6 * p.d) * (1 - air.snow * 0.8);
                 const cut = Math.min(1, 150 / Math.max(1, long));
-                g.strokeStyle = `rgba(244,244,246,${(Math.min(0.85, 0.14 + p.d * 0.3 + air.snow * 0.2) * Math.min(1, Math.sin(p.t * 3.1416) * 1.8)).toFixed(3)})`;
-                g.lineWidth = 0.7 + p.d * (1 + air.snow * 0.9);
-                g.beginPath();
-                g.moveTo(x, y);
-                g.lineTo(x - dx * cut + Math.cos(p.s) * rest, y - dy * cut + Math.sin(p.s) * rest);
-                g.stroke();
+                const light = Math.min(0.85, 0.14 + p.d * 0.3 + air.snow * 0.2) * Math.min(1, Math.sin(p.t * 3.1416) * 1.8);
+                const shade = Math.round((light / 0.85) * LIGHTS);
+                if (shade <= 0) continue;
+                const k = shade * WIDTHS + Math.min(WIDTHS - 1, Math.floor(((p.d - 0.25) / 1.15) * WIDTHS));
+                const path = (batch[k] ??= new Path2D());
+                path.moveTo(x, y);
+                path.lineTo(x - dx * cut + Math.cos(p.s) * rest, y - dy * cut + Math.sin(p.s) * rest);
             }
+            batch.forEach((path, k) => {
+                if (!path) return;
+                const d = 0.25 + (((k % WIDTHS) + 0.5) / WIDTHS) * 1.15;
+                g.strokeStyle = `rgba(244,244,246,${((Math.floor(k / WIDTHS) / LIGHTS) * 0.85).toFixed(3)})`;
+                g.lineWidth = 0.7 + d * (1 + air.snow * 0.9);
+                g.stroke(path);
+            });
         };
         let frame = 0;
         let last = 0;
