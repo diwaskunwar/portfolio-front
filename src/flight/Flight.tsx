@@ -1,0 +1,209 @@
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { motionValue, type MotionValue } from 'framer-motion';
+import { air, pilot, StopContext } from './state';
+
+export interface Place {
+    id: string;
+    /** Name in the menu. */
+    name?: string;
+    node: ReactNode;
+    /** Where it lies from the one before, in screens across and down. */
+    to?: [number, number];
+    /** How large it is beside the one before: under 1 dives, over 1 pulls back. */
+    size?: number;
+    /** How far the ground turns on the way, in degrees. */
+    turn?: number;
+    /** Scroll spent there, and on the way to the next. Hundredths of a screen. */
+    stay?: number;
+    way?: number;
+    snow?: boolean;
+    /** Fills the screen and looks after its own way out. */
+    raw?: boolean;
+}
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
+/* Never quite still at either end, so one move runs into the next. */
+const glide = (t: number) => 0.1 * t + 0.9 * t * t * t * (t * (t * 6 - 15) + 10);
+const STAY = 30;
+const WAY = 62;
+
+const Spot = memo(({ place, active, still, progress, hold }: { place: Place; active: boolean; still: boolean; progress: MotionValue<number>; hold: (el: HTMLElement | null) => void }) => {
+    const value = useMemo(() => ({ active: active || still, progress }), [active, still, progress]);
+    return (
+        <section id={`at-${place.id}`} ref={hold} aria-label={place.name} className={still ? 'relative flex min-h-[55svh] items-center justify-center py-14' : `absolute inset-0 flex items-center justify-center will-change-transform ${active ? '' : 'pointer-events-none'}`} style={still ? undefined : { visibility: 'hidden' }}>
+            <StopContext.Provider value={value}>{place.node}</StopContext.Provider>
+        </section>
+    );
+});
+Spot.displayName = 'Spot';
+
+/**
+ * One world and one camera. Everything on the page lies somewhere on the same
+ * ground, at its own size and angle, and scrolling moves the camera over it:
+ * down, along, up, into something small, back out of it, round. There are no
+ * scenes to change between, so nothing cuts or fades to anything.
+ *
+ * With reduced motion the same places are an ordinary page.
+ */
+const Flight = ({ places }: { places: Place[] }) => {
+    const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const [at, setAt] = useState(0);
+    const spots = useRef<(HTMLElement | null)[]>([]);
+    const bar = useRef<HTMLDivElement>(null);
+    const progress = useMemo(() => places.map(() => motionValue(0)), [places]);
+    const holds = useMemo(() => places.map((_, i) => (el: HTMLElement | null) => { spots.current[i] = el; }), [places]);
+
+    /* When the camera reaches each place, and when it leaves. */
+    const times = useMemo(() => {
+        let t = 0;
+        return places.map((p) => {
+            const from = t;
+            const till = from + (p.stay ?? STAY);
+            t = till + (p.way ?? WAY);
+            return { from, till, next: t };
+        });
+    }, [places]);
+    const total = times[times.length - 1].till;
+
+    useEffect(() => {
+        const n = places.length;
+        const go = (i: number, soft: boolean) => {
+            if (still) spots.current[i]?.scrollIntoView();
+            else window.scrollTo({ top: ((times[i].from + (times[i].till - times[i].from) * 0.35) / 100) * window.innerHeight, behavior: soft ? 'smooth' : 'instant' });
+        };
+        pilot.flyTo = (id) => { const i = places.findIndex((p) => p.id === id); if (i >= 0) go(i, false); };
+        if (still) { progress.forEach((p) => p.set(1)); return; }
+
+        /* Lay the ground out in pixels. Sizes multiply and angles add up. */
+        let w = 1;
+        let h = 1;
+        let land: { x: number; y: number; k: number; a: number }[] = [];
+        const survey = () => {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            let x = 0;
+            let y = 0;
+            let k = 1;
+            let a = 0;
+            land = places.map((p, i) => {
+                if (i) {
+                    const [dx, dy] = p.to ?? [0, 0];
+                    /* Measured along the ground as it lies at the last place. */
+                    const c = Math.cos(a);
+                    const s = Math.sin(a);
+                    x += (dx * w * c - dy * h * s) * k;
+                    y += (dx * w * s + dy * h * c) * k;
+                    k *= p.size ?? 1;
+                    a += ((p.turn ?? 0) * Math.PI) / 180;
+                }
+                return { x, y, k, a };
+            });
+        };
+        survey();
+
+        const read = () => (window.scrollY / window.innerHeight) * 100;
+        let pos = read();
+        let now = -1;
+        let frame = 0;
+        let last = 0;
+        const point = { x: 0, y: 0, gx: 0, gy: 0 };
+        let old: { x: number; y: number; k: number; a: number } | null = null;
+
+        const tick = (t: number) => {
+            frame = requestAnimationFrame(tick);
+            const dt = Math.min(0.05, (t - (last || t)) / 1000);
+            last = t;
+            pos += (Math.min(total, read()) - pos) * (1 - Math.exp(-dt * 6.5));
+            point.x += (point.gx - point.x) * (1 - Math.exp(-dt * 3));
+            point.y += (point.gy - point.y) * (1 - Math.exp(-dt * 3));
+
+            let i = 0;
+            while (i < n - 1 && pos >= times[i].next) i++;
+            const f = i < n - 1 ? glide(clamp((pos - times[i].till) / (times[i].next - times[i].till))) : 0;
+            const a = land[i];
+            const b = land[Math.min(n - 1, i + 1)];
+            const ratio = b.k / a.k;
+            /* Diving or pulling back, the path has to follow the size, or
+               the target would slide away before it is reached. */
+            const g = Math.abs(ratio - 1) < 0.02 ? f : (ratio ** f - 1) / (ratio - 1);
+            const cam = { x: a.x + (b.x - a.x) * g, y: a.y + (b.y - a.y) * g, k: a.k * ratio ** f, a: a.a + (b.a - a.a) * f };
+            /* While it stays, it is still drifting closer. */
+            const stay = clamp((pos - times[i].from) / Math.max(1, times[i].till - times[i].from));
+            const lens = 1 + 0.035 * (stay - f);
+
+            if (old && dt > 0) {
+                const e = 1 - Math.exp(-dt * 9);
+                const c = Math.cos(-cam.a);
+                const s = Math.sin(-cam.a);
+                const vx = (cam.x - old.x) / cam.k / dt;
+                const vy = (cam.y - old.y) / cam.k / dt;
+                const flat = Math.abs(ratio - 1) < 0.02 ? 1 : 0;
+                air.x += (((vx * c - vy * s) / w) * flat - air.x) * e;
+                air.y += (((vx * s + vy * c) / h) * flat - air.y) * e;
+                air.z += (Math.log(old.k / cam.k) / dt - air.z) * e;
+                air.r += ((cam.a - old.a) / dt - air.r) * e;
+            }
+            old = cam;
+
+            const c = Math.cos(-cam.a);
+            const s = Math.sin(-cam.a);
+            for (let j = 0; j < n; j++) {
+                const el = spots.current[j];
+                if (!el) continue;
+                /* The path crosses itself; only what is next to the camera in
+                   the story is there to be seen. */
+                const apart = Math.abs(j - i - f);
+                if (apart > 1.35) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; continue; }
+                const l = land[j];
+                const size = (l.k / cam.k) * lens;
+                const rx = ((l.x - cam.x) / cam.k) * lens;
+                const ry = ((l.y - cam.y) / cam.k) * lens;
+                const x = rx * c - ry * s;
+                const y = rx * s + ry * c;
+                const far = Math.max(Math.abs(x) / w, Math.abs(y) / h);
+                const raw = places[j].raw;
+                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - 0.8 * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.05) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - 0.98) / 0.35));
+                const seen = near > 0.015;
+                if (el.style.visibility !== (seen ? 'visible' : 'hidden')) el.style.visibility = seen ? 'visible' : 'hidden';
+                if (!seen) continue;
+                el.style.opacity = near.toFixed(3);
+                progress[j].set(raw ? clamp((pos - times[j].from) / (times[j].next - times[j].from)) : clamp((pos - times[j].from) / Math.max(1, times[j].till - times[j].from)));
+                if (raw) continue;
+                el.style.transform = `translate3d(${(x - point.x * w * 0.008).toFixed(2)}px,${(y - point.y * h * 0.008 + Math.sin(t / 2400 + j) * 3).toFixed(2)}px,0) rotate(${(l.a - cam.a).toFixed(4)}rad) scale(${size.toFixed(4)})`;
+            }
+            const front = f > 0.5 ? i + 1 : i;
+            air.snow += ((places[front].snow ? 1 : 0) - air.snow) * (1 - Math.exp(-dt * 2.2));
+            if (bar.current) bar.current.style.transform = `scaleX(${clamp(pos / total)})`;
+            if (front !== now) { now = front; setAt(front); }
+        };
+        pilot.on = () => go(Math.min(n - 1, now + 1), true);
+        frame = requestAnimationFrame(tick);
+        const onMove = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            point.gx = (e.clientX / w) * 2 - 1;
+            point.gy = (e.clientY / h) * 2 - 1;
+        };
+        const onHide = () => { cancelAnimationFrame(frame); last = 0; if (!document.hidden) frame = requestAnimationFrame(tick); };
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('resize', survey);
+        document.addEventListener('visibilitychange', onHide);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('resize', survey);
+            document.removeEventListener('visibilitychange', onHide);
+        };
+    }, [places, progress, still, times, total]);
+
+    const all = places.map((p, i) => <Spot key={p.id} place={p} active={i === at} still={still} progress={progress[i]} hold={holds[i]} />);
+    if (still) return <>{all}</>;
+    return (
+        <div style={{ height: `${total + 100}vh` }} className="relative">
+            <div className="sticky top-0 h-[100svh] overflow-hidden">{all}</div>
+            <div ref={bar} aria-hidden="true" className="fixed inset-x-0 bottom-0 z-20 h-[3px] origin-left scale-x-0 bg-foreground/80" />
+        </div>
+    );
+};
+
+export default Flight;

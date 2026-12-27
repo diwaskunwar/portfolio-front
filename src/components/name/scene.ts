@@ -10,7 +10,7 @@ import letters from './letters';
  * reflected in it: a few long soft lamps in an otherwise black room, moving
  * slowly round.
  */
-export const createName = (canvas: HTMLCanvasElement, onReady: () => void) => {
+export const createName = (canvas: HTMLCanvasElement, onReady: () => void, through: () => number) => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -46,7 +46,7 @@ export const createName = (canvas: HTMLCanvasElement, onReady: () => void) => {
 
     const scene = new THREE.Scene();
     scene.environment = env.texture;
-    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(26, 1, 0.02, 100);
     const metal = new THREE.MeshPhysicalMaterial({ color: '#b4b6ba', metalness: 1, roughness: 0.27, clearcoat: 0.35, clearcoatRoughness: 0.16 });
 
     /* TextGeometry sizes by the em, so advance widths scale the same way. */
@@ -58,6 +58,7 @@ export const createName = (canvas: HTMLCanvasElement, onReady: () => void) => {
     let all: Letter[] = [];
     let span = 1;
     let rise = 1;
+    let gap = 0;
     let stacked: boolean | null = null;
 
     const cut = (narrow: boolean) => {
@@ -75,6 +76,7 @@ export const createName = (canvas: HTMLCanvasElement, onReady: () => void) => {
             const made: Letter[] = [];
             for (const c of row) {
                 const ha = ((letters as unknown as { glyphs: Record<string, { ha: number }> }).glyphs[c].ha / 1000) * 1;
+                if (c === ' ') gap = x + (ha * 0.72 * SCALE) / 2;
                 if (c !== ' ') {
                     const g = new TextGeometry(c, { font, size: 0.72, depth: 0.13, curveSegments: 18, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.008, bevelSegments: 5 });
                     geometries.push(g);
@@ -122,8 +124,14 @@ export const createName = (canvas: HTMLCanvasElement, onReady: () => void) => {
         /* Lamps come round as the shot opens, then keep a slow drift. */
         scene.environmentRotation.set(now.y * 0.35, -1.9 * (1 - o) + Math.sin(time * 0.22) * 0.42 + now.x * 0.9, 0);
         scene.environmentIntensity = 0.15 + o * 1.15;
-        camera.position.set(now.x * 0.75 - (1 - o) * 0.9, rise * 0.47 + 0.12 + now.y * 0.18, far * (1.1 - 0.1 * o));
-        camera.lookAt(0, rise * 0.47, 0);
+        /* Scrolling flies the camera in, through the gap in the name. */
+        const p = still ? 0 : Math.min(1, through() / 0.9);
+        const fly = p * p * (3 - 2 * p);
+        const gx = stacked ? 0 : gap - span / 2;
+        const gy = stacked ? 0.7 : 0.26;
+        const free = 1 - fly;
+        camera.position.set((now.x * 0.75 - (1 - o) * 0.9) * free + gx * fly, (rise * 0.47 + 0.12 + now.y * 0.18) * free + gy * fly, far * (1.1 - 0.1 * o) * (1 - p ** 1.6) - 0.5 * fly);
+        camera.lookAt(gx * fly, rise * 0.47 * free + gy * fly, -40 * fly);
         /* Each letter turns a little towards whoever is looking. */
         all.forEach((l, i) => {
             const t = Math.min(1, Math.max(0, open * 1.7 - (l.at / span) * 0.7));

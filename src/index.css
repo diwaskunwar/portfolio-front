@@ -321,3 +321,19 @@
 body { -webkit-user-select: none; user-select: none; }
 [data-allow-copy], [data-allow-copy] *, input, textarea { -webkit-user-select: text; user-select: text; }
 img { -webkit-user-drag: none; }
+
+/* The details of a stop, and the menu. */
+.more { width: min(44rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 3rem); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; color: hsl(var(--foreground)); background: hsl(var(--surface)); border: 1px solid hsl(var(--border)); border-radius: 14px; }
+.more::backdrop { background: rgb(0 0 0 / 0.72); }
+.more[open] { animation: more-in 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes more-in { from { opacity: 0; transform: scale(0.94); } }
+.more-full { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: hsl(var(--background)); }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* The size of a model, on a thin track. */
+.slim { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: grab; touch-action: pan-y; }
+.slim:active { cursor: grabbing; }
+.slim::-webkit-slider-runnable-track { height: 2px; background: hsl(var(--foreground) / 0.35); }
+.slim::-moz-range-track { height: 2px; background: hsl(var(--foreground) / 0.35); }
+.slim::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -15px; border-radius: 50%; background: hsl(var(--foreground)); }
+.slim::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: hsl(var(--foreground)); }

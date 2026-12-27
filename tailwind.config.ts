@@ -4,6 +4,7 @@ import plugin from "tailwindcss/plugin";
 export default {
 	darkMode: ["class"],
 	content: [
+		"./index.html",
 		"./pages/**/*.{ts,tsx}",
 		"./components/**/*.{ts,tsx}",
 		"./app/**/*.{ts,tsx}",
@@ -41,6 +42,7 @@ export default {
 				mono: ['"Geist Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
 			},
 			colors: {
+				ember: '#f07a35',
 				surface: 'hsl(var(--surface))',
 				'surface-raised': 'hsl(var(--surface-raised))',
 				border: 'hsl(var(--border))',
