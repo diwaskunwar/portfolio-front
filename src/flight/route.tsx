@@ -1,9 +1,10 @@
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
 import Belts from '@/stops/Belts';
-import { Because, Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
+import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
+import Dossier from '@/stops/Dossier';
 import Papers from '@/stops/Papers';
 import { Away, Commits, End, Work } from '@/stops/Rest';
 import Sorted from '@/stops/Sorted';
@@ -25,7 +26,7 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
  * The way through, place by place. `to` is where the next thing lies from
  * the last, so each part of the story has its own way of moving: his name is
  * flown through, winter is walked along, the ladder is climbed, the model is
- * dived into, the reasons are backed out of, the products go round.
+ * dived into, the numbers are backed out to, the products go round.
  */
 export const ROUTE: Place[] = [
     { id: 'top', name: 'Start', raw: true, stay: 6, way: 84, node: <Name /> },
@@ -88,11 +89,10 @@ export const ROUTE: Place[] = [
         ]} />,
     },
 
-    /* Right, then out, and out: the reason behind the reason. */
+    /* Right, then out: the reason behind the numbers. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'sorted', to: [1.05, 0], stay: 105, node: <Sorted /> },
-    { id: 'w1', to: [0, -0.9], size: 4.6, stay: 22, node: <Because>The number in the report is right.</Because> },
-    { id: 'w2', to: [0, 0.9], size: 4.6, stay: 30, node: <Because last>Because “probably right” does not pass an audit.</Because> },
+    { id: 'sorted', to: [1.05, 0], stay: 80, node: <Sorted /> },
+    { id: 'dossier', to: [0, -0.9], size: 4.6, stay: 135, node: <Dossier /> },
 
     chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [0, -1.25] }),
     { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },

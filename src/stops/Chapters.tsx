@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { pilot, useStop } from '@/flight/state';
+import { useStop } from '@/flight/state';
 import { Button, Frame, Say } from './parts';
 
 const Acts = ({ children }: { children: ReactNode }) => <div className="mt-9 flex flex-wrap items-center justify-center gap-3">{children}</div>;
@@ -88,14 +88,6 @@ export const Torch = () => {
         </Frame>
     );
 };
-
-/** One answer, and the question that goes back to what is behind it. */
-export const Because = ({ children, last = false }: { children: string; last?: boolean }) => (
-    <Frame>
-        <p className="mx-auto max-w-[17ch] text-balance text-[clamp(2.3rem,6.4vw,6.2rem)] font-medium leading-[1.02] tracking-[-0.045em]">{children}</p>
-        {last ? <Say className="mt-9">So every statement keeps its trail. Ask where it came from, and the system can always say.</Say> : <Acts><Button onClick={() => pilot.on()}>Why?</Button></Acts>}
-    </Frame>
-);
 
 /** Hulas: a big company in the dark, switched on one window at a time. */
 export const Windows = () => {
