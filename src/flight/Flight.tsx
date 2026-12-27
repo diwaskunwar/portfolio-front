@@ -21,6 +21,8 @@ export interface Place {
     /** Seconds it takes at least to scroll through it. More for a place with
         several things to show one after another. */
     least?: number;
+    /** How far into it the menu lands, 0 to 1. */
+    land?: number;
     snow?: boolean;
     /** Opens a chapter. Its name shrinks to the top and stays to the end. */
     title?: string;
@@ -100,7 +102,7 @@ const Flight = ({ places }: { places: Place[] }) => {
         const n = places.length;
         const go = (i: number, soft: boolean) => {
             if (still) spots.current[i]?.scrollIntoView();
-            else window.scrollTo({ top: ((times[i].from + (i ? (times[i].till - times[i].from) * 0.35 : 0)) / 100) * window.innerHeight, behavior: soft ? 'smooth' : 'instant' });
+            else window.scrollTo({ top: ((times[i].from + (i ? (times[i].till - times[i].from) * (places[i].land ?? 0.35) : 0)) / 100) * window.innerHeight, behavior: soft ? 'smooth' : 'instant' });
         };
         if (still) {
             pilot.flyTo = (id) => go(places.findIndex((p) => p.id === id), false);
