@@ -90,10 +90,10 @@ export const ROUTE: Place[] = [
 
     /* Right, then out: the reason behind the numbers. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'sorted', to: [1.05, 0], stay: 80, least: 1.7, node: <Sorted /> },
-    { id: 'trace', to: [0, 1.1], stay: 135, least: 3, node: <Trace /> },
-    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, least: 4.8, node: <Amv /> },
-    { id: 'pv', to: [0, -1.05], stay: 160, least: 4.8, node: <Pv /> },
+    { id: 'sorted', to: [1.05, 0], stay: 65, least: 1.5, node: <Sorted /> },
+    { id: 'trace', to: [0, 1.1], stay: 70, least: 2, node: <Trace /> },
+    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 130, least: 4.2, node: <Amv /> },
+    { id: 'pv', to: [0, -1.05], stay: 120, least: 4, node: <Pv /> },
 
     chapter('steel-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
     { id: 'steel', to: [0, -1.05], stay: 95, least: 1.7, node: <Steel /> },

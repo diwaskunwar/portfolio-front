@@ -7,7 +7,6 @@ export interface Entry {
   year: string;
   title: string;
   org: string;
-  location?: string;
   period: string;
   /** Aside, such as a promotion track or an overlap with study. */
   note?: string;
@@ -22,10 +21,7 @@ export interface Entry {
    * and not one per paragraph: a running joke, not a costume.
    */
   epigraph?: string;
-  /** The chapter as a developer would type it. Read before the prose is. */
-  command: string;
   current?: boolean;
-  domains?: string[];
   description: string[];
   skills?: string[];
 }
@@ -39,10 +35,8 @@ export const ENTRIES: Entry[] = [
     kind: 'study',
     year: 'Earlier',
     title: 'High School',
-    command: '10 CLS\n20 PRINT "HELLO, WORLD"\n30 GOTO 20\nRUN',
     epigraph: 'You know nothing. That was the whole appeal.',
     org: 'Caspian Valley College, Kumaripati',
-    location: 'Lalitpur, Nepal',
     period: 'Completed',
     description: [
       'Management with Computer Science. The first time code was on the timetable, and the first time it was more interesting than the timetable.',
@@ -52,10 +46,8 @@ export const ENTRIES: Entry[] = [
     kind: 'study',
     year: '2019',
     title: 'Bachelor in Computer Application',
-    command: 'git checkout -b bca-2019   # ran 5 years, not 4',
     epigraph: 'Winter is coming. It came, and it stayed five years.',
     org: 'Kathmandu College of Technology, Tribhuvan University',
-    location: 'Bhaktapur, Nepal',
     period: 'Sep 2019 to Jun 2024',
     note: 'Five years, not four. COVID took the extra one',
     description: [
@@ -67,7 +59,6 @@ export const ENTRIES: Entry[] = [
     kind: 'detour',
     year: '2020',
     title: 'Learning it in the wrong order',
-    command: 'npm create vite@latest',
     epigraph: 'Chaos is a ladder. I climbed it in the wrong order.',
     org: 'Self-taught, between lockdowns',
     period: '2020 to 2023',
@@ -83,13 +74,10 @@ export const ENTRIES: Entry[] = [
     kind: 'work',
     year: '2023',
     title: 'Data Science Intern',
-    command: 'pip install pandas scrapy fastapi',
     epigraph: 'The night is dark and full of dataframes.',
     org: 'Inspiring Lab',
-    location: 'Lalitpur, Nepal',
     period: 'Nov 2023 to Mar 2024',
     note: 'Final year of the degree. The side interest became the job',
-    domains: ['Data pipelines', 'Visualization'],
     description: [
       'The background tab turned into the discipline, one year before graduating.',
       'Built automated ingestion and preprocessing pipelines to clean multi-source datasets, and the dashboards that made their output legible to people who were never going to read a notebook.',
@@ -100,13 +88,10 @@ export const ENTRIES: Entry[] = [
     kind: 'work',
     year: '2024',
     title: 'Machine Learning Engineer',
-    command: 'python finetune.py --model domain-llm --quantize int8',
     epigraph: 'Production, like the North, remembers.',
     org: 'Next AI',
-    location: 'Kathmandu, Nepal',
     period: 'Jun 2024 to Mar 2026',
     note: 'Graduated and went full time. Trainee to L1 to L2',
-    domains: ['EdTech', 'Legal tech', 'Agentic AI', 'Computer vision'],
     description: [
       'Architected production Agentic RAG pipelines on Qdrant hybrid vector search, improving retrieval precision by roughly 35% while cutting query latency.',
       'Ran the full lifecycle for 5+ domain LLMs: instruction tuning, benchmark evaluation, quantization, and deployment, for roughly 30% accuracy over baseline.',
@@ -123,18 +108,14 @@ export const ENTRIES: Entry[] = [
     kind: 'work',
     year: '2026',
     title: 'Senior AI Engineer',
-    command: 'hermes run --agents 6 --trace --reverse-engineer',
     epigraph: 'All services must die. Mine leave a trace.',
     org: 'CantorDust',
-    location: 'Kathmandu, Nepal',
     period: 'Apr 2026 to Oct 2026',
-    domains: ['Agentic AI', 'Open source AI', 'Pharmaceutical tech'],
     description: [
-      'Architected Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
-      'Engineered the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
+      'Designed and built AI agents for long, careful document work, where every number has to be right.',
     ],
     skills: [
-      'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',
+      'Python', 'LangGraph', 'Multi-agent orchestration',
       'FastAPI', 'Kubernetes', 'Docker',
     ],
   },
@@ -142,13 +123,10 @@ export const ENTRIES: Entry[] = [
     kind: 'work',
     year: '2026',
     title: 'AI Engineer',
-    command: 'hulas ai rollout --scope group-wide --measure-impact',
     epigraph: 'A large company has many faces. Each one wants an AI.',
     org: 'Hulas Infra',
-    location: 'Kathmandu, Nepal',
     period: 'Nov 2026 to now',
     current: true,
-    domains: ['Enterprise AI', 'AI products', 'Innovation'],
     description: [
       'AI engineering across Hulas group infrastructure: finding where AI changes how a large corporate actually works, and building it.',
       'Designing and shipping AI solution products for teams across the group, from first prototype to daily use, with automation as the last mile rather than the headline.',

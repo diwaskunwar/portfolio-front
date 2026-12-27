@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { animate, useMotionValueEvent } from 'framer-motion';
 import { useStop } from '@/flight/state';
 
-/** Words inside a drawing: larger on a phone, where the drawing is small. */
-export const T = 'fill-current text-[25px] md:text-[17px] font-medium tabular-nums';
+/** 0 to 1 between two points of a run, soft at both ends. */
+export const ramp = (p: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /**
  * Scrolling walks through `count` drawings once `from` is passed; choosing
