@@ -10,7 +10,7 @@ interface Row { name: string; when?: string; to?: string; href?: string }
 /* The page from top to bottom, in the order it is scrolled through. `to` is a
    place on the route. */
 const GROUPS: { name: string; to?: string; rows: Row[] }[] = [
-    { name: 'Start', to: 'top', rows: [{ name: 'diwas.kunwar', to: 'top' }, { name: 'About me', to: 'about' }, { name: 'What I do', to: 'line' }] },
+    { name: 'Start', to: 'top', rows: [{ name: 'About me', to: 'top' }, { name: 'What I do', to: 'line' }] },
     { name: 'Education', to: 'education', rows: [
         { name: 'Caspian Valley College', when: 'High School', to: 'school-line' },
         { name: 'Kathmandu College of Technology', when: '2019 to 2024', to: 'winter-line' },
