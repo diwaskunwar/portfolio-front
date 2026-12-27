@@ -4,6 +4,7 @@ import Amv from '@/stops/Amv';
 import Belts from '@/stops/Belts';
 import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
 import Chat from '@/stops/Chat';
+import Hello from '@/stops/Hello';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
 import Papers from '@/stops/Papers';
@@ -34,7 +35,7 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
  */
 export const ROUTE: Place[] = [
     { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
-    { id: 'about', name: 'About me', size: 0.12, stay: 30, node: <Big sub="AI Engineer at Hulas Infra, in Kathmandu, Nepal. Six AI products I worked on are in use today, in education, law, pharma and business software.">Hi, I’m Diwas Kunwar.</Big> },
+    { id: 'about', name: 'About me', size: 0.12, stay: 46, node: <Hello /> },
     { id: 'line', to: [1.05, 0], stay: 105, node: <Line /> },
 
     /* Fall to where it began. */
