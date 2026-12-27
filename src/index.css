@@ -4,16 +4,13 @@
 
 /* ============================================================
    DESIGN TOKENS
-   Theme: dark. .theme-dark pins the screens inside the film dark.
-   Accent lock: ember. One accent, whole page, nothing else.
+   Theme lock: dark only. Cool near-black neutrals, never #000.
+   Monochrome: white is the only accent.
    Radius lock: interactive = full pill, surfaces = 14px, chips = full.
    ============================================================ */
 
 @layer base {
   :root {
-    /* Dark: cool near-black neutrals, never #000. The same values are
-       repeated in .theme-dark below, which pins the physical screens dark
-       whatever the page theme is. */
     color-scheme: dark;
 
     /* Neutrals (cool ramp, off-black base) */
@@ -47,13 +44,8 @@
        "small mono text someone still has to read". */
     --faint: 240 5% 62%;
 
-    /* White is the structural accent: buttons, rings, rules. */
+    /* Monochrome. White is the accent; there is no second hue on the page. */
     --accent: 0 0% 100%;
-    /* Ember is the one hue. It marks only what is live or worth bragging
-       about: the current role, the headline claim, the numbers, the primary
-       action. Spent anywhere else it stops meaning anything. */
-    --ember: 20 92% 58%;
-    --ember-foreground: 240 6% 4%;
     --accent-foreground: 240 6% 4%;
 
     --destructive: 0 62% 52%;
@@ -64,7 +56,6 @@
     --border: 240 5% 24%;
     --input: 240 5% 24%;
     --ring: 0 0% 100%;
-
 
     /* Radius lock */
     --radius: 14px;
@@ -72,63 +63,6 @@
     /* Provenance marker. Carried by any copy of this stylesheet, so a
        cloned site can be traced back to its source. Do not remove. */
     --origin: "dk-9f4c2a17-portfolio-origin";
-  }
-
-  /* Physical screens inside the film keep the dark grade: the demo
-     monitors, the terminal, the film strip, the clapperboard, the letterbox
-     and the loader. Anything inside resolves the dark tokens. */
-  .theme-dark {
-    color-scheme: dark;
-
-    /* Neutrals (cool ramp, off-black base) */
-    --background: 240 6% 4%;
-    --foreground: 240 6% 96%;
-
-    --surface: 240 5% 7%;
-    --surface-raised: 240 5% 10%;
-
-    --card: 240 5% 7%;
-    --card-foreground: 240 6% 96%;
-
-    --popover: 240 5% 7%;
-    --popover-foreground: 240 6% 96%;
-
-    --primary: 240 6% 96%;
-    --primary-foreground: 240 6% 4%;
-
-    --secondary: 240 5% 10%;
-    --secondary-foreground: 240 6% 96%;
-
-    --muted: 240 5% 12%;
-    /* Body copy on a near-black ground. 72% clears 9:1 against the base,
-       where the previous 64% sat closer to the AA floor and read washed out
-       on laptop panels at an angle. */
-    --muted-foreground: 240 5% 76%;
-    /* Genuinely decorative type: index numerals, tick marks, watermarks.
-       Given a token so it is never expressed as an opacity on text, which is
-       how the page ended up with /12 and /70 greys nobody could read.
-       Held above 4.5:1 anyway, because "decorative" kept turning out to mean
-       "small mono text someone still has to read". */
-    --faint: 240 5% 62%;
-
-    /* White is the structural accent: buttons, rings, rules. */
-    --accent: 0 0% 100%;
-    /* Ember is the one hue. It marks only what is live or worth bragging
-       about: the current role, the headline claim, the numbers, the primary
-       action. Spent anywhere else it stops meaning anything. */
-    --ember: 20 92% 58%;
-    --ember-foreground: 240 6% 4%;
-    --accent-foreground: 240 6% 4%;
-
-    --destructive: 0 62% 52%;
-    --destructive-foreground: 240 6% 96%;
-
-    /* Hairlines carry all the grouping on this page, so they have to survive
-       a dimmed screen. 16% did not. */
-    --border: 240 5% 24%;
-    --input: 240 5% 24%;
-    --ring: 0 0% 100%;
-
   }
 }
 
@@ -138,8 +72,8 @@
   }
 
   ::selection {
-    background: hsl(var(--ember));
-    color: hsl(var(--ember-foreground));
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
   }
 
   html {
@@ -211,12 +145,12 @@
      grey they were the least readable text on the page. 11px, tighter, and
      one notch heavier reads as deliberate rather than faint. */
   .label-mono {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.17em] text-muted-foreground;
+    @apply font-mono text-[12px] font-medium uppercase tracking-[0.17em] text-muted-foreground;
   }
 
   /* Decorative numerals and tick marks. Not for anything that must be read. */
   .label-faint {
-    @apply font-mono text-[11px] uppercase tracking-[0.17em] text-faint;
+    @apply font-mono text-[12px] uppercase tracking-[0.17em] text-faint;
   }
 
   /* Hairline rule used to group content instead of card chrome */
@@ -373,134 +307,6 @@
   }
 }
 
-/* Cursor spotlight. The host sets --mx / --my on pointer move (see
-   lib/spotlight.ts); this layer paints a soft ember disc there and fades in
-   with the host's hover. Pointer devices only, nothing for touch. */
-.spotlight {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    hsl(var(--ember) / 0.13),
-    transparent 65%
-  );
-}
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .spotlight { display: none; }
-}
-
-/* ============================================================
-   FILM LAYER
-   The page is told as a film. These are the camera artefacts:
-   grain, scanlines, the REC blink, and the glitch cut between
-   scenes. All transform/opacity only, all off for reduced motion.
-   ============================================================ */
-
-.film-grain {
-  /* Only just larger than the viewport: the jitter moves it by under one
-     tile, so the edges never show, and the layer stays a fraction of the
-     size a 200% layer would be. Transform-only, so it never repaints. */
-  position: fixed;
-  inset: -120px;
-  pointer-events: none;
-  opacity: 0.05;
-  background-size: 220px 220px;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  will-change: transform;
-  animation: film-grain 0.9s steps(6) infinite;
-}
-@keyframes film-grain {
-  0% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(-60px, 40px, 0); }
-  40% { transform: translate3d(50px, -70px, 0); }
-  60% { transform: translate3d(-30px, 80px, 0); }
-  80% { transform: translate3d(70px, 20px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-
-
-/* Scanlines and vignette in one static layer: painted once, composited
-   thereafter. */
-.film-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 55%, hsl(240 6% 2% / 0.75) 100%),
-    repeating-linear-gradient(to bottom, transparent 0, transparent 3px, hsl(0 0% 0% / 0.06) 3px, hsl(0 0% 0% / 0.06) 4px);
-}
-
-.rec-blink { animation: rec-blink 1.2s steps(1) infinite; }
-@keyframes rec-blink { 50% { opacity: 0; } }
-
-/* Glitch cut. Two offset copies of the text, ember and cold, sliced and
-   jittered for a moment as the element enters, then gone. */
-.glitch { position: relative; }
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.glitch.is-cutting::before {
-  color: hsl(var(--ember));
-  animation: glitch-a 0.55s steps(2) 1;
-}
-.glitch.is-cutting::after {
-  color: hsl(190 90% 60%);
-  animation: glitch-b 0.55s steps(2) 1;
-}
-@keyframes glitch-a {
-  0% { opacity: 0.9; transform: translate(-4px, 0); clip-path: inset(10% 0 60% 0); }
-  50% { opacity: 0.9; transform: translate(3px, 0); clip-path: inset(55% 0 15% 0); }
-  100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
-}
-@keyframes glitch-b {
-  0% { opacity: 0.8; transform: translate(4px, 0); clip-path: inset(60% 0 10% 0); }
-  50% { opacity: 0.8; transform: translate(-3px, 0); clip-path: inset(20% 0 50% 0); }
-  100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .film-grain, .rec-blink { animation: none; }
-  .glitch::before, .glitch::after { display: none; }
-}
-
-/* Phones and tablets get the lighter cut. Two full-screen layers blended
-   over every frame are cheap on a desktop GPU and not on a phone's, and
-   one-pixel scanlines on a dense small screen only muddy the type. The
-   vignette stays; the grain and the scanlines go. */
-@media (pointer: coarse), (max-width: 767px) {
-  .film-grain { display: none; }
-  .film-overlay { background: radial-gradient(ellipse at center, transparent 60%, hsl(240 6% 2% / 0.6) 100%); }
-}
-
-/* The cover's light: one warm glow falling from the top of the frame, like
-   a projector over the title. Opacity only, so the slow breath costs
-   nothing; still for reduced motion. */
-.hero-glow {
-  background:
-    radial-gradient(ellipse 68% 62% at 50% 0%, hsl(var(--ember) / 0.62), hsl(var(--ember) / 0.2) 46%, transparent 76%),
-    radial-gradient(ellipse 30% 26% at 50% 0%, hsl(40 95% 70% / 0.35), transparent 70%);
-  animation: hero-glow 9s ease-in-out infinite;
-}
-@keyframes hero-glow { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hero-glow { animation: none; } }
-
-/* The arrow on the cover nods downward, slowly. */
-.cue-bob { animation: cue-bob 1.8s ease-in-out infinite; }
-@keyframes cue-bob { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .cue-bob { animation: none; } }
-
-/* A swipe strip does not need a scrollbar drawn under it. */
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
 /* Ambient particles on touch devices: the field is painted once, two tiles
    tall, and slides up by exactly one tile. Compositor only. */
 .particle-drift { will-change: transform; animation: particle-drift 150s linear infinite; }
@@ -509,20 +315,104 @@
   to { transform: translate3d(0, -50%, 0); }
 }
 
-/* Lenis owns the scroll when it runs; native smooth scrolling would fight it. */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
-
-
-/* Commentary waveform: bars breathing at staggered rates. */
-@keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
-.wave-bar { animation: wave 1.1s ease-in-out infinite; transform-origin: center; }
-@media (prefers-reduced-motion: reduce) { .wave-bar { animation: none; transform: scaleY(0.5); } }
-
 /* Copy protection: no selection on the page except opted-in elements (the
    email address, form fields). See src/lib/protect.ts for what this does
    and does not stop. */
 body { -webkit-user-select: none; user-select: none; }
 [data-allow-copy], [data-allow-copy] *, input, textarea { -webkit-user-select: text; user-select: text; }
 img { -webkit-user-drag: none; }
+
+/* The details of a stop, and the menu. */
+.more { width: min(44rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 3rem); margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; color: hsl(var(--foreground)); background: hsl(var(--surface)); border: 1px solid hsl(var(--border)); border-radius: 14px; }
+.more::backdrop { background: rgb(0 0 0 / 0.72); }
+.more[open] { animation: more-in 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes more-in { from { opacity: 0; transform: scale(0.94); } }
+.more-full { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: hsl(var(--background)); }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* The size of a model, on a thin track. */
+.slim { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: grab; touch-action: pan-y; }
+.slim:active { cursor: grabbing; }
+.slim::-webkit-slider-runnable-track { height: 2px; background: hsl(var(--foreground) / 0.35); }
+.slim::-moz-range-track { height: 2px; background: hsl(var(--foreground) / 0.35); }
+.slim::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -15px; border-radius: 50%; background: hsl(var(--foreground)); }
+.slim::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: hsl(var(--foreground)); }
+
+/* Seven words that do what they say. Each letter is a span with --i. */
+.act > span { display: inline-block; }
+/* Talk: letters speak in turn. */
+.w-talk > span { animation: talk 1.1s calc(var(--i) * 0.13s) cubic-bezier(0.34, 1.4, 0.64, 1) infinite; transform-origin: 50% 85%; }
+@keyframes talk { 0%, 55%, 100% { transform: none; } 18% { transform: translateY(-13%) scaleY(1.09); } 34% { transform: scaleY(0.93); } }
+/* Listen: the word is its own waveform. */
+.w-listen > span { animation: listen 0.9s calc(var(--i) * -0.23s) ease-in-out infinite alternate; }
+@keyframes listen { 0% { transform: scaleY(0.4); } 45% { transform: scaleY(1.18); } 100% { transform: scaleY(0.7); } }
+/* Find: a light goes along and stops nowhere twice. */
+.w-find > span { opacity: 0.16; animation: find 2s calc(var(--i) * 0.2s) ease-in-out infinite; }
+@keyframes find { 0%, 45%, 100% { opacity: 0.16; } 15%, 26% { opacity: 1; } }
+/* Learn: thin and unsure, then not. */
+.w-learn > span { animation: learn 2.6s calc(var(--i) * 0.12s) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+@keyframes learn { from { font-weight: 100; opacity: 0.45; } to { font-weight: 850; opacity: 1; } }
+/* Remember: what was said is still there. */
+.w-remember > span { position: relative; }
+.w-remember > span::before, .w-remember > span::after { content: attr(data-c); position: absolute; left: 0; top: 0; animation: echo 2.4s calc(var(--i) * 0.05s) ease-out infinite; }
+.w-remember > span::after { animation-delay: calc(var(--i) * 0.05s + 0.8s); }
+@keyframes echo { from { opacity: 0.6; transform: none; } to { opacity: 0; transform: translate(0.05em, -0.62em); } }
+/* Scale: one, then many. */
+.w-scale .many { position: absolute; opacity: 0; animation: many 2.4s calc(var(--k) * -0.8s) linear infinite; }
+@keyframes many { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+/* Stay up: pushed over, and up again. */
+.w-stay { transform-origin: 50% 80%; }
+.w-stay > span { transform-origin: 50% 88%; animation: stay 2.6s calc(var(--i) * 0.05s) cubic-bezier(0.34, 1.5, 0.64, 1) infinite; }
+@keyframes stay { 0%, 12%, 62%, 100% { transform: none; } 30% { transform: translateY(16%) rotate(38deg); } }
+
+/* Skills on belts. Each belt is two copies end to end, moved by one. */
+.belt { display: flex; width: max-content; animation: belt var(--t) linear infinite var(--way); }
+.belts:hover .belt, .belts:focus-within .belt, .belts-rest .belt { animation-play-state: paused; }
+@keyframes belt { to { transform: translateX(-50%); } }
+
+/* Certificates: real sheets, fanned, lit from wherever the pointer is. */
+.papers { perspective: 1400px; }
+.paper {
+  position: absolute; left: 50%; top: 0; width: clamp(17rem, 30vw, 25.5rem); aspect-ratio: 1.42; margin-left: calc(clamp(17rem, 30vw, 25.5rem) / -2); padding: 0.55rem; overflow: hidden; cursor: pointer;
+  color: #0a0a0c; background: linear-gradient(125deg, #f7f7f8, #dcdce0 55%, #efeff1); border-radius: 5px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 22px 45px -14px rgb(0 0 0 / 0.85);
+  transform: translate(calc(var(--x) * 0.86vw), calc(var(--y) * 0.45vh)) rotate(var(--r)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgb(10 10 12 / 0.4); transition: opacity 350ms ease; }
+.paper-front::after { opacity: 0; }
+.paper-front { transform: translate(calc(var(--x) * 0.86vw), calc(var(--y) * 0.45vh - 1.4rem)) rotate(calc(var(--r) * 0.35)) scale(1.07) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition-duration: 420ms; }
+.paper-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent calc(var(--gx, 30%) - 22%), rgb(255 255 255 / 0.85) var(--gx, 30%), transparent calc(var(--gx, 30%) + 22%)); }
+/* On a phone they lie one over the other; touching one brings it up. */
+@media (max-width: 767px) {
+  .paper { width: min(19.5rem, 84vw); margin-left: calc(min(19.5rem, 84vw) / -2); transform: translate(0, calc(var(--i) * 2.6rem + var(--after) * 11.3rem)) rotate(calc(var(--r) * 0.22)); }
+  .paper-front { transform: translate(0, calc(var(--i) * 2.6rem)) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt { width: auto; flex-wrap: wrap; animation: none; }
+  .belt ul { flex-shrink: 1; flex-wrap: wrap; justify-content: center; }
+  .belt ul + ul { display: none; }
+}
+
+/* The peaks start in the middle and make room for what they decide. */
+@media (min-width: 768px) { #at-amv, #at-pv { --mid: 1; } }
+
+/* Chat: a value that was just changed lands, and work under way moves. */
+.chat-new { animation: chat-new 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes chat-new { from { transform: scale(0.8); } }
+/* The one it is asking about waits, visibly. */
+.chat-ask { animation: chat-ask 1.3s ease-in-out infinite alternate; }
+@keyframes chat-ask { to { opacity: 0.45; } }
+.chat-working { transform-origin: left; animation: chat-working 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes chat-working { from { transform: scaleX(0.08); } 75%, to { transform: scaleX(0.82); } }
+@media (prefers-reduced-motion: reduce) { .chat-working { transform: scaleX(0.6); } }
+
+/* The cover: his name lights up, a letter at a time. */
+.name-letter { animation: name-letter 520ms ease-out backwards; }
+@keyframes name-letter { from { opacity: 0.16; } }
+@media (prefers-reduced-motion: reduce) { .name-letter { animation: none; } }
+
+/* The four fields: a short light runs along the line, field after field. */
+.line-pulse { stroke-dashoffset: 0.14; animation: line-pulse 7.6s linear infinite; }
+@keyframes line-pulse { from { stroke-dashoffset: 0.14; } 27%, to { stroke-dashoffset: -1.01; } }
+@media (prefers-reduced-motion: reduce) { .line-pulse { animation: none; } }

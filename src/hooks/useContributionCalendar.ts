@@ -1,5 +1,10 @@
 import { useCallback, useState } from 'react';
-import type { ContributionDay } from '@/components/sections/ContributionsChart';
+
+export interface ContributionDay {
+    date: string;
+    count: number;
+    level: number;
+}
 
 interface ContributionsPayload {
     total: number;

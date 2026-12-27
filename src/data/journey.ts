@@ -1,4 +1,4 @@
-/* The career as data. Read by the film's acts (components/film). */
+/* The career as data. Read by ProfessionalJourney. */
 
 export interface Entry {
   /** `detour` is the self-taught stretch: no institution, no employer. */
@@ -61,7 +61,7 @@ export const ENTRIES: Entry[] = [
     epigraph: 'Winter is coming. It came, and it stayed five years.',
     org: 'Kathmandu College of Technology, Tribhuvan University',
     location: 'Bhaktapur, Nepal',
-    period: 'Sep 2019 - Jun 2024',
+    period: 'Sep 2019 to Jun 2024',
     note: 'Five years, not four. COVID took the extra one',
     description: [
       'A four-year degree that ran to five, because the world closed halfway through it.',
@@ -75,7 +75,7 @@ export const ENTRIES: Entry[] = [
     command: 'npm create vite@latest && php artisan serve',
     epigraph: 'Chaos is a ladder. I climbed it in the wrong order.',
     org: 'Self-taught, between lockdowns',
-    period: '2020 - 2023',
+    period: '2020 to 2023',
     note: 'The part nobody puts on a resume',
     description: [
       'Nobody starts at machine learning. The first thing that worked was JavaScript, then React, because a page that changes the instant you click it is the fastest reward programming gives a beginner.',
@@ -92,7 +92,7 @@ export const ENTRIES: Entry[] = [
     epigraph: 'The night is dark and full of dataframes.',
     org: 'Inspiring Lab',
     location: 'Lalitpur, Nepal',
-    period: 'Nov 2023 - Mar 2024',
+    period: 'Nov 2023 to Mar 2024',
     note: 'Final year of the degree. The side interest became the job',
     domains: ['Data pipelines', 'Visualization'],
     description: [
@@ -109,18 +109,20 @@ export const ENTRIES: Entry[] = [
     epigraph: 'Production, like the North, remembers.',
     org: 'Next AI',
     location: 'Kathmandu, Nepal',
-    period: 'Jun 2024 - Mar 2026',
+    period: 'Jun 2024 to Mar 2026',
     note: 'Graduated and went full time. Trainee to L1 to L2',
     badge: 'Trainee → L1 → L2 · promoted twice in 21 months',
     domains: ['EdTech', 'Legal tech', 'Agentic AI', 'Computer vision'],
     description: [
       'Architected production Agentic RAG pipelines on Qdrant hybrid vector search, improving retrieval precision by roughly 35% while cutting query latency.',
       'Ran the full lifecycle for 5+ domain LLMs: instruction tuning, benchmark evaluation, quantization, and deployment, for roughly 30% accuracy over baseline.',
+      'Designed the systems and their backends: RAG, chat, voice and bots, with queues, storage and vector search behind them.',
+      'Deployed backends and models with Docker, Kubernetes, Ray and Jenkins.',
       'Built ML microservices across 3+ enterprise deployments, reducing integration overhead by roughly 40%.',
     ],
     skills: [
       'PyTorch', 'Hugging Face', 'Finetuning', 'Quantization', 'Agentic RAG',
-      'Qdrant', 'FastAPI', 'MongoDB', 'MinIO', 'CI/CD',
+      'Qdrant', 'FastAPI', 'MongoDB', 'MinIO', 'CI/CD', 'Docker', 'Kubernetes', 'Ray', 'Jenkins',
     ],
   },
   {
@@ -131,11 +133,11 @@ export const ENTRIES: Entry[] = [
     epigraph: 'All services must die. Mine leave a trace.',
     org: 'CantorDust',
     location: 'Kathmandu, Nepal',
-    period: 'Apr 2026 - Oct 2026',
+    period: 'Apr 2026 to Oct 2026',
     domains: ['Agentic AI', 'Open source AI', 'Pharmaceutical tech'],
     description: [
-      'Architecting Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
-      'Engineering the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
+      'Architected Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
+      'Engineered the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
     ],
     skills: [
       'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',

@@ -4,6 +4,7 @@ import plugin from "tailwindcss/plugin";
 export default {
 	darkMode: ["class"],
 	content: [
+		"./index.html",
 		"./pages/**/*.{ts,tsx}",
 		"./components/**/*.{ts,tsx}",
 		"./app/**/*.{ts,tsx}",
@@ -41,6 +42,7 @@ export default {
 				mono: ['"Geist Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
 			},
 			colors: {
+				ember: '#f07a35',
 				surface: 'hsl(var(--surface))',
 				'surface-raised': 'hsl(var(--surface-raised))',
 				border: 'hsl(var(--border))',
@@ -49,10 +51,6 @@ export default {
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
 				faint: 'hsl(var(--faint))',
-				ember: {
-					DEFAULT: 'hsl(var(--ember) / <alpha-value>)',
-					foreground: 'hsl(var(--ember-foreground))'
-				},
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))'
@@ -98,10 +96,6 @@ export default {
 				sm: 'calc(var(--radius) - 8px)'
 			},
 			keyframes: {
-				'marquee': {
-					from: { transform: 'translateX(0)' },
-					to: { transform: 'translateX(-50%)' }
-				},
 				'accordion-down': {
 					from: { height: '0' },
 					to: { height: 'var(--radix-accordion-content-height)' }
@@ -139,7 +133,6 @@ export default {
 				}
 			},
 			animation: {
-				'marquee': 'marquee 40s linear infinite',
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'fade-in': 'fade-in 0.5s ease-out forwards',

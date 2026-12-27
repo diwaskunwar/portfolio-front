@@ -1,4 +1,4 @@
-/* Shipped products as data. Read by the film's acts and ProductCard. */
+/* Shipped products as data.  */
 
 export interface Product {
   name: string;
