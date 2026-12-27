@@ -1,24 +1,82 @@
-import { useRef } from 'react';
-import { Menu as Lines, X } from 'lucide-react';
-import { RESUME_DOWNLOAD_URL } from '@/lib/links';
+import { useRef, useState } from 'react';
+import { ArrowUpRight, Menu as Lines, X } from 'lucide-react';
+import { ALL } from '@/data/products';
+import { EMAIL_URL, GITHUB_URL, LINKEDIN_URL, RESUME_DOWNLOAD_URL } from '@/lib/links';
 import { ROUTE } from './route';
 import { pilot } from './state';
 
+interface Row { name: string; when?: string; to?: string; href?: string }
+
+/* Everything on the page, by what it is. `to` is a place on the route. */
+const GROUPS: { name: string; to?: string; rows: Row[] }[] = [
+    { name: 'About', to: 'about', rows: [{ name: 'Start', to: 'top' }, { name: 'About me', to: 'about' }, { name: 'Off the clock', to: 'off' }] },
+    { name: 'Education', to: 'education', rows: [
+        { name: 'Caspian Valley College', when: 'High School', to: 'school-line' },
+        { name: 'Kathmandu College of Technology', when: '2019 to 2024', to: 'winter-line' },
+        { name: 'Self-taught', when: '2020 to 2023', to: 'ladder-line' },
+    ] },
+    { name: 'Work', to: 'jobs', rows: [
+        { name: 'Hulas Infra', when: 'now', to: 'steel-line' },
+        { name: 'CantorDust', when: '2026', to: 'why-line' },
+        { name: 'Next AI', when: '2024 to 2026', to: 'shrink-line' },
+        { name: 'Inspiring Lab', when: '2023 to 2024', to: 'torch-line' },
+    ] },
+    { name: 'What I built', to: 'built', rows: ALL.map((p, i) => ({ name: p.name, when: p.org, to: `work-${i}` })) },
+    { name: 'Proof', to: 'skills', rows: [{ name: 'Skills', to: 'skills' }, { name: 'Certificates', to: 'proof' }, { name: 'Open source', to: 'commits' }] },
+    { name: 'Contact', to: 'end', rows: [{ name: 'Write to me', to: 'end' }, { name: 'Email', href: EMAIL_URL }, { name: 'Download résumé', href: RESUME_DOWNLOAD_URL }, { name: 'LinkedIn', href: LINKEDIN_URL }, { name: 'GitHub', href: GITHUB_URL }] },
+];
+const LISTED = new Set(GROUPS.flatMap((g) => g.rows.map((r) => r.to)));
+
+/** The row the reader is at: the last one passed on the way here. */
+const nearest = (id: string) => {
+    for (let i = ROUTE.findIndex((p) => p.id === id); i >= 0; i--) {
+        if (LISTED.has(ROUTE[i].id)) return ROUTE[i].id;
+        /* The list that opens a part belongs to its heading, not to a row. */
+        if (GROUPS.some((g) => g.to === ROUTE[i].id)) return '';
+    }
+    return '';
+};
+
 const Menu = () => {
     const box = useRef<HTMLDialogElement>(null);
+    const [here, setHere] = useState('');
+    const fly = (id: string) => { box.current?.close(); pilot.flyTo(id); };
+    const row = 'group flex w-full items-baseline justify-between gap-4 py-1.5 text-left text-lg transition-colors duration-200';
     return (
         <>
-            <button type="button" aria-label="Open menu" onClick={() => box.current?.showModal()} className="fixed right-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 bg-background/80 transition-colors duration-200 hover:border-foreground sm:right-6 sm:top-6">
+            <button type="button" aria-label="Open menu" onClick={() => { setHere(nearest(pilot.at())); box.current?.showModal(); }} className="fixed right-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 bg-background/80 transition-colors duration-200 hover:border-foreground sm:right-6 sm:top-6">
                 <Lines size={19} strokeWidth={1.75} />
             </button>
             <dialog ref={box} aria-label="Menu" className="more more-full">
-                <button type="button" aria-label="Close menu" onClick={() => box.current?.close()} className="fixed right-4 top-4 flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 bg-background hover:border-foreground sm:right-6 sm:top-6"><X size={19} /></button>
-                <ul className="mx-auto grid min-h-full max-w-4xl content-center gap-x-12 px-6 py-20 sm:grid-cols-2">
-                    {ROUTE.filter((l) => l.name).map((l) => (
-                        <li key={l.id}><button type="button" onClick={() => { box.current?.close(); pilot.flyTo(l.id); }} className="py-1.5 text-left text-3xl font-medium tracking-[-0.035em] text-foreground/60 transition-colors duration-200 hover:text-foreground md:text-4xl">{l.name}</button></li>
+                <button type="button" aria-label="Close menu" onClick={() => box.current?.close()} className="fixed right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 bg-background hover:border-foreground sm:right-6 sm:top-6"><X size={19} /></button>
+                <div className="mx-auto grid min-h-full max-w-6xl content-center gap-x-14 gap-y-9 px-6 pb-14 pt-20 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12 lg:py-16">
+                    {GROUPS.map((g) => (
+                        <section key={g.name} aria-label={g.name}>
+                            <h2 className="border-b border-foreground/20 pb-2.5">
+                                <button type="button" onClick={() => fly(g.to!)} className="text-[1.9rem] font-medium leading-tight tracking-[-0.04em] transition-opacity duration-200 hover:opacity-70 md:text-4xl">{g.name}</button>
+                            </h2>
+                            <ul className="mt-2">
+                                {g.rows.map((r) => {
+                                    const on = !!r.to && r.to === here;
+                                    const inside = (
+                                        <>
+                                            <span>{on && <span aria-hidden="true" className="mr-2.5 inline-block h-2 w-2 -translate-y-[0.12em] rounded-full bg-ember" />}{r.name}{r.href && <ArrowUpRight size={15} aria-hidden="true" className="ml-1.5 inline-block" />}</span>
+                                            {r.when && <span className="shrink-0 text-[0.95rem] tabular-nums text-muted-foreground">{r.when}</span>}
+                                        </>
+                                    );
+                                    const tone = on ? 'text-foreground' : 'text-foreground/70 hover:text-foreground';
+                                    return (
+                                        <li key={r.name}>
+                                            {r.href
+                                                ? <a href={r.href} target={r.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className={`${row} ${tone}`}>{inside}</a>
+                                                : <button type="button" aria-current={on || undefined} onClick={() => fly(r.to!)} className={`${row} ${tone}`}>{inside}</button>}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </section>
                     ))}
-                    <li><a href={RESUME_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="inline-block py-1.5 text-3xl font-medium tracking-[-0.035em] text-foreground/60 hover:text-foreground md:text-4xl">Download résumé</a></li>
-                </ul>
+                </div>
             </dialog>
         </>
     );

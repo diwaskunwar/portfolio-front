@@ -13,6 +13,8 @@ const OPENERS: { have: string; body: string; struck?: string; reply: string }[] 
     { have: 'messy data', body: 'I have messy data', reply: 'My favourite kind. Start with the worst file.' },
     { have: 'a job for you', body: 'I have a job for you', reply: 'Tell me the hard part. A pasted description gets a pasted answer.' },
     { have: 'a football opinion', body: 'I have a football opinion', reply: 'Bring expected goals. Feelings are not a metric.' },
+    /* Empty: the reader writes it. */
+    { have: 'custom', body: '', reply: 'No matter how good it is, someone always needs a custom feature.' },
 ];
 
 const hour = () => +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', hour: '2-digit', hourCycle: 'h23' }).format(new Date());
@@ -27,6 +29,8 @@ const End = () => {
     const [chosen, setChosen] = useState(false);
     const [time, setTime] = useState(clock);
     const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+    const [own, setOwn] = useState('');
+    const paper = useRef<HTMLTextAreaElement>(null);
     const text = useRef<HTMLDialogElement>(null);
     /* It offers them in turn until one is chosen. */
     useEffect(() => {
@@ -41,6 +45,11 @@ const End = () => {
         window.setTimeout(() => setState('idle'), 2400);
     };
     const { have, body, struck, reply } = OPENERS[i];
+    const custom = !body;
+    useEffect(() => { if (custom && chosen) paper.current?.focus({ preventScroll: true }); }, [custom, chosen]);
+    const mail = custom
+        ? `${EMAIL_URL}?subject=${encodeURIComponent('Hi Diwas')}${own.trim() ? `&body=${encodeURIComponent(`Hi Diwas,\n\n${own.trim()}`)}` : ''}`
+        : `${EMAIL_URL}?subject=${encodeURIComponent(`Hi Diwas, ${body}`)}`;
     const late = hour() >= 23 || hour() < 6;
     return (
         <Frame className="pt-12 md:pt-0">
@@ -56,7 +65,9 @@ const End = () => {
                         <AnimatePresence initial={false}>
                             <m.span key={have} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -24, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="absolute inset-0 block">
                                 {struck && <span className="block"><s className="relative inline-block whitespace-nowrap text-background/60 no-underline">{struck}<m.span aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease: EASE, delay: 0.7 }} className="absolute -right-[0.15em] left-0 top-[54%] h-[0.08em] origin-left bg-ember" /></s></span>}
-                                {body}.
+                                {custom
+                                    ? <textarea ref={paper} value={own} onChange={(e) => setOwn(e.target.value)} onFocus={() => setChosen(true)} maxLength={600} rows={2} aria-label="Your own message" placeholder="Write it your way" className="block h-full w-full resize-none bg-transparent leading-[1.2] tracking-[inherit] caret-ember outline-none placeholder:text-background/55" />
+                                    : `${body}.`}
                             </m.span>
                         </AnimatePresence>
                     </span>
@@ -70,7 +81,7 @@ const End = () => {
             </div>
             <p className="mx-auto mt-3 flex min-h-[2.8em] max-w-[40ch] items-center justify-center text-balance text-lg leading-snug md:mt-7 md:[@media(max-height:700px)]:mt-3 md:min-h-[2em] md:max-w-none md:text-[1.6rem] md:font-medium md:tracking-[-0.025em]">{reply}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-3 md:mt-6 md:[@media(max-height:700px)]:mt-4">
-                <a href={`${EMAIL_URL}?subject=${encodeURIComponent(`Hi Diwas, ${body}`)}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-6 font-medium text-background transition-colors duration-200 hover:bg-foreground/85">Send it <ArrowUpRight size={17} aria-hidden="true" /></a>
+                <a href={mail} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-6 font-medium text-background transition-colors duration-200 hover:bg-foreground/85">Send it <ArrowUpRight size={17} aria-hidden="true" /></a>
                 <Button quiet onClick={copy}>{state === 'done' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}<span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Could not copy' : 'Copy email'}</span></Button>
             </div>
             <p className="mt-6 hidden text-muted-foreground md:block md:[@media(max-height:700px)]:hidden">It is <time className="tabular-nums">{time}</time> in Kathmandu. {late ? 'I should be asleep.' : 'I am probably awake.'}</p>

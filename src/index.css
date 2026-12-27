@@ -212,3 +212,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .line-pulse { stroke-dashoffset: 0.14; animation: line-pulse 7.6s linear infinite; }
 @keyframes line-pulse { from { stroke-dashoffset: 0.14; } 27%, to { stroke-dashoffset: -1.01; } }
 @media (prefers-reduced-motion: reduce) { .line-pulse { animation: none; } }
+
+/* What is out of sight stands still. */
+[data-away] * { animation-play-state: paused !important; }

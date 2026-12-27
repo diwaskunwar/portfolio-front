@@ -43,9 +43,9 @@ const glide = (t: number) => 0.1 * t + 0.9 * t * t * t * (t * (t * 6 - 15) + 10)
 /* How fast the camera may be made to go between places, in hundredths of a
    screen a second, how much of a turn of the wheel counts, and how long the
    camera goes on after the hand stops, in seconds. */
-const FAST = 110;
-const TOUCHY = 0.6;
-const CARRY = 0.4;
+const FAST = 170;
+const TOUCHY = 1.15;
+const CARRY = 0.5;
 const STAY = 24;
 const WAY = 42;
 
@@ -156,15 +156,16 @@ const Flight = ({ places }: { places: Place[] }) => {
         let by: 'wheel' | 'touch' | '' = '';
         /* The fastest the camera may go where it is: slow at a place, quicker
            on the way, and slowing down before the next one is reached. */
-        const pace = places.map((p, i) => Math.min(FAST, (times[i].till - times[i].from) / (p.least ?? (p.run ? 0.2 : 0.5))));
+        const pace = places.map((p, i) => Math.min(FAST, (times[i].till - times[i].from) / (p.least ?? (p.run ? 0.13 : 0.32))));
         const limit = () => {
             const i = Math.max(0, times.findIndex((s) => pos < s.next || s === times[n - 1]));
             if (pos <= times[i].till || i === n - 1) return pace[i];
-            return Math.min(places[i].run ? 60 : FAST, pace[i] + (pos - times[i].till) * 5, pace[i + 1] + (times[i].next - pos) * 5);
+            return Math.min(places[i].run ? 90 : FAST, pace[i] + (pos - times[i].till) * 5, pace[i + 1] + (times[i].next - pos) * 5);
         };
         const ahead = () => Math.max(7, limit() * CARRY);
         let aim = window.scrollY;
         let now = -1;
+        let drawn = -1;
         let frame = 0;
         let last = 0;
         const point = { x: 0, y: 0, gx: 0, gy: 0 };
@@ -223,7 +224,7 @@ const Flight = ({ places }: { places: Place[] }) => {
                 /* The path crosses itself; only what is next to the camera in
                    the story is there to be seen. */
                 const apart = Math.abs(j - i - f);
-                if (apart > (places[j].run ? 2.35 : 1.35)) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; el.style.willChange = ''; } continue; }
+                if (apart > (places[j].run ? 2.35 : 1.35)) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; el.style.willChange = ''; el.setAttribute('data-away', ''); } continue; }
                 const l = land[j];
                 const size = (l.k / cam.k) * lens;
                 const rx = ((l.x - cam.x) / cam.k) * lens;
@@ -235,21 +236,23 @@ const Flight = ({ places }: { places: Place[] }) => {
                 const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.24) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
                 const seen = near > 0.015;
                 /* Only what is on screen gets a layer of its own. */
-                if (el.style.visibility !== (seen ? 'visible' : 'hidden')) { el.style.visibility = seen ? 'visible' : 'hidden'; el.style.willChange = seen ? 'transform' : ''; }
+                if (el.style.visibility !== (seen ? 'visible' : 'hidden')) { el.style.visibility = seen ? 'visible' : 'hidden'; el.style.willChange = seen ? 'transform' : ''; el.toggleAttribute('data-away', !seen); }
                 if (!seen) continue;
-                el.style.opacity = near.toFixed(3);
+                const shown = String(+near.toFixed(3));
+                if (el.style.opacity !== shown) el.style.opacity = shown;
                 progress[j].set(raw ? clamp((pos - times[j].from) / (times[j].next - times[j].from)) : clamp((pos - times[j].from) / Math.max(1, times[j].till - times[j].from)));
                 if (raw) continue;
                 el.style.transform = `translate3d(${(x - point.x * w * 0.008).toFixed(2)}px,${(y - point.y * h * 0.008 + Math.sin(t / 2400 + j) * 3).toFixed(2)}px,0) rotate(${(l.a - cam.a).toFixed(4)}rad) scale(${size.toFixed(4)})`;
             }
             /* The chapter's name: part of its first place, then the heading. */
             const c01 = i + f;
+            const set = (el: HTMLElement, key: 'visibility' | 'opacity', v: string) => { if (el.style[key] !== v) el.style[key] = v; };
             chapters.forEach((ch, j) => {
                 const name = names.current[j];
                 const dock = docks.current[j];
                 if (!name || !dock) return;
                 const near = c01 > ch.from - 1.3 && c01 < ch.from + 1;
-                name.style.visibility = near ? 'visible' : 'hidden';
+                set(name, 'visibility', near ? 'visible' : 'hidden');
                 if (near) {
                     const l = land[ch.from];
                     const size = (l.k / cam.k) * lens;
@@ -269,12 +272,12 @@ const Flight = ({ places }: { places: Place[] }) => {
                     }
                 }
                 const on = smooth((c01 - ch.from - 0.7) / 0.28) * (1 - smooth((c01 - ch.to - 0.05) / 0.4));
-                dock.style.opacity = on.toFixed(3);
-                dock.style.visibility = on > 0.01 ? 'visible' : 'hidden';
+                set(dock, 'opacity', String(+on.toFixed(3)));
+                set(dock, 'visibility', on > 0.01 ? 'visible' : 'hidden');
             });
             const front = f > 0.5 ? i + 1 : i;
             air.snow += ((places[front].snow ? 1 : 0) - air.snow) * (1 - Math.exp(-dt * 2.2));
-            if (bar.current) bar.current.style.transform = `scaleX(${clamp(pos / total)})`;
+            if (bar.current && pos !== drawn) { drawn = pos; bar.current.style.transform = `scaleX(${clamp(pos / total)})`; }
             if (front !== now) { now = front; setAt(front); }
         };
         /* Keep the page itself from running on ahead of the camera. */
@@ -291,7 +294,7 @@ const Flight = ({ places }: { places: Place[] }) => {
             push.when = e.timeStamp;
             push.last = d;
             push.peak = Math.max(push.peak, d);
-            return d < push.peak * 0.5;
+            return d < push.peak * 0.45;
         };
         const onWheel = (e: WheelEvent) => {
             if (e.ctrlKey || e.metaKey || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
@@ -319,6 +322,7 @@ const Flight = ({ places }: { places: Place[] }) => {
         const direct = () => { by = ''; };
         const onDown = (e: PointerEvent) => { if (e.pointerType === 'mouse') direct(); };
         pilot.flyTo = (id) => { const k = places.findIndex((p) => p.id === id); if (k >= 0) { direct(); go(k, false); } };
+        pilot.at = () => places[Math.max(0, now)].id;
         pilot.on = () => { direct(); go(Math.min(n - 1, now + 1), true); };
         frame = requestAnimationFrame(tick);
         const onMove = (e: PointerEvent) => {

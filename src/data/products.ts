@@ -13,8 +13,6 @@ export interface Product {
   command: string;
   stack: string[];
   url?: string;
-  /** The headline number, read before any prose. Only what the copy below already states. */
-  impact?: { value: string; label: string };
 }
 
 /* Products that reached real users, ordered by what they are proudest of.
@@ -31,7 +29,6 @@ export const FLAGSHIP: Product = {
   scope: 'Regulatory dossiers, end to end, under audit',
   stack: ['Python', 'Hermes Agent', 'LLMs', 'FastAPI'],
   url: 'https://dolpo.ai/',
-  impact: { value: '0', label: 'hallucinated figures in compliance reports' },
 };
 
 export const MAJOR: Product[] = [
@@ -47,7 +44,6 @@ export const MAJOR: Product[] = [
     scope: 'National legal corpus, citation-verified answers',
     stack: ['LangChain', 'Agentic RAG', 'Qdrant', 'LLMs'],
     url: 'https://lex.nextai.asia/',
-    impact: { value: '4', label: 'bodies of law, every answer cited' },
   },
   {
     name: 'EKO',
@@ -61,7 +57,6 @@ export const MAJOR: Product[] = [
     scope: 'Real-time tool calling across live business systems',
     stack: ['LlamaIndex', 'Qdrant', 'FastAPI', 'Microservices'],
     url: 'https://eko.nextai.asia/',
-    impact: { value: '3', label: 'business domains, one agent' },
   },
 ];
 
@@ -76,7 +71,6 @@ export const SUPPORTING: Product[] = [
     scope:
       'Speech, vision and text in one real-time loop, shipped as the AI layer of a larger platform',
     stack: ['LLMs', 'ASR', 'TTS', 'Computer vision'],
-    impact: { value: '3', label: 'modalities in one real-time loop' },
   },
   {
     name: 'AROMA',
@@ -99,7 +93,6 @@ export const SUPPORTING: Product[] = [
     scope:
       'Runs on the edge with no third-party API in the path, shipped inside a larger backend',
     stack: ['MediaPipe', 'OpenCV', 'Python'],
-    impact: { value: '0', label: 'third-party APIs in the path' },
   },
 ];
 

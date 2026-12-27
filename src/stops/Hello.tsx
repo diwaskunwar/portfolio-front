@@ -59,6 +59,7 @@ const Hello = () => {
         if (!active || still || !name.current) return;
         const letters = [...name.current.children] as HTMLElement[];
         const weight = letters.map(() => 500);
+        const drawn = letters.map(() => 0);
         const mouse = { x: 0, y: 0, at: -1e9 };
         const onMove = (e: PointerEvent) => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now(); } };
         let frame = 0;
@@ -77,6 +78,9 @@ const Hello = () => {
             boxes.forEach((b, i) => {
                 const near = Math.exp(-(((b.left + b.width / 2 - x) / reach) ** 2)) * lift;
                 weight[i] += (330 + near * 570 - weight[i]) * (1 - Math.exp(-dt * 9));
+                /* Every change lays the name out again, so small ones wait. */
+                if (Math.abs(weight[i] - drawn[i]) < 5) return;
+                drawn[i] = weight[i];
                 letters[i].style.fontVariationSettings = `"wght" ${weight[i].toFixed(0)}`;
             });
         };

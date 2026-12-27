@@ -24,11 +24,7 @@ export interface Entry {
   epigraph?: string;
   /** The chapter as a developer would type it. Read before the prose is. */
   command: string;
-  /** Prompt symbol. null where the chapter is source, not shell. */
-  prefix?: string | null;
   current?: boolean;
-  /** One bragging line, set in ember beside the period. Facts only. */
-  badge?: string;
   domains?: string[];
   description: string[];
   skills?: string[];
@@ -44,7 +40,6 @@ export const ENTRIES: Entry[] = [
     year: 'Earlier',
     title: 'High School',
     command: '10 CLS\n20 PRINT "HELLO, WORLD"\n30 GOTO 20\nRUN',
-    prefix: null,
     epigraph: 'You know nothing. That was the whole appeal.',
     org: 'Caspian Valley College, Kumaripati',
     location: 'Lalitpur, Nepal',
@@ -111,7 +106,6 @@ export const ENTRIES: Entry[] = [
     location: 'Kathmandu, Nepal',
     period: 'Jun 2024 to Mar 2026',
     note: 'Graduated and went full time. Trainee to L1 to L2',
-    badge: 'Trainee → L1 → L2 · promoted twice in 21 months',
     domains: ['EdTech', 'Legal tech', 'Agentic AI', 'Computer vision'],
     description: [
       'Architected production Agentic RAG pipelines on Qdrant hybrid vector search, improving retrieval precision by roughly 35% while cutting query latency.',
