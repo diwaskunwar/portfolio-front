@@ -80,7 +80,7 @@ export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
     { name: 'Search and data', skills: ['Agentic RAG', 'Qdrant', 'MongoDB', 'MySQL', 'Redis', 'MinIO', 'Pandas', 'Scrapy', 'Selenium'] },
     { name: 'Vision, speech and documents', skills: ['Computer vision', 'OpenCV', 'MediaPipe', 'ASR', 'TTS', 'OCR'] },
     { name: 'Backend and web', skills: ['Python', 'FastAPI', 'Microservices', 'Webhooks', 'JavaScript', 'React', 'PHP', 'Laravel'] },
-    { name: 'Running it', skills: ['Docker', 'Kubernetes', 'CI/CD', 'Git'] },
+    { name: 'Running it', skills: ['Docker', 'Kubernetes', 'Ray', 'Jenkins', 'CI/CD', 'Git'] },
 ];
 
 if (import.meta.env.DEV) {

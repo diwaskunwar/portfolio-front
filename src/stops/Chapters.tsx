@@ -93,7 +93,7 @@ export const Torch = () => {
 export const Because = ({ children, last = false }: { children: string; last?: boolean }) => (
     <Frame>
         <p className="mx-auto max-w-[17ch] text-balance text-[clamp(2.3rem,6.4vw,6.2rem)] font-medium leading-[1.02] tracking-[-0.045em]">{children}</p>
-        {last ? <Say className="mt-9">I built Hermes, agents that plan, split up the work, use tools, and can replay every decision. It is what keeps Dolpo’s numbers honest.</Say> : <Acts><Button onClick={() => pilot.on()}>Why?</Button></Acts>}
+        {last ? <Say className="mt-9">So every statement keeps its trail. Ask where it came from, and the system can always say.</Say> : <Acts><Button onClick={() => pilot.on()}>Why?</Button></Acts>}
     </Frame>
 );
 
@@ -122,16 +122,16 @@ export const Windows = () => {
     );
 };
 
-/** A step of the work: what was done, and what it came to. */
-export const Step = ({ big, children, more }: { big: string; children: string; more?: [string, string] }) => (
-    <Frame>
-        <div className={more ? 'grid gap-x-10 gap-y-9 sm:grid-cols-2' : ''}>
-            {[[big, children], ...(more ? [more] : [])].map(([a, b]) => (
-                <div key={a}>
-                    <p className={`font-medium leading-[0.9] tracking-[-0.06em] ${more ? 'text-[clamp(4.6rem,min(15vw,26vh),14rem)]' : 'text-[clamp(5rem,min(20vw,34vh),18rem)]'}`}>{a}</p>
-                    <p className="mx-auto mt-6 max-w-[25ch] text-balance text-[clamp(1.25rem,2.3vw,2.1rem)] font-medium leading-[1.16] tracking-[-0.025em]">{b}</p>
-                </div>
+/** What the work came to, side by side. */
+export const Results = ({ rows }: { rows: [string, string][] }) => (
+    <Frame className="max-w-7xl">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
+            {rows.map(([n, t]) => (
+                <li key={n + t}>
+                    <p className="text-[clamp(3.4rem,min(7.6vw,20vh),7.6rem)] font-medium leading-[0.9] tracking-[-0.06em]">{n}</p>
+                    <p className="mx-auto mt-4 max-w-[19ch] text-balance text-base leading-snug text-muted-foreground md:text-xl">{t}</p>
+                </li>
             ))}
-        </div>
+        </ul>
     </Frame>
 );

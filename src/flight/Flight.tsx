@@ -191,7 +191,7 @@ const Flight = ({ places }: { places: Place[] }) => {
                 const y = rx * s + ry * c;
                 const far = Math.max(Math.abs(x) / w, Math.abs(y) / h);
                 const raw = places[j].raw;
-                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.05) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
+                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.24) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
                 const seen = near > 0.015;
                 if (el.style.visibility !== (seen ? 'visible' : 'hidden')) el.style.visibility = seen ? 'visible' : 'hidden';
                 if (!seen) continue;

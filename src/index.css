@@ -337,3 +337,36 @@ html:has(dialog[open]) { overflow: hidden; }
 .slim::-moz-range-track { height: 2px; background: hsl(var(--foreground) / 0.35); }
 .slim::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -15px; border-radius: 50%; background: hsl(var(--foreground)); }
 .slim::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: hsl(var(--foreground)); }
+
+/* A signal running along a wire. */
+.signal { stroke-dasharray: 9 91; animation: signal 1.5s linear infinite; }
+@keyframes signal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+/* Skills on belts. Each belt is two copies end to end, moved by one. */
+.belt { display: flex; width: max-content; animation: belt var(--t) linear infinite var(--way); }
+.belts:hover .belt, .belts:focus-within .belt, .belts-rest .belt { animation-play-state: paused; }
+@keyframes belt { to { transform: translateX(-50%); } }
+
+/* Certificates: real sheets, fanned, lit from wherever the pointer is. */
+.papers { perspective: 1400px; }
+.paper {
+  position: absolute; left: 50%; top: 0; width: clamp(17rem, 30vw, 25.5rem); aspect-ratio: 1.42; margin-left: calc(clamp(17rem, 30vw, 25.5rem) / -2); padding: 0.55rem; overflow: hidden; cursor: pointer;
+  color: #0a0a0c; background: linear-gradient(125deg, #f7f7f8, #dcdce0 55%, #efeff1); border-radius: 5px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 22px 45px -14px rgb(0 0 0 / 0.85);
+  transform: translate(calc(var(--x) * 0.86vw), calc(var(--y) * 0.45vh)) rotate(var(--r)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgb(10 10 12 / 0.4); transition: opacity 350ms ease; }
+.paper-front::after { opacity: 0; }
+.paper-front { transform: translate(calc(var(--x) * 0.86vw), calc(var(--y) * 0.45vh - 1.4rem)) rotate(calc(var(--r) * 0.35)) scale(1.07) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition-duration: 420ms; }
+.paper-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent calc(var(--gx, 30%) - 22%), rgb(255 255 255 / 0.85) var(--gx, 30%), transparent calc(var(--gx, 30%) + 22%)); }
+/* On a phone they lie one over the other; touching one brings it up. */
+@media (max-width: 767px) {
+  .paper { width: min(19.5rem, 84vw); margin-left: calc(min(19.5rem, 84vw) / -2); transform: translate(0, calc(var(--i) * 2.9rem + var(--after) * 8.4rem)) rotate(calc(var(--r) * 0.22)); }
+  .paper-front { transform: translate(0, calc(var(--i) * 2.9rem)) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt { width: auto; flex-wrap: wrap; animation: none; }
+  .belt ul { flex-shrink: 1; flex-wrap: wrap; justify-content: center; }
+  .belt ul + ul, .signal { display: none; }
+}

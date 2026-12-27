@@ -116,11 +116,13 @@ export const ENTRIES: Entry[] = [
     description: [
       'Architected production Agentic RAG pipelines on Qdrant hybrid vector search, improving retrieval precision by roughly 35% while cutting query latency.',
       'Ran the full lifecycle for 5+ domain LLMs: instruction tuning, benchmark evaluation, quantization, and deployment, for roughly 30% accuracy over baseline.',
+      'Designed the systems and their backends: RAG, chat, voice and bots, with queues, storage and vector search behind them.',
+      'Deployed backends and models with Docker, Kubernetes, Ray and Jenkins.',
       'Built ML microservices across 3+ enterprise deployments, reducing integration overhead by roughly 40%.',
     ],
     skills: [
       'PyTorch', 'Hugging Face', 'Finetuning', 'Quantization', 'Agentic RAG',
-      'Qdrant', 'FastAPI', 'MongoDB', 'MinIO', 'CI/CD',
+      'Qdrant', 'FastAPI', 'MongoDB', 'MinIO', 'CI/CD', 'Docker', 'Kubernetes', 'Ray', 'Jenkins',
     ],
   },
   {
@@ -136,9 +138,10 @@ export const ENTRIES: Entry[] = [
     description: [
       'Architected Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
       'Engineered the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
+      'Took raw product data to files fit for a regulator: OCR, tools, agents and sub-agents, with every statement traced to its source.',
     ],
     skills: [
-      'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',
+      'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration', 'OCR',
       'FastAPI', 'Kubernetes', 'Docker',
     ],
   },

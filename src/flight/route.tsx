@@ -1,9 +1,13 @@
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
-import { Because, Rung, School, Step, Torch, Windows, Year } from '@/stops/Chapters';
+import Belts from '@/stops/Belts';
+import { Because, Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import { Away, Commits, End, Proof, Skills, Work } from '@/stops/Rest';
+import Papers from '@/stops/Papers';
+import { Away, Commits, End, Work } from '@/stops/Rest';
+import Stack from '@/stops/Stack';
+import Trace from '@/stops/Trace';
 import { Big, Opening, Phase } from '@/stops/parts';
 import type { Place } from './Flight';
 
@@ -73,15 +77,22 @@ export const ROUTE: Place[] = [
 
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
-    { id: 'm1', size: 0.14, stay: 22, node: <Step big="5+">language models taught one field each: tuned, tested, then squeezed to int8 so they are cheap to run</Step> },
-    { id: 'm2', size: 0.12, stay: 24, node: <Step big="~30%" more={['~35%', 'more precise search, over documents that matter']}>more accurate than the models they started from</Step> },
-    { id: 'm3', size: 0.12, stay: 24, node: <Step big="2×">promoted in 21 months. Trainee to L1 to L2, across education, law, agents and computer vision</Step> },
+    { id: 'stack', size: 0.14, stay: 52, node: <Stack /> },
+    {
+        id: 'results', size: 0.12, stay: 24,
+        node: <Results rows={[
+            ['5+', 'language models tuned on one field each, squeezed to int8 and served'],
+            ['~30%', 'more accurate than the models they started from'],
+            ['~35%', 'more precise search'],
+            ['2×', 'promoted in 21 months, trainee to L1 to L2'],
+        ]} />,
+    },
 
     /* Right, then out, and out: the reason behind the reason. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'w1', to: [1.05, 0], stay: 24, node: <Because>The number in the report is right.</Because> },
-    { id: 'w2', to: [0, -0.9], size: 4.6, stay: 24, node: <Because>An agent checked it against the source.</Because> },
-    { id: 'w3', to: [0, 0.9], size: 4.6, stay: 32, node: <Because last>“Probably right” does not pass an audit.</Because> },
+    { id: 'trace', to: [1.05, 0], stay: 56, node: <Trace /> },
+    { id: 'w1', to: [0, -0.9], size: 4.6, stay: 22, node: <Because>The number in the report is right.</Because> },
+    { id: 'w2', to: [0, 0.9], size: 4.6, stay: 30, node: <Because last>An agent checked it. “Probably right” does not pass an audit.</Because> },
 
     chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [0, -1.25] }),
     { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },
@@ -90,8 +101,8 @@ export const ROUTE: Place[] = [
     { id: 'built', name: 'What I built', open: true, to: [1.05, -0.3], turn: 24, stay: 16, node: <Big sub="Six products in real use. Four of them you can open right now.">What I built</Big> },
     ...ALL.map((p, i): Place => ({ id: `work-${i}`, to: [0.98, 0.36], turn: i === ALL.length - 1 ? 36 : 60, stay: 22, way: 40, node: <Work product={p} /> })),
 
-    { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 36, node: <Skills /> },
-    { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 24, node: <Proof /> },
+    { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 40, node: <Belts /> },
+    { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 34, node: <Papers /> },
     { id: 'commits', name: 'Open source', to: [-1.1, 0], stay: 30, node: <Commits /> },
     { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 26, node: <Away /> },
 

@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Download, X } from 'lucide-react';
 import TextResume from '@/components/TextResume';
-import { SKILL_GROUPS, usedAt } from '@/data/graph';
 import { INTERESTS } from '@/data/interests';
 import type { Product } from '@/data/products';
-import { PROFILE } from '@/data/profile';
 import { EASE, useStop } from '@/flight/state';
 import { useContributionCalendar } from '@/hooks/useContributionCalendar';
 import { EMAIL, EMAIL_URL, GITHUB_URL, HUGGINGFACE_URL, LINKEDIN_URL, RESUME_DOWNLOAD_URL } from '@/lib/links';
@@ -45,51 +43,6 @@ export const Work = ({ product: p }: { product: Product }) => {
         </Frame>
     );
 };
-
-/** Skills: pick a word and it says where it was put to work. */
-export const Skills = () => {
-    const words = useMemo(() => SKILL_GROUPS.flatMap((g) => g.skills), []);
-    const { active } = useStop();
-    const [pick, setPick] = useState('Python');
-    const [mine, setMine] = useState(false);
-    useEffect(() => {
-        if (!active || mine) return;
-        const t = window.setInterval(() => setPick((p) => words[(words.indexOf(p) + 7) % words.length]), 1900);
-        return () => window.clearInterval(t);
-    }, [active, mine, words]);
-    return (
-        <Frame className="max-w-7xl">
-            <h2 className="mb-6 text-[clamp(2.4rem,min(6vw,10vh),5.5rem)] font-medium leading-[0.94] tracking-[-0.055em] md:mb-8">Skills</h2>
-            <p aria-live={mine ? 'polite' : 'off'} className="min-h-[2.3em] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-[1.15] tracking-[-0.03em]">
-                {pick}. <span className="text-muted-foreground">{usedAt(pick).filter((u) => u !== 'Self-taught').join(', ') || 'Learned on my own'}.</span>
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-x-3 md:mt-10 md:gap-x-6">
-                {words.map((w) => (
-                    <button key={w} type="button" onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setMine(true); setPick(w); } }} onClick={() => { setMine(true); setPick(w); }} aria-pressed={pick === w}
-                        className={`min-h-8 text-[clamp(0.96rem,2vw,1.75rem)] font-medium tracking-[-0.03em] transition-colors duration-300 md:min-h-10 ${pick === w ? 'text-foreground' : 'text-foreground/50 hover:text-foreground'}`}>
-                        {w}
-                    </button>
-                ))}
-            </div>
-        </Frame>
-    );
-};
-
-export const Proof = () => (
-    <Frame>
-        <h2 className="text-[clamp(2.6rem,min(8vw,13vh),7.5rem)] font-medium leading-[0.94] tracking-[-0.055em]">Certificates</h2>
-        <ul className="mx-auto mt-10 max-w-3xl text-left">
-            {PROFILE.certifications.map((c) => (
-                <li key={c.credentialId} className="border-t border-foreground/15 last:border-b">
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-5 py-4 md:py-5">
-                        <span className="text-base font-medium leading-snug md:text-xl">{c.name}<span className="block font-normal text-muted-foreground">{c.authority}, {c.issueDate.year}</span></span>
-                        <ArrowUpRight size={20} aria-hidden="true" className="shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                    </a>
-                </li>
-            ))}
-        </ul>
-    </Frame>
-);
 
 /** A year of days. Run along it to read them. */
 export const Commits = () => {
