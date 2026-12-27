@@ -34,7 +34,7 @@ const Papers = () => {
     return (
         <Frame className="max-w-7xl">
             <h2 className="text-[clamp(2.6rem,min(8vw,12vh),7.5rem)] font-medium leading-[0.94] tracking-[-0.055em]">Certificates</h2>
-            <div className="papers relative mx-auto mt-8 h-[30.5rem] md:mt-12 md:h-[min(52svh,25rem)]">
+            <div className="papers relative mx-auto mt-8 h-[32.8rem] md:mt-12 md:h-[min(52svh,25rem)]">
                 {certs.map((c, i) => {
                     const [x, y, r] = FAN[i];
                     const on = i === front;

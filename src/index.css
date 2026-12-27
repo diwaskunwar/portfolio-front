@@ -362,8 +362,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .paper-light { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent calc(var(--gx, 30%) - 22%), rgb(255 255 255 / 0.85) var(--gx, 30%), transparent calc(var(--gx, 30%) + 22%)); }
 /* On a phone they lie one over the other; touching one brings it up. */
 @media (max-width: 767px) {
-  .paper { width: min(19.5rem, 84vw); margin-left: calc(min(19.5rem, 84vw) / -2); transform: translate(0, calc(var(--i) * 2.9rem + var(--after) * 8.4rem)) rotate(calc(var(--r) * 0.22)); }
-  .paper-front { transform: translate(0, calc(var(--i) * 2.9rem)) scale(1.03); }
+  .paper { width: min(19.5rem, 84vw); margin-left: calc(min(19.5rem, 84vw) / -2); transform: translate(0, calc(var(--i) * 2.6rem + var(--after) * 11.3rem)) rotate(calc(var(--r) * 0.22)); }
+  .paper-front { transform: translate(0, calc(var(--i) * 2.6rem)) scale(1.03); }
 }
 @media (prefers-reduced-motion: reduce) {
   .belt { width: auto; flex-wrap: wrap; animation: none; }

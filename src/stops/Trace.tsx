@@ -6,7 +6,7 @@ import { Frame } from './parts';
 /* Hermes at work on a pharmaceutical file: what goes in, who does what, what
    comes out. The shape of it only, with nothing from inside. */
 interface Part { id: string; name: string; says: string; x: number; y: number }
-const IN: Part[] = ['Scanned pages', 'Lab tables', 'Product data', 'Specifications'].map((name, i) => ({ id: `in${i}`, name, says: 'Raw product data, in whatever state it arrives.', x: 0, y: 14 + i * 24 }));
+const IN: Part[] = ['Scanned pages', 'Lab tables', 'Product data', 'Specs'].map((name, i) => ({ id: `in${i}`, name, says: 'Raw product data, in whatever state it arrives.', x: 0, y: 14 + i * 24 }));
 const MAIN: Part = { id: 'main', name: 'Hermes', says: 'The main agent plans the job, then hands each part to a sub-agent.', x: 38, y: 50 };
 const SUBS: Part[] = ([
     ['Read', 'OCR turns scans into text a machine can use.'],
