@@ -6,8 +6,8 @@ import Line from '@/stops/Line';
 import Name from '@/stops/Name';
 import Papers from '@/stops/Papers';
 import { Away, Commits, End, Work } from '@/stops/Rest';
-import Stack from '@/stops/Stack';
-import Trace from '@/stops/Trace';
+import Sorted from '@/stops/Sorted';
+import Taught from '@/stops/Taught';
 import { Big, Opening, Phase } from '@/stops/parts';
 import type { Place } from './Flight';
 
@@ -77,7 +77,7 @@ export const ROUTE: Place[] = [
 
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
-    { id: 'stack', size: 0.14, stay: 52, node: <Stack /> },
+    { id: 'taught', size: 0.14, stay: 130, node: <Taught /> },
     {
         id: 'results', size: 0.12, stay: 24,
         node: <Results rows={[
@@ -90,9 +90,9 @@ export const ROUTE: Place[] = [
 
     /* Right, then out, and out: the reason behind the reason. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'trace', to: [1.05, 0], stay: 56, node: <Trace /> },
+    { id: 'sorted', to: [1.05, 0], stay: 105, node: <Sorted /> },
     { id: 'w1', to: [0, -0.9], size: 4.6, stay: 22, node: <Because>The number in the report is right.</Because> },
-    { id: 'w2', to: [0, 0.9], size: 4.6, stay: 30, node: <Because last>An agent checked it. “Probably right” does not pass an audit.</Because> },
+    { id: 'w2', to: [0, 0.9], size: 4.6, stay: 30, node: <Because last>Because “probably right” does not pass an audit.</Because> },
 
     chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [0, -1.25] }),
     { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },

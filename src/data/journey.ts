@@ -138,10 +138,9 @@ export const ENTRIES: Entry[] = [
     description: [
       'Architected Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
       'Engineered the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
-      'Took raw product data to files fit for a regulator: OCR, tools, agents and sub-agents, with every statement traced to its source.',
     ],
     skills: [
-      'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration', 'OCR',
+      'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',
       'FastAPI', 'Kubernetes', 'Docker',
     ],
   },

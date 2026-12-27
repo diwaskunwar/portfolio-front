@@ -338,9 +338,32 @@ html:has(dialog[open]) { overflow: hidden; }
 .slim::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -15px; border-radius: 50%; background: hsl(var(--foreground)); }
 .slim::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: hsl(var(--foreground)); }
 
-/* A signal running along a wire. */
-.signal { stroke-dasharray: 9 91; animation: signal 1.5s linear infinite; }
-@keyframes signal { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+/* Seven words that do what they say. Each letter is a span with --i. */
+.act > span { display: inline-block; }
+/* Talk: letters speak in turn. */
+.w-talk > span { animation: talk 1.1s calc(var(--i) * 0.13s) cubic-bezier(0.34, 1.4, 0.64, 1) infinite; transform-origin: 50% 85%; }
+@keyframes talk { 0%, 55%, 100% { transform: none; } 18% { transform: translateY(-13%) scaleY(1.09); } 34% { transform: scaleY(0.93); } }
+/* Listen: the word is its own waveform. */
+.w-listen > span { animation: listen 0.9s calc(var(--i) * -0.23s) ease-in-out infinite alternate; }
+@keyframes listen { 0% { transform: scaleY(0.4); } 45% { transform: scaleY(1.18); } 100% { transform: scaleY(0.7); } }
+/* Find: a light goes along and stops nowhere twice. */
+.w-find > span { opacity: 0.16; animation: find 2s calc(var(--i) * 0.2s) ease-in-out infinite; }
+@keyframes find { 0%, 45%, 100% { opacity: 0.16; } 15%, 26% { opacity: 1; } }
+/* Learn: thin and unsure, then not. */
+.w-learn > span { animation: learn 2.6s calc(var(--i) * 0.12s) cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+@keyframes learn { from { font-weight: 100; opacity: 0.45; } to { font-weight: 850; opacity: 1; } }
+/* Remember: what was said is still there. */
+.w-remember > span { position: relative; }
+.w-remember > span::before, .w-remember > span::after { content: attr(data-c); position: absolute; left: 0; top: 0; animation: echo 2.4s calc(var(--i) * 0.05s) ease-out infinite; }
+.w-remember > span::after { animation-delay: calc(var(--i) * 0.05s + 0.8s); }
+@keyframes echo { from { opacity: 0.6; transform: none; } to { opacity: 0; transform: translate(0.05em, -0.62em); } }
+/* Scale: one, then many. */
+.w-scale .many { position: absolute; opacity: 0; animation: many 2.4s calc(var(--k) * -0.8s) linear infinite; }
+@keyframes many { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+/* Stay up: pushed over, and up again. */
+.w-stay { transform-origin: 50% 80%; }
+.w-stay > span { transform-origin: 50% 88%; animation: stay 2.6s calc(var(--i) * 0.05s) cubic-bezier(0.34, 1.5, 0.64, 1) infinite; }
+@keyframes stay { 0%, 12%, 62%, 100% { transform: none; } 30% { transform: translateY(16%) rotate(38deg); } }
 
 /* Skills on belts. Each belt is two copies end to end, moved by one. */
 .belt { display: flex; width: max-content; animation: belt var(--t) linear infinite var(--way); }
@@ -368,5 +391,5 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .belt { width: auto; flex-wrap: wrap; animation: none; }
   .belt ul { flex-shrink: 1; flex-wrap: wrap; justify-content: center; }
-  .belt ul + ul, .signal { display: none; }
+  .belt ul + ul { display: none; }
 }
