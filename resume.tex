@@ -1,162 +1,172 @@
-\documentclass[9.5pt,letterpaper]{article}
+\documentclass[10pt,letterpaper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
-\usepackage[empty]{fullpage}
 \usepackage{titlesec}
-\usepackage[usenames,dvipsnames]{color}
+\usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage[hidelinks, colorlinks=true, urlcolor=black, linkcolor=black]{hyperref}
-\usepackage{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[left=0.45in, right=0.45in, top=0.35in, bottom=0.35in]{geometry}
 
-\geometry{left=0.4in, top=0.3in, right=0.4in, bottom=0.3in}
-\linespread{0.95}
+% ---- ATS: clean text extraction ----
+\input{glyphtounicode}
+\pdfgentounicode=1
 
-% Section Header Formatting - Tight & Clean
-\titleformat{\section}{
-  \vspace{-5pt}\scshape\raggedright\large\bfseries
-}{}{0em}{}[\color{black}\titlerule \vspace{1.5pt}]
+\pagestyle{empty}
+\raggedright
+\setlength{\parindent}{0pt}
+\linespread{1.0}
 
-% Custom Macro Commands
-\newcommand{\resumeItem}[1]{
-  \item\small{{\color{black}#1 \vspace{-1.5pt}}}
-}
+% ---- Section headers (plain caps, ATS-safe) ----
+\titleformat{\section}{\raggedright\large\bfseries}{}{0em}{\MakeUppercase}[\titlerule]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+% ---- Macros ----
+\newcommand{\resumeItem}[1]{\item\small{#1}}
 
 \newcommand{\resumeSubheading}[4]{
-  \vspace{-2pt}\item
-    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
-      \textbf{\color{black}#1} & \textbf{\color{black}#2} \\
-      \textit{\small\color{black}#3} & \textit{\small\color{black}#4} \\
-    \end{tabular*}\vspace{-5pt}
+  \item
+    \begin{tabular*}{\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{#2} \\
+      \textit{\small #3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-3pt}
 }
 
 \newcommand{\resumeProjectHeading}[2]{
-    \vspace{-2pt}\item
-    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
-      \textbf{\color{black}#1} & \textit{\small\color{black}#2} \\
-    \end{tabular*}\vspace{-5pt}
+    \item
+    \begin{tabular*}{\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \small #1 & \small #2 \\
+    \end{tabular*}\vspace{-3pt}
 }
 
-\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
-\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.12in, label={}]}
-\newcommand{\resumeSubHeadingListEnd}{\end{itemize}\vspace{-3pt}}
-\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in, topsep=0pt, parsep=0pt, itemsep=0.5pt]}
-\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{1pt}}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0in, label={}, itemsep=2pt, topsep=0pt]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in, topsep=2pt, parsep=0pt, itemsep=1pt, label=\textbullet]}
+\newcommand{\resumeItemListEnd}{\end{itemize}}
 
 \begin{document}
-\color{black}
 
-%----------HEADER----------
+%---------- HEADER ----------
 \begin{center}
-    {\LARGE \textbf{DIWAS KUNWAR}} \\ \vspace{2pt}
-    \small
-    Lalitpur, Nepal \ $|$ \ +977-9762429895 \ $|$ \
-    \href{mailto:diwas.kuwar@gmail.com}{diwas.kuwar@gmail.com} \ $|$ \
-    \href{https://diwaskunwar.info.np/}{diwaskunwar.info.np} \ $|$ \
-    \href{https://www.linkedin.com/in/diwas-kunwar/}{linkedin.com/in/diwas-kunwar} \ $|$ \
-    \href{https://github.com/diwaskunwar}{github.com/diwaskunwar}
+  {\LARGE \textbf{DIWAS KUNWAR}} \\ \vspace{1pt}
+  {\normalsize Machine Learning \& AI Engineer} \\ \vspace{1pt}
+  \small
+  Lalitpur, Nepal $|$ +977-9762429895 $|$
+  \href{mailto:diwas.kuwar@gmail.com}{diwas.kuwar@gmail.com} $|$
+  \href{https://diwaskunwar.info.np/}{diwaskunwar.info.np} $|$
+  \href{https://www.linkedin.com/in/diwas-kunwar/}{linkedin.com/in/diwas-kunwar} $|$
+  \href{https://github.com/diwaskunwar}{github.com/diwaskunwar}
 \end{center}
 \vspace{-10pt}
 
-%----------PROFESSIONAL SUMMARY----------
+%---------- SUMMARY ----------
 \section{Professional Summary}
-\begin{small}
-\noindent \textbf{Machine Learning \& AI Engineer} specializing in autonomous multi-agent orchestration, self-learning agent architectures, and end-to-end MLOps infrastructure. Proven track record architecting complex \textbf{Medtech} and \textbf{Legaltech} AI platforms featuring multi-step execution graphs, deterministic state validation, mathematical reverse-engineering, and domain-grounded synthesis. Hands-on expert in \textbf{Python, FastAPI, PyTorch, Hermes Agent , Langraph, Vector DB, MongoDB ,Postgres, MinIO / Seaweed,Jenkins / Woodpecker and Docker / Kubernetes}.
-\end{small}
+\small
+Machine Learning \& AI Engineer focused on multi-agent orchestration, self-learning agents, and end-to-end MLOps. Built \textbf{Medtech} and \textbf{Legaltech} AI platforms with multi-step execution graphs, state validation, source-verified calculations, and domain-grounded answers. Hands-on with \textbf{Python, FastAPI, PyTorch, Hermes Agent, LangGraph, Vector DBs, MongoDB, PostgreSQL, MinIO/SeaweedFS, Jenkins/Woodpecker CI, Docker/Kubernetes}.
 
-%----------SKILLS & EDUCATION----------
-\section{Technical Skills \& Education}
- \begin{itemize}[leftmargin=0.12in, label={}, topsep=1pt, parsep=0pt, itemsep=1pt]
-    \small{\item{
-     \textbf{Agentic AI \& LLM Systems:}{ Multi-Agent Orchestration, Self-Learning Agents, Dynamic Tool Calling, Reasoning Pipelines, Agentic RAG, Stateful Memory} \\
-     \textbf{Machine Learning \& Vision:}{ PyTorch, Hugging Face, Model Fine-Tuning, Quantization, Model Evaluation, Computer Vision, OpenCV, MediaPipe} \\
-     \textbf{Backend \& Architecture:}{ Python, FastAPI, RESTful APIs, Microservices Design, System Design, SQL, Distributed Task Execution} \\
-     \textbf{Databases \& Infrastructure:}{ Vector DB, MongoDB , Postgres, Redis, MinIO, Docker, Kubernetes, GPU Allocation \& Scaling, Linux, CI/CD, Git} \\
-     \textbf{Education:}{ Bachelor in Computer Application-- Kathmandu College of Technology, Nepal (Sep. 2019 -- Jun. 2024)}
-    }}
- \end{itemize}
+%---------- SKILLS ----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0in, label={}, topsep=0pt, parsep=0pt, itemsep=1pt]
+  \small
+  \item \textbf{Agentic AI \& LLMs:} Multi-Agent Orchestration, Self-Learning Agents, Tool Calling, Reasoning Pipelines, Agentic RAG, Stateful Memory, Hermes Agent, LangGraph, LangChain, LlamaIndex, OpenRouter, Grok
+  \item \textbf{ML \& Vision:} PyTorch, Hugging Face, Fine-Tuning, Quantization, Model Evaluation, Computer Vision, OpenCV, MediaPipe, OCR, ASR, TTS
+  \item \textbf{Backend \& Architecture:} Python, FastAPI, REST APIs, Microservices, System Design, SQL, Distributed Task Execution, Workflow Automation, Keycloak SSO
+  \item \textbf{Data \& Infrastructure:} Qdrant (Vector DB), MongoDB, PostgreSQL, Redis, MinIO, SeaweedFS, Docker, Kubernetes, GPU Allocation \& Scaling, Linux, CI/CD (Jenkins, Woodpecker), Git, SAP Business One
+\end{itemize}
 
-%----------EXPERIENCE----------
+%---------- EXPERIENCE ----------
 \section{Professional Experience}
-  \resumeSubHeadingListStart
+\resumeSubHeadingListStart
 
-    \resumeSubheading
-      {Hulas Infra}{Kathmandu, Nepal}
-      {AI Engineer}{Nov. 2026 -- Present}
-      \resumeItemListStart
-        \resumeItem{\textbf{Driving AI innovation} across Hulas group infrastructure, identifying where AI changes how a large corporate operates and building it end to end.}
-        \resumeItem{\textbf{Building AI solution products} for teams across the group, from prototype to daily use, including process automation where it pays off.}
-      \resumeItemListEnd
+  \resumeSubheading
+    {Hulas Infra (Hulas Group)}{Kathmandu, Nepal}
+    {AI Engineer}{Nov 2026 -- Present}
+    \resumeItemListStart
+      \resumeItem{\textbf{Digitizing} group-wide operations, replacing paper and manual steps with tracked, automated workflow pipelines.}
+      \resumeItem{\textbf{Building} a procurement agent on \textbf{Hermes Agent} + \textbf{Grok via OpenRouter} that processes \textbf{SAP Business One} purchase requisitions.}
+      \resumeItem{\textbf{Moving} department indents into the ERP so each request triggers the agent and is tracked from requester to completion.}
+      \resumeItem{\textbf{Implementing} \textbf{Keycloak SSO} across Microsoft and Zoho tenants with per-company access to HRMS, ERP, and QC apps.}
+      \resumeItem{\textbf{Deploying} the in-house HRMS to replace RigoHR, syncing attendance from face-recognition terminals (HikCentral).}
+    \resumeItemListEnd
 
-    \resumeSubheading
-      {CantorDust}{Kathmandu, Nepal}
-      {Senior AI Engineer}{Apr. 2026 -- Oct. 2026}
-      \resumeItemListStart
-        \resumeItem{\textbf{Architecting Hermes}, an adaptive multi-agent orchestration framework that plans, delegates tasks across specialized sub-agents, executes dynamic tool calls, validates state execution, and reverse-engineers decision paths for full auditability.}
-        \resumeItem{\textbf{Engineering Medtech AI Infrastructure} for \textbf{Dolpo} (\href{https://dolpo.ai/}{dolpo.ai}), building multi-agent reasoning pipelines for automated dossier compilation, compliance validation, and source-grounded mathematical calculations.}
-      \resumeItemListEnd
+  \resumeSubheading
+    {CantorDust}{Kathmandu, Nepal}
+    {Senior AI Engineer}{Apr 2026 -- Nov 2026}
+    \resumeItemListStart
+      \resumeItem{\textbf{Built} multi-agent orchestration on \textbf{Hermes Agent}: planning, sub-agent delegation, tool calls, state validation, and auditable decision traces.}
+      \resumeItem{\textbf{Engineered} \textbf{Dolpo} (\href{https://dolpo.ai/}{dolpo.ai}) medtech AI pipelines for dossier compilation, compliance validation, and source-grounded calculations.}
+    \resumeItemListEnd
 
-    \resumeSubheading
-      {Next AI}{Kathmandu, Nepal}
-      {Machine Learning Engineer (Trainee $\rightarrow$ L1 $\rightarrow$ L2 Promotion Track)}{Jun. 2024 -- Mar. 2026}
-      \resumeItemListStart
-        \resumeItem{\textbf{Engineered} scalable ML microservices infrastructure using FastAPI, MongoDB, Qdrant, and MinIO across \textbf{3+ enterprise client deployments}, reducing system integration overhead by \textbf{\textasciitilde{}40\%}.}
-        \resumeItem{\textbf{Architected} production Agentic RAG pipelines with Qdrant hybrid vector search, improving retrieval precision by \textbf{\textasciitilde{}35\%} while significantly reducing query-to-response latency.}
-        \resumeItem{\textbf{Directed} full model lifecycle management for \textbf{5+ domain LLMs}—covering instruction tuning, benchmark evaluation, quantization, and production deployment—boosting accuracy by \textbf{\textasciitilde{}30\%} over baseline models.}
-        \resumeItem{\textbf{Built} computer vision and hybrid recommendation pipelines across \textbf{3+ client projects}, enhancing recommendation relevance scores by \textbf{\textasciitilde{}25\%} and accelerating client user engagement.}
-      \resumeItemListEnd
+  \resumeSubheading
+    {Next AI}{Kathmandu, Nepal}
+    {Machine Learning Engineer (Trainee $\rightarrow$ L1 $\rightarrow$ L2)}{Jun 2024 -- Mar 2026}
+    \resumeItemListStart
+      \resumeItem{\textbf{Engineered} ML microservices (FastAPI, MongoDB, Qdrant, MinIO) for \textbf{3+ enterprise clients}, cutting integration overhead \textasciitilde\textbf{40\%}.}
+      \resumeItem{\textbf{Architected} production Agentic RAG with Qdrant hybrid search, improving retrieval precision \textasciitilde\textbf{35\%} and reducing latency.}
+      \resumeItem{\textbf{Managed} lifecycle of \textbf{5+ domain LLMs} (instruction tuning, evaluation, quantization, deployment), improving accuracy \textasciitilde\textbf{30\%}.}
+      \resumeItem{\textbf{Built} computer vision and hybrid recommendation pipelines for \textbf{3+ clients}, raising relevance scores \textasciitilde\textbf{25\%}.}
+    \resumeItemListEnd
 
-    \resumeSubheading
-      {Inspiring Lab}{Lalitpur, Nepal}
-      {Data Science Intern}{Nov. 2023 -- Mar. 2024}
-      \resumeItemListStart
-        \resumeItem{\textbf{Built} automated data ingestion/preprocessing pipelines and real-time visualization dashboards to clean multi-source datasets and track operational performance metrics.}
-      \resumeItemListEnd
+  \resumeSubheading
+    {Inspiring Lab}{Lalitpur, Nepal}
+    {Data Science Intern}{Nov 2023 -- Mar 2024}
+    \resumeItemListStart
+      \resumeItem{\textbf{Built} data ingestion/preprocessing pipelines and real-time dashboards to clean multi-source data and track operational metrics.}
+    \resumeItemListEnd
 
-  \resumeSubHeadingListEnd
+\resumeSubHeadingListEnd
 
-%----------PROJECTS----------
+%---------- PROJECTS ----------
 \section{Key Projects}
-    \resumeSubHeadingListStart
-      \resumeProjectHeading
-          {\textbf{Dolpo -- Medtech AI Platform}}{Python, Hermes Agent, LLMs, FastAPI \ $|$ \ \href{https://dolpo.ai/}{\textbf{dolpo.ai}}}
-          \resumeItemListStart
-            \resumeItem{\textbf{Engineered} a multi-agent platform automating medtech regulatory dossiers through orchestrated sub-agents that dynamically plan multi-step execution paths and compile technical documentation.}
-            \resumeItem{\textbf{Implemented} deterministic mathematical reverse-engineering pipelines to verify numerical calculations against original source specs, guaranteeing zero-hallucination compliance reports.}
-          \resumeItemListEnd
+\resumeSubHeadingListStart
 
-      \resumeProjectHeading
-          {\textbf{LEX -- Agentic Legaltech AI Assistant}}{Python, LangChain, Agentic RAG, Qdrant, LLMs \ $|$ \ \href{https://lex.nextai.asia/}{\textbf{lex.nextai.asia}}}
-          \resumeItemListStart
-            \resumeItem{\textbf{Designed} an Agentic Legal RAG platform providing answers grounded strictly in Nepali legal precedents (\emph{Najir}), Acts (\emph{Ain}), Regulations (\emph{Niyamawali}), and the Constitution (\emph{Sambidhan}).}
-            \resumeItem{\textbf{Built} deep-thinking auto-classification agents executing multi-fact synthesis across legal corpora to produce factual, citation-verified responses without hallucination.}
-          \resumeItemListEnd
+  \resumeProjectHeading
+    {\textbf{Dolpo -- Medtech AI Platform} $|$ \textit{Python, Hermes Agent, LLMs, FastAPI}}{\href{https://dolpo.ai/}{dolpo.ai}}
+    \resumeItemListStart
+      \resumeItem{\textbf{Engineered} multi-agent platform where sub-agents plan multi-step paths and compile medtech regulatory dossiers.}
+      \resumeItem{\textbf{Implemented} deterministic reverse-calculation checks verifying every number against source specs to prevent hallucinated values.}
+    \resumeItemListEnd
 
-      \resumeProjectHeading
-          {\textbf{EKO -- Agentic Multi-Domain Chatbot}}{Python, LlamaIndex, Qdrant, FastAPI, Microservices \ $|$ \ \href{https://eko.nextai.asia/}{\textbf{eko.nextai.asia}}}
-          \resumeItemListStart
-            \resumeItem{\textbf{Spearheaded} an agentic conversational framework routing requests autonomously across \textbf{3+ domain tools} (CRM, Healthcare, E-commerce) via dynamic tool calling and Agentic RAG.}
-            \resumeItem{\textbf{Integrated} real-time dynamic CTAs (Calls to Action) and persistent state memory to automate customer lead acquisition and complete multi-turn workflows.}
-          \resumeItemListEnd
+  \resumeProjectHeading
+    {\textbf{LEX -- Agentic Legaltech AI Assistant} $|$ \textit{Python, LangChain, Agentic RAG, Qdrant, LLMs}}{\href{https://lex.nextai.asia/}{lex.nextai.asia}}
+    \resumeItemListStart
+      \resumeItem{\textbf{Designed} legal RAG grounded in Nepali precedents (\emph{Najir}), Acts (\emph{Ain}), Regulations (\emph{Niyamawali}), and Constitution (\emph{Sambidhan}).}
+      \resumeItem{\textbf{Built} reasoning and auto-classification agents for multi-fact synthesis across legal corpora with citation-verified answers.}
+    \resumeItemListEnd
 
-      \resumeProjectHeading
-          {\textbf{PP-Size Image Validation System}}{Python, Computer Vision, MediaPipe, OpenCV}
-          \resumeItemListStart
-            \resumeItem{\textbf{Built and deployed} an edge-ready computer vision validation solution inspecting passport photo compliance (facial geometry, alignment, background, lighting) without external third-party APIs.}
-          \resumeItemListEnd
+  \resumeProjectHeading
+    {\textbf{EKO -- Agentic Multi-Domain Chatbot} $|$ \textit{Python, LlamaIndex, Qdrant, FastAPI, Microservices}}{\href{https://eko.nextai.asia/}{eko.nextai.asia}}
+    \resumeItemListStart
+      \resumeItem{\textbf{Led} agentic chat framework routing requests across \textbf{3+ domains} (CRM, Healthcare, E-commerce) via tool calling and Agentic RAG.}
+      \resumeItem{\textbf{Integrated} dynamic CTAs and persistent memory to automate lead capture and complete multi-turn workflows.}
+    \resumeItemListEnd
 
-      \resumeProjectHeading
-          {\textbf{Napp -- Low-Resource Language Learning Platform}}{Python, LLMs, ASR, TTS, Computer Vision, Microservices}
-          \resumeItemListStart
-            \resumeItem{\textbf{Architected} an interactive multi-modal platform combining real-time ASR, TTS, and vision models across speaking, listening, and visual recognition tasks with adaptive quiz generation.}
-          \resumeItemListEnd
+  \resumeProjectHeading
+    {\textbf{PP-Size Image Validation System} $|$ \textit{Python, Computer Vision, MediaPipe, OpenCV}}{}
+    \resumeItemListStart
+      \resumeItem{\textbf{Built and deployed} edge-ready passport photo validator (face geometry, alignment, background, lighting) with no third-party APIs.}
+    \resumeItemListEnd
 
-      \resumeProjectHeading
-          {\textbf{AROMA -- Universal Data Digitization Platform}}{Python, FastAPI, OCR, Webhooks, Redis \ $|$ \ \href{https://aromav2.nextai.asia/}{\textbf{aroma.nextai.asia}}}
-          \resumeItemListStart
-            \resumeItem{\textbf{Built} a high-throughput OCR digitization platform ingesting unstructured document formats, outputting structured JSON data via Redis worker queues and webhooks.}
-          \resumeItemListEnd
+  \resumeProjectHeading
+    {\textbf{Napp -- Low-Resource Language Learning Platform} $|$ \textit{Python, LLMs, ASR, TTS, Computer Vision}}{}
+    \resumeItemListStart
+      \resumeItem{\textbf{Architected} multi-modal platform combining real-time ASR, TTS, and vision models with adaptive quiz generation.}
+    \resumeItemListEnd
 
-    \resumeSubHeadingListEnd
+  \resumeProjectHeading
+    {\textbf{AROMA -- Universal Data Digitization Platform} $|$ \textit{Python, FastAPI, OCR, Webhooks, Redis}}{\href{https://aromav2.nextai.asia/}{aroma.nextai.asia}}
+    \resumeItemListStart
+      \resumeItem{\textbf{Built} high-throughput OCR platform turning unstructured documents into structured JSON via Redis worker queues and webhooks.}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%---------- EDUCATION ----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Kathmandu College of Technology}{Kathmandu, Nepal}
+    {Bachelor of Computer Applications (BCA)}{Sep 2019 -- Jun 2026}
+\resumeSubHeadingListEnd
 
 \end{document}
