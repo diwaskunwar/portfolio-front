@@ -1,33 +1,20 @@
-/* The career as data. Read by the film's acts (components/film). */
+/* The career as data: read by the page and by the 3D model beside it. */
 
 export interface Entry {
   /** `detour` is the self-taught stretch: no institution, no employer. */
   kind: 'study' | 'work' | 'detour';
-  /** Large chapter marker. Free text so an undated chapter is not invented. */
-  year: string;
   title: string;
+  /**
+   * The chapter's opening line, with a nod to Game of Thrones. Each one has
+   * to be a plain, true sentence for someone who never saw the show.
+   */
+  joke: string;
   org: string;
   location?: string;
   period: string;
   /** Aside, such as a promotion track or an overlap with study. */
   note?: string;
-  /**
-   * One line of chapter epigraph, carrying a nod to Game of Thrones.
-   *
-   * The rule every one of these follows: it has to land for someone who has
-   * never seen the show. The reference is a second layer for whoever catches
-   * it, never the thing carrying the meaning — a founder who does not watch
-   * television should read a plain, true sentence about this chapter and
-   * miss nothing. That is also why there are six across the whole timeline
-   * and not one per paragraph: a running joke, not a costume.
-   */
-  epigraph?: string;
-  /** The chapter as a developer would type it. Read before the prose is. */
-  command: string;
-  /** Prompt symbol. null where the chapter is source, not shell. */
-  prefix?: string | null;
   current?: boolean;
-  /** One bragging line, set in ember beside the period. Facts only. */
   badge?: string;
   domains?: string[];
   description: string[];
@@ -41,11 +28,8 @@ export interface Entry {
 export const ENTRIES: Entry[] = [
   {
     kind: 'study',
-    year: 'Earlier',
     title: 'High School',
-    command: '10 CLS\n20 PRINT "HELLO, WORLD"\n30 GOTO 20\nRUN',
-    prefix: null,
-    epigraph: 'You know nothing. That was the whole appeal.',
+    joke: 'You know nothing. That was the whole appeal.',
     org: 'Caspian Valley College, Kumaripati',
     location: 'Lalitpur, Nepal',
     period: 'Completed',
@@ -55,13 +39,11 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'study',
-    year: '2019',
     title: 'Bachelor in Computer Application',
-    command: 'git checkout -b bca-2019   # ran 5 years, not 4',
-    epigraph: 'Winter is coming. It came, and it stayed five years.',
+    joke: 'Winter is coming. It came, and it stayed five years.',
     org: 'Kathmandu College of Technology, Tribhuvan University',
     location: 'Bhaktapur, Nepal',
-    period: 'Sep 2019 - Jun 2024',
+    period: 'Sep 2019 to Jun 2024',
     note: 'Five years, not four. COVID took the extra one',
     description: [
       'A four-year degree that ran to five, because the world closed halfway through it.',
@@ -70,12 +52,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'detour',
-    year: '2020',
     title: 'Learning it in the wrong order',
-    command: 'npm create vite@latest && php artisan serve',
-    epigraph: 'Chaos is a ladder. I climbed it in the wrong order.',
+    joke: 'Chaos is a ladder. I climbed it in the wrong order.',
     org: 'Self-taught, between lockdowns',
-    period: '2020 - 2023',
+    period: '2020 to 2023',
     note: 'The part nobody puts on a resume',
     description: [
       'Nobody starts at machine learning. The first thing that worked was JavaScript, then React, because a page that changes the instant you click it is the fastest reward programming gives a beginner.',
@@ -86,13 +66,11 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
-    year: '2023',
     title: 'Data Science Intern',
-    command: 'pip install pandas scrapy fastapi',
-    epigraph: 'The night is dark and full of dataframes.',
+    joke: 'The night is dark and full of dataframes.',
     org: 'Inspiring Lab',
     location: 'Lalitpur, Nepal',
-    period: 'Nov 2023 - Mar 2024',
+    period: 'Nov 2023 to Mar 2024',
     note: 'Final year of the degree. The side interest became the job',
     domains: ['Data pipelines', 'Visualization'],
     description: [
@@ -103,13 +81,11 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
-    year: '2024',
     title: 'Machine Learning Engineer',
-    command: 'python finetune.py --model domain-llm --quantize int8',
-    epigraph: 'Production, like the North, remembers.',
+    joke: 'Production, like the North, remembers.',
     org: 'Next AI',
     location: 'Kathmandu, Nepal',
-    period: 'Jun 2024 - Mar 2026',
+    period: 'Jun 2024 to Mar 2026',
     note: 'Graduated and went full time. Trainee to L1 to L2',
     badge: 'Trainee → L1 → L2 · promoted twice in 21 months',
     domains: ['EdTech', 'Legal tech', 'Agentic AI', 'Computer vision'],
@@ -125,17 +101,15 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
-    year: '2026',
     title: 'Senior AI Engineer',
-    command: 'hermes run --agents 6 --trace --reverse-engineer',
-    epigraph: 'All services must die. Mine leave a trace.',
+    joke: 'All services must die. Mine leave a trace.',
     org: 'CantorDust',
     location: 'Kathmandu, Nepal',
-    period: 'Apr 2026 - Oct 2026',
+    period: 'Apr 2026 to Oct 2026',
     domains: ['Agentic AI', 'Open source AI', 'Pharmaceutical tech'],
     description: [
-      'Architecting Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
-      'Engineering the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
+      'Architected Hermes, an adaptive multi-agent orchestration framework that plans, delegates across sub-agents, executes dynamic tool calls, and reverse-engineers its own decision paths for auditability.',
+      'Engineered the pharmaceutical AI infrastructure behind Dolpo: multi-agent reasoning for regulatory dossier compilation, compliance validation, and source-grounded calculation.',
     ],
     skills: [
       'Python', 'Hermes Agent', 'LangGraph', 'Multi-agent orchestration',
@@ -144,10 +118,8 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
-    year: '2026',
     title: 'AI Engineer',
-    command: 'hulas ai rollout --scope group-wide --measure-impact',
-    epigraph: 'A large company has many faces. Each one wants an AI.',
+    joke: 'A large company has many faces. Each one wants an AI.',
     org: 'Hulas Infra',
     location: 'Kathmandu, Nepal',
     period: 'Nov 2026 to now',

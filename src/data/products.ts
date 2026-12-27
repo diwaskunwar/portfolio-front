@@ -1,4 +1,4 @@
-/* Shipped products as data. Read by the film's acts and ProductCard. */
+/* Shipped products as data. */
 
 export interface Product {
   name: string;
@@ -9,35 +9,16 @@ export interface Product {
   detail?: string;
   /** One factual line on what it actually handles in production. */
   scope: string;
-  /** How it is actually run or reached. Legible to anyone with a shell. */
-  command: string;
   stack: string[];
   url?: string;
   /** The headline number, read before any prose. Only what the copy below already states. */
   impact?: { value: string; label: string };
 }
 
-/* The three industries the work actually shipped into. */
-export const DOMAINS = [
-  {
-    name: 'Education',
-    work: 'Multi-modal language learning and multi-domain assistants, combining ASR, TTS, and vision with adaptive generation.',
-  },
-  {
-    name: 'Legal',
-    work: 'Agentic legal retrieval grounded strictly in Nepali precedents, Acts, Regulations, and the Constitution.',
-  },
-  {
-    name: 'Pharmaceutical',
-    work: 'Regulatory dossier automation with compliance validation and source-grounded calculation.',
-  },
-] as const;
-
 /* Products that reached real users, ordered by what they are proudest of.
    Distinct from the open source repositories further down the page. */
 export const FLAGSHIP: Product = {
   name: 'Dolpo',
-  command: 'docker compose up -d --force-recreate dolpo-api',
   domain: 'Pharmaceutical',
   org: 'CantorDust',
   summary:
@@ -53,7 +34,6 @@ export const FLAGSHIP: Product = {
 export const MAJOR: Product[] = [
   {
     name: 'LEX',
-    command: 'curl -s lex.nextai.asia/answer -d @najir.json',
     domain: 'Legal',
     org: 'Next AI',
     summary:
@@ -67,7 +47,6 @@ export const MAJOR: Product[] = [
   },
   {
     name: 'EKO',
-    command: 'kubectl scale deploy/eko-router --replicas 4',
     domain: 'Multi-domain',
     org: 'Next AI',
     summary:
@@ -84,7 +63,6 @@ export const MAJOR: Product[] = [
 export const SUPPORTING: Product[] = [
   {
     name: 'Napp',
-    command: 'python -m asr.serve --stream --lang ne --tts',
     domain: 'Education',
     org: 'Next AI',
     summary:
@@ -96,7 +74,6 @@ export const SUPPORTING: Product[] = [
   },
   {
     name: 'AROMA',
-    command: 'celery -A aroma worker -Q ocr --concurrency 8',
     domain: 'Documents',
     org: 'Next AI',
     summary:
@@ -107,7 +84,6 @@ export const SUPPORTING: Product[] = [
   },
   {
     name: 'PP-Size Validation',
-    command: 'python -m ppsize.validate --edge --no-remote',
     domain: 'Computer vision',
     org: 'Next AI',
     summary:

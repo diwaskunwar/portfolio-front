@@ -50,7 +50,6 @@ export default defineConfig({
         // downloads the part that changed.
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion', 'lenis'],
         },
       },
     },
