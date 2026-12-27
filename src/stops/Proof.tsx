@@ -43,7 +43,7 @@ export const Board = ({ say, drawing, checks, scene, t, choose, children }: { sa
     <div className="mx-auto w-full max-w-6xl px-5 pt-[14vh] text-center md:pt-[max(11vh,98px)]">
         <p className="mx-auto flex min-h-[2.2em] max-w-[30ch] items-center justify-center text-balance text-[clamp(1.2rem,min(2.6vw,4.4vh),2.3rem)] font-medium leading-[1.08] tracking-[-0.035em] md:min-h-[1.2em] md:max-w-none">{say}</p>
         <div className="mx-auto mt-2 w-full md:mt-[1.4vh] md:max-w-[min(100%,88vh,calc((100vh-430px)*2))]">{drawing}</div>
-        <div className={`transition-opacity duration-500 ${scene < 0 ? 'pointer-events-none opacity-0' : ''}`} style={{ visibility: scene < 0 ? 'hidden' : 'visible' }}>
+        <div className={`transition-opacity duration-500 ${scene < 0 ? 'pointer-events-none opacity-0' : ''}`} style={{ visibility: scene < 0 ? 'hidden' : undefined }}>
             <div className="mt-[1vh]"><Sum check={checks[Math.max(0, scene)]} t={t} /></div>
             <div className="mt-[1vh]"><Tabs checks={checks} scene={scene} choose={choose} /></div>
             <div className="mt-[1vh] flex items-center justify-center gap-x-5">{children}</div>

@@ -3,9 +3,9 @@ import { motion, useMotionValue, useSpring, useTransform, type MotionValue } fro
 import { useStop } from '@/flight/state';
 import { Frame } from './parts';
 
-const LINE = ['Every', 'word', 'knows', 'where', 'it', 'came', 'from.'];
+const LINE = ['Every', 'value', 'knows', 'its', 'source', 'and', 'its', 'place.'];
 /* Where each lies before it is put in order: across, down, turn, size. */
-const MESS = [[31, 24, -28, 0.7], [-34, -27, 19, 1.25], [24, -30, 34, 0.62], [-38, 22, -14, 1.1], [38, -6, 62, 1.5], [-12, 33, 21, 0.75], [9, -34, -41, 0.95]];
+const MESS = [[31, 24, -28, 0.7], [-34, -27, 19, 1.25], [24, -30, 34, 0.62], [-38, 22, -14, 1.1], [38, -6, 62, 1.5], [-12, 33, 21, 0.75], [9, -34, -41, 0.95], [-27, 6, 48, 0.8]];
 const NOISE = ['?', '0.0', '…', 'or', '//', 'maybe', '%', 'n/a', '¿', 'about', '~', '404', 'if', '##', 'some', '±'];
 
 const Word = ({ text, i, order }: { text: string; i: number; order: MotionValue<number> }) => {
@@ -14,7 +14,7 @@ const Word = ({ text, i, order }: { text: string; i: number; order: MotionValue<
     const back = useSpring(pull, { stiffness: 85, damping: 13 });
     /* 1 is lost in the mess, 0 is in its place. */
     const lost = useTransform([order, back] as MotionValue<number>[], ([o, b]: number[]) => {
-        const t = Math.min(1, Math.max(0, (o - 0.06 - i * 0.055) / 0.34));
+        const t = Math.min(1, Math.max(0, (o - 0.06 - i * 0.048) / 0.34));
         return Math.max((1 - t) ** 3, b);
     });
     const tx = useTransform(lost, (v) => `${x * v}vw`);
@@ -47,11 +47,11 @@ const Sorted = () => {
     return (
         <Frame className="relative max-w-6xl">
             <div className="pointer-events-none absolute inset-0 text-[clamp(1.1rem,2vw,1.9rem)] font-medium">{NOISE.map((n, i) => <Speck key={n} text={n} i={i} order={progress} />)}</div>
-            <p aria-label={LINE.join(' ')} onPointerEnter={() => setTouched(true)} className="relative flex cursor-default flex-wrap justify-center gap-x-[0.24em] text-[clamp(2.9rem,min(9.4vw,17vh),9rem)] font-medium leading-[0.98] tracking-[-0.05em]">
-                {LINE.map((w, i) => <Word key={w} text={w} i={i} order={progress} />)}
+            <p aria-label={LINE.join(' ')} onPointerEnter={() => setTouched(true)} className="relative mx-auto flex max-w-[7.7em] cursor-default flex-wrap justify-center gap-x-[0.24em] text-[clamp(2.9rem,min(9.4vw,17vh),9rem)] font-medium leading-[0.98] tracking-[-0.05em]">
+                {LINE.map((w, i) => <Word key={i} text={w} i={i} order={progress} />)}
             </p>
             <motion.div style={{ opacity: after }} className="relative">
-                <p className="mx-auto mt-9 max-w-[38ch] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-snug tracking-[-0.02em]">I built agents for the pharmaceutical industry, where a good guess is still a wrong answer.</p>
+                <p className="mx-auto mt-9 max-w-[38ch] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-snug tracking-[-0.02em]">I built agents for the pharmaceutical industry, where a true number in the wrong place is still wrong.</p>
                 <p className="mt-4 text-lg text-muted-foreground">{touched ? 'It always finds its way back.' : 'Touch a word.'}</p>
             </motion.div>
         </Frame>
