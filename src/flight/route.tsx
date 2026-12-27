@@ -28,12 +28,12 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
 
 /**
  * The way through, place by place. `to` is where the next thing lies from
- * the last, so each part of the story has its own way of moving: his name is
+ * the last, so each part of the story has its own way of moving: his name grows and is
  * flown through, winter is walked along, the ladder is climbed, the model is
  * dived into, the numbers are backed out to, the products go round.
  */
 export const ROUTE: Place[] = [
-    { id: 'top', name: 'Start', raw: true, stay: 6, way: 84, node: <Name /> },
+    { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
     { id: 'line', size: 0.12, stay: 105, node: <Line /> },
     { id: 'about', name: 'About me', to: [0, 1.4], stay: 28, node: <Big sub="I work from Kathmandu, Nepal. Six AI products I worked on are in use today, in education, law, pharma and business software.">I'm Diwas, AI Engineer at Hulas Infra.</Big> },
 
