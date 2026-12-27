@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Download, X } from 'lucide-react';
 import TextResume from '@/components/TextResume';
 import { SKILL_GROUPS, usedAt } from '@/data/graph';
+import { INTERESTS } from '@/data/interests';
 import type { Product } from '@/data/products';
 import { PROFILE } from '@/data/profile';
 import { EASE, useStop } from '@/flight/state';
@@ -28,7 +29,7 @@ export const Work = ({ product: p }: { product: Product }) => {
     const { active } = useStop();
     return (
         <Frame>
-            <p aria-label={p.name} className={`flex flex-wrap justify-center gap-x-[0.22em] font-medium leading-[0.86] tracking-[-0.06em] ${p.name.length > 8 ? 'text-[clamp(3rem,10vw,10rem)]' : p.name.length > 4 ? 'text-[clamp(4.2rem,17vw,17rem)]' : 'text-[clamp(5.2rem,23vw,21rem)]'}`}>
+            <p aria-label={p.name} className={`flex flex-wrap justify-center gap-x-[0.22em] font-medium leading-[0.86] tracking-[-0.06em] ${p.name.length > 8 ? 'text-[clamp(3rem,10vw,10rem)]' : p.name.length > 4 ? 'text-[clamp(4.2rem,min(16vw,28vh),15rem)]' : 'text-[clamp(5.2rem,min(20vw,32vh),17rem)]'}`}>
                 {p.name.split(' ').map((w, k) => (
                     <span key={k} aria-hidden="true" className="inline-flex overflow-hidden pb-[0.13em] pl-[0.03em] pr-[0.06em] -mb-[0.13em]">
                         {[...w].map((c, i) => (
@@ -37,8 +38,9 @@ export const Work = ({ product: p }: { product: Product }) => {
                     </span>
                 ))}
             </p>
-            <p className="mx-auto mt-8 max-w-[26ch] text-balance text-[clamp(1.35rem,2.7vw,2.4rem)] font-medium leading-[1.16] tracking-[-0.025em]">{PITCH[p.name]}</p>
-            <Say className="mt-4">Built at {p.org}. {p.stack.join(', ')}.</Say>
+            <p className="mx-auto mt-6 max-w-[28ch] text-balance text-[clamp(1.35rem,2.5vw,2.2rem)] font-medium leading-[1.16] tracking-[-0.025em]">{PITCH[p.name]}</p>
+            <p className="mx-auto mt-4 max-w-[62ch] text-balance text-base leading-snug text-muted-foreground md:text-lg">{p.domain}, built at {p.org}. {p.summary}</p>
+            <p className="mt-3 text-base md:text-lg">{p.stack.join(', ')}</p>
             {p.url && <div className="mt-8"><Link href={p.url}>Try {p.name} <ArrowUpRight size={17} aria-hidden="true" /></Link></div>}
         </Frame>
     );
@@ -57,13 +59,14 @@ export const Skills = () => {
     }, [active, mine, words]);
     return (
         <Frame className="max-w-7xl">
-            <p aria-live={mine ? 'polite' : 'off'} className="min-h-[2.3em] text-balance text-[clamp(1.35rem,3vw,2.6rem)] font-medium leading-[1.15] tracking-[-0.03em]">
+            <h2 className="mb-6 text-[clamp(2.4rem,min(6vw,10vh),5.5rem)] font-medium leading-[0.94] tracking-[-0.055em] md:mb-8">Skills</h2>
+            <p aria-live={mine ? 'polite' : 'off'} className="min-h-[2.3em] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-[1.15] tracking-[-0.03em]">
                 {pick}. <span className="text-muted-foreground">{usedAt(pick).filter((u) => u !== 'Self-taught').join(', ') || 'Learned on my own'}.</span>
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-x-3 md:mt-10 md:gap-x-6">
                 {words.map((w) => (
                     <button key={w} type="button" onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setMine(true); setPick(w); } }} onClick={() => { setMine(true); setPick(w); }} aria-pressed={pick === w}
-                        className={`min-h-9 text-[clamp(0.98rem,2.3vw,2.05rem)] font-medium tracking-[-0.03em] transition-colors duration-300 md:min-h-11 ${pick === w ? 'text-foreground' : 'text-foreground/50 hover:text-foreground'}`}>
+                        className={`min-h-8 text-[clamp(0.96rem,2vw,1.75rem)] font-medium tracking-[-0.03em] transition-colors duration-300 md:min-h-10 ${pick === w ? 'text-foreground' : 'text-foreground/50 hover:text-foreground'}`}>
                         {w}
                     </button>
                 ))}
@@ -74,7 +77,7 @@ export const Skills = () => {
 
 export const Proof = () => (
     <Frame>
-        <p className="text-[clamp(1.6rem,3.4vw,3rem)] font-medium leading-tight tracking-[-0.035em]">Paper, for people who like paper.</p>
+        <h2 className="text-[clamp(2.6rem,min(8vw,13vh),7.5rem)] font-medium leading-[0.94] tracking-[-0.055em]">Certificates</h2>
         <ul className="mx-auto mt-10 max-w-3xl text-left">
             {PROFILE.certifications.map((c) => (
                 <li key={c.credentialId} className="border-t border-foreground/15 last:border-b">
@@ -109,11 +112,18 @@ export const Commits = () => {
     );
 };
 
-/** One thing he does when nothing is training. */
-export const Away = ({ name, children }: { name: string; children: string }) => (
-    <Frame>
-        <p className="text-[clamp(3.4rem,13vw,12rem)] font-medium leading-[0.9] tracking-[-0.06em]">{name}</p>
-        <p className="mx-auto mt-6 max-w-[28ch] text-balance text-[clamp(1.3rem,2.6vw,2.3rem)] font-medium leading-tight tracking-[-0.025em] text-muted-foreground">{children}</p>
+/** What he does when nothing is training. */
+export const Away = () => (
+    <Frame className="max-w-5xl">
+        <h2 className="text-[clamp(2.6rem,min(8vw,13vh),7.5rem)] font-medium leading-[0.94] tracking-[-0.055em]">Off the clock</h2>
+        <ul className="mt-9 grid gap-x-12 gap-y-6 text-left sm:grid-cols-2 md:mt-14 md:gap-y-10">
+            {INTERESTS.map((x) => (
+                <li key={x.name}>
+                    <p className="text-[clamp(1.35rem,2.6vw,2.3rem)] font-medium tracking-[-0.035em]">{x.name}</p>
+                    <p className="mt-1 text-base leading-snug text-muted-foreground md:text-lg">{x.aside}</p>
+                </li>
+            ))}
+        </ul>
     </Frame>
 );
 

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motionValue, type MotionValue } from 'framer-motion';
+import { TITLE } from './look';
 import { air, pilot, StopContext } from './state';
 
 export interface Place {
@@ -17,6 +18,14 @@ export interface Place {
     stay?: number;
     way?: number;
     snow?: boolean;
+    /** Opens a chapter. Its name shrinks to the top and stays to the end. */
+    title?: string;
+    /** Set beside the name while it stays. */
+    meta?: string;
+    /** Belongs to no chapter, and ends the one before. */
+    open?: boolean;
+    /** Passed without stopping. */
+    run?: boolean;
     /** Fills the screen and looks after its own way out. */
     raw?: boolean;
 }
@@ -25,8 +34,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 /* Never quite still at either end, so one move runs into the next. */
 const glide = (t: number) => 0.1 * t + 0.9 * t * t * t * (t * (t * 6 - 15) + 10);
-const STAY = 30;
-const WAY = 62;
+const STAY = 24;
+const WAY = 42;
 
 const Spot = memo(({ place, active, still, progress, hold }: { place: Place; active: boolean; still: boolean; progress: MotionValue<number>; hold: (el: HTMLElement | null) => void }) => {
     const value = useMemo(() => ({ active: active || still, progress }), [active, still, progress]);
@@ -65,6 +74,13 @@ const Flight = ({ places }: { places: Place[] }) => {
         });
     }, [places]);
     const total = times[times.length - 1].till;
+    const chapters = useMemo(() => places.flatMap((p, from) => {
+        if (!p.title) return [];
+        const next = places.findIndex((q, j) => j > from && (q.title || q.open));
+        return [{ name: p.title, meta: p.meta, from, to: (next < 0 ? places.length : next) - 1 }];
+    }), [places]);
+    const names = useRef<(HTMLElement | null)[]>([]);
+    const docks = useRef<(HTMLElement | null)[]>([]);
 
     useEffect(() => {
         const n = places.length;
@@ -79,6 +95,7 @@ const Flight = ({ places }: { places: Place[] }) => {
         let w = 1;
         let h = 1;
         let land: { x: number; y: number; k: number; a: number }[] = [];
+        let rests: number[] = [];
         const survey = () => {
             w = window.innerWidth;
             h = window.innerHeight;
@@ -99,8 +116,18 @@ const Flight = ({ places }: { places: Place[] }) => {
                 }
                 return { x, y, k, a };
             });
+            /* How far above the middle each opening name stands. */
+            rests = chapters.map((c) => {
+                const spot = spots.current[c.from];
+                const el = spot?.querySelector<HTMLElement>('[data-title]');
+                if (!spot || !el) return 0;
+                let top = el.offsetHeight / 2;
+                for (let e: HTMLElement | null = el; e && e !== spot; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+                return top - spot.offsetHeight / 2;
+            });
         };
         survey();
+        void document.fonts.ready.then(survey);
 
         const read = () => (window.scrollY / window.innerHeight) * 100;
         let pos = read();
@@ -120,7 +147,8 @@ const Flight = ({ places }: { places: Place[] }) => {
 
             let i = 0;
             while (i < n - 1 && pos >= times[i].next) i++;
-            const f = i < n - 1 ? glide(clamp((pos - times[i].till) / (times[i].next - times[i].till))) : 0;
+            const t01 = i < n - 1 ? clamp((pos - times[i].till) / (times[i].next - times[i].till)) : 0;
+            const f = places[i].run && places[i + 1]?.run ? t01 : glide(t01);
             const a = land[i];
             const b = land[Math.min(n - 1, i + 1)];
             const ratio = b.k / a.k;
@@ -154,7 +182,7 @@ const Flight = ({ places }: { places: Place[] }) => {
                 /* The path crosses itself; only what is next to the camera in
                    the story is there to be seen. */
                 const apart = Math.abs(j - i - f);
-                if (apart > 1.35) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; continue; }
+                if (apart > (places[j].run ? 2.35 : 1.35)) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; continue; }
                 const l = land[j];
                 const size = (l.k / cam.k) * lens;
                 const rx = ((l.x - cam.x) / cam.k) * lens;
@@ -163,7 +191,7 @@ const Flight = ({ places }: { places: Place[] }) => {
                 const y = rx * s + ry * c;
                 const far = Math.max(Math.abs(x) / w, Math.abs(y) / h);
                 const raw = places[j].raw;
-                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - 0.8 * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.05) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - 0.98) / 0.35));
+                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.05) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
                 const seen = near > 0.015;
                 if (el.style.visibility !== (seen ? 'visible' : 'hidden')) el.style.visibility = seen ? 'visible' : 'hidden';
                 if (!seen) continue;
@@ -172,6 +200,36 @@ const Flight = ({ places }: { places: Place[] }) => {
                 if (raw) continue;
                 el.style.transform = `translate3d(${(x - point.x * w * 0.008).toFixed(2)}px,${(y - point.y * h * 0.008 + Math.sin(t / 2400 + j) * 3).toFixed(2)}px,0) rotate(${(l.a - cam.a).toFixed(4)}rad) scale(${size.toFixed(4)})`;
             }
+            /* The chapter's name: part of its first place, then the heading. */
+            const c01 = i + f;
+            chapters.forEach((ch, j) => {
+                const name = names.current[j];
+                const dock = docks.current[j];
+                if (!name || !dock) return;
+                const near = c01 > ch.from - 1.3 && c01 < ch.from + 1;
+                name.style.visibility = near ? 'visible' : 'hidden';
+                if (near) {
+                    const l = land[ch.from];
+                    const size = (l.k / cam.k) * lens;
+                    if (c01 <= ch.from) {
+                        const rx = ((l.x - cam.x) / cam.k) * lens;
+                        const ry = ((l.y - cam.y) / cam.k) * lens;
+                        const a = l.a - cam.a;
+                        const off = rests[j] * size;
+                        name.style.transform = `translate3d(${(rx * c - ry * s - off * Math.sin(a) - point.x * w * 0.008).toFixed(2)}px,${(rx * s + ry * c + off * Math.cos(a) - point.y * h * 0.008 + Math.sin(t / 2400 + ch.from) * 3).toFixed(2)}px,0) rotate(${a.toFixed(4)}rad) scale(${size.toFixed(4)})`;
+                        name.style.opacity = spots.current[ch.from]?.style.opacity ?? '0';
+                    } else {
+                        const g = f;
+                        const small = Math.min(0.42, 30 / parseFloat(getComputedStyle(name).fontSize));
+                        const y = rests[j] + (46 - h / 2 - rests[j]) * g;
+                        name.style.transform = `translate3d(${(-point.x * w * 0.008 * (1 - g)).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(1 + (small - 1) * g).toFixed(4)})`;
+                        name.style.opacity = (1 - smooth((g - 0.72) / 0.26)).toFixed(3);
+                    }
+                }
+                const on = smooth((c01 - ch.from - 0.7) / 0.28) * (1 - smooth((c01 - ch.to - 0.05) / 0.4));
+                dock.style.opacity = on.toFixed(3);
+                dock.style.visibility = on > 0.01 ? 'visible' : 'hidden';
+            });
             const front = f > 0.5 ? i + 1 : i;
             air.snow += ((places[front].snow ? 1 : 0) - air.snow) * (1 - Math.exp(-dt * 2.2));
             if (bar.current) bar.current.style.transform = `scaleX(${clamp(pos / total)})`;
@@ -194,13 +252,24 @@ const Flight = ({ places }: { places: Place[] }) => {
             window.removeEventListener('resize', survey);
             document.removeEventListener('visibilitychange', onHide);
         };
-    }, [places, progress, still, times, total]);
+    }, [chapters, places, progress, still, times, total]);
 
     const all = places.map((p, i) => <Spot key={p.id} place={p} active={i === at} still={still} progress={progress[i]} hold={holds[i]} />);
     if (still) return <>{all}</>;
     return (
         <div style={{ height: `${total + 100}vh` }} className="relative">
-            <div className="sticky top-0 h-[100svh] overflow-hidden">{all}</div>
+            <div className="sticky top-0 h-[100svh] overflow-hidden">
+                {all}
+                {chapters.map((c, i) => (
+                    <div key={c.from} aria-hidden="true">
+                        <div ref={(el) => { names.current[i] = el; }} style={{ visibility: 'hidden', top: '50%', marginTop: '-0.48em' }} className={`pointer-events-none absolute inset-x-0 will-change-transform ${TITLE}`}><span className="absolute inset-x-0 top-1/2 -translate-y-1/2">{c.name}</span><span className="invisible">x</span></div>
+                        <div ref={(el) => { docks.current[i] = el; }} style={{ visibility: 'hidden' }} className="pointer-events-none absolute left-0 right-20 top-0 bg-gradient-to-b from-background via-background/85 to-transparent pb-8 pl-20 pt-6 text-center">
+                            <p className="text-lg font-medium leading-tight tracking-[-0.025em] md:text-[1.75rem]">{c.name}</p>
+                            {c.meta && <p className="mt-1 text-[0.9375rem] leading-snug text-muted-foreground md:text-base">{c.meta}</p>}
+                        </div>
+                    </div>
+                ))}
+            </div>
             <div ref={bar} aria-hidden="true" className="fixed inset-x-0 bottom-0 z-20 h-[3px] origin-left scale-x-0 bg-foreground/80" />
         </div>
     );

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { TITLE } from '@/flight/look';
 import { EASE, useStop } from '@/flight/state';
 
 
@@ -22,18 +23,38 @@ export const Button = ({ children, onClick, quiet = false, className = '' }: { c
     </button>
 );
 
-/** A chapter's line: the year, the quote, a rule, and where it happened. */
-export const Quote = ({ year, where, children }: { year: string; where: string; children: string }) => {
+/**
+ * A chapter opens: where, as what, and its line. The camera draws the name
+ * itself and keeps it at the top afterwards, so here it only holds its place.
+ */
+export const Opening = ({ title, what, when, children }: { title: string; what: string; when: string; children: string }) => {
     const { active } = useStop();
+    const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     return (
         <Frame>
-            <p className="font-mono text-sm tracking-[0.3em] text-muted-foreground">{year}</p>
-            <p className="mx-auto mt-8 max-w-[19ch] text-balance text-[clamp(2.3rem,6.4vw,6.25rem)] font-medium italic leading-[1.06] tracking-[-0.035em]">“{children}”</p>
-            <motion.span initial={false} animate={{ scaleX: active ? 1 : 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.25 }} className="mt-9 inline-block h-[2px] w-28 bg-ember" />
-            <p className="mx-auto mt-6 max-w-[34ch] text-balance text-lg leading-snug text-muted-foreground md:text-xl">{where}</p>
+            <h2 data-title className={`${TITLE} ${still ? '' : 'opacity-0'}`}>{title}</h2>
+            <p className="mt-6 text-[clamp(1.1rem,1.9vw,1.7rem)] font-medium leading-snug tracking-[-0.02em]">{what}</p>
+            <p className="mt-1.5 text-lg text-muted-foreground">{when}</p>
+            <motion.span initial={false} animate={{ scaleX: active ? 1 : 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }} className="mt-8 inline-block h-[2px] w-28 bg-ember" />
+            <p className="mx-auto mt-7 max-w-[24ch] text-balance text-[clamp(1.6rem,3.5vw,3.3rem)] font-medium italic leading-[1.1] tracking-[-0.03em]">“{children}”</p>
         </Frame>
     );
 };
+
+/** What the next stretch is about, and every stop on it. */
+export const Phase = ({ title, rows }: { title: string; rows: [string, string, string][] }) => (
+    <Frame className="max-w-5xl">
+        <h2 className="text-[clamp(3.4rem,min(13vw,20vh),12rem)] font-medium leading-[0.88] tracking-[-0.06em]">{title}</h2>
+        <ul className="mt-9 text-left md:mt-12">
+            {rows.map(([where, what, when]) => (
+                <li key={where} className="flex flex-wrap items-baseline justify-between gap-x-8 border-t border-foreground/20 py-3 last:border-b md:py-4">
+                    <span className="text-lg font-medium tracking-[-0.02em] md:text-2xl">{where} <span className="block text-base font-normal tracking-normal text-muted-foreground sm:inline sm:text-lg">{what}</span></span>
+                    <span className="tabular-nums text-muted-foreground">{when}</span>
+                </li>
+            ))}
+        </ul>
+    </Frame>
+);
 
 /** One thing said large, and at most one line under it. */
 export const Big = ({ children, sub, size = 'text-[clamp(2.6rem,8vw,8rem)]' }: { children: ReactNode; sub?: ReactNode; size?: string }) => (

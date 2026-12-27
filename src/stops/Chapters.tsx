@@ -19,12 +19,12 @@ export const School = () => {
     }, [running]);
     return (
         <Frame>
-            <div aria-hidden="true" className="h-[46svh] overflow-hidden font-mono text-[clamp(1.4rem,4.6vw,4rem)] font-medium leading-[1.18] tracking-[-0.03em]" style={{ maskImage: 'linear-gradient(transparent, #000 75%)' }}>
+            <div aria-hidden="true" className="h-[40svh] overflow-hidden font-mono text-[clamp(1.4rem,4.6vw,4rem)] font-medium leading-[1.18] tracking-[-0.03em]" style={{ maskImage: 'linear-gradient(transparent, #000 75%)' }}>
                 <div className="flex h-full flex-col justify-end">
                     {Array.from({ length: 9 }, (_, i) => rows - 8 + i).map((r) => <p key={r} className="whitespace-nowrap">{broken && r === rows ? 'BREAK IN 20' : 'HELLO, WORLD'}</p>)}
                 </div>
             </div>
-            <Say className="mt-8">{broken ? 'You just did what I did for a whole term.' : 'High school, Management with Computer Science. The first time code beat the rest of the timetable.'}</Say>
+            <Say className="mt-8">{broken ? 'You just did what I did for a whole term.' : 'The first program I ever wrote. It was more interesting than anything else on the timetable.'}</Say>
             <Acts>
                 <Button onClick={() => { setBroken((b) => !b); setRows((r) => r + 1); }}>{broken ? 'RUN' : 'Press Break'}</Button>
             </Acts>
@@ -35,7 +35,7 @@ export const School = () => {
 /** One year of the winter. */
 export const Year = ({ year, children }: { year: string; children: string }) => (
     <Frame>
-        <p className="text-[clamp(7rem,30vw,28rem)] font-medium leading-[0.86] tracking-[-0.07em]">{year}</p>
+        <p className="text-[clamp(5.6rem,min(21vw,38vh),20rem)] font-medium leading-[0.86] tracking-[-0.07em]">{year}</p>
         <p className="mx-auto mt-6 max-w-[24ch] text-balance text-[clamp(1.35rem,2.6vw,2.3rem)] font-medium leading-tight tracking-[-0.025em]">{children}</p>
     </Frame>
 );
@@ -43,7 +43,7 @@ export const Year = ({ year, children }: { year: string; children: string }) => 
 /** One rung. */
 export const Rung = ({ word, children }: { word: string; children: string }) => (
     <Frame>
-        <p className="text-[clamp(3.4rem,15vw,14rem)] font-medium leading-[0.9] tracking-[-0.06em]">{word}</p>
+        <p className="text-[clamp(3rem,min(11vw,19vh),10rem)] font-medium leading-[0.9] tracking-[-0.06em]">{word}</p>
         <Say className="mt-6">{children}</Say>
     </Frame>
 );
@@ -81,7 +81,7 @@ export const Torch = () => {
                 <p className={`${type} opacity-[0.07]`} aria-hidden="true">{words}</p>
                 <p className={`${type} absolute inset-x-6 top-[7vh]`} style={lit ? undefined : ({ maskImage: 'radial-gradient(circle clamp(110px, 15vw, 230px) at var(--x, 50%) var(--y, 50%), #000 35%, transparent)' } as CSSProperties)}>{words}</p>
             </div>
-            <Say>Python, Pandas, Scrapy, Selenium, FastAPI. The background tab became the job.</Say>
+            <Say>Python, Pandas, Scrapy, Selenium and FastAPI, in the final year of the degree.</Say>
             <Acts>
                 <Button onClick={() => setLit((l) => !l)}>{lit ? 'Lights off' : 'Lights on'}</Button>
             </Acts>
@@ -93,7 +93,7 @@ export const Torch = () => {
 export const Because = ({ children, last = false }: { children: string; last?: boolean }) => (
     <Frame>
         <p className="mx-auto max-w-[17ch] text-balance text-[clamp(2.3rem,6.4vw,6.2rem)] font-medium leading-[1.02] tracking-[-0.045em]">{children}</p>
-        {last ? <Say className="mt-9">That is what I built at CantorDust: agents that plan, split the work, and can replay every decision.</Say> : <Acts><Button onClick={() => pilot.on()}>Why?</Button></Acts>}
+        {last ? <Say className="mt-9">I built Hermes, agents that plan, split up the work, use tools, and can replay every decision. It is what keeps Dolpo’s numbers honest.</Say> : <Acts><Button onClick={() => pilot.on()}>Why?</Button></Acts>}
     </Frame>
 );
 
@@ -111,13 +111,27 @@ export const Windows = () => {
     };
     return (
         <Frame>
-            <div onPointerMove={over} onPointerDown={over} aria-hidden="true" className="mx-auto grid w-full max-w-4xl touch-pan-y gap-[5px] md:gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+            <div onPointerMove={over} onPointerDown={over} aria-hidden="true" className="mx-auto mt-[6vh] grid w-full max-w-[min(56rem,92vh)] touch-pan-y gap-[5px] md:gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
                 {Array.from({ length: all }, (_, i) => <span key={i} data-w={i} className={`aspect-[4/5] rounded-[2px] ${on.has(i) ? 'bg-foreground duration-75' : 'bg-foreground/[0.08] duration-1000'} transition-colors`} />)}
             </div>
-            <Say className="mt-9">{on.size >= all ? 'That is the plan.' : 'One team at a time, from first prototype to daily use.'}</Say>
+            <Say className="mt-6">{on.size >= all ? 'That is the plan.' : 'Finding where AI changes how a large company works, then building it: one team at a time, from first prototype to daily use.'}</Say>
             <Acts>
                 <Button onClick={() => { const i = Array.from({ length: all }, (_, k) => k); i.forEach((k) => window.setTimeout(() => (on.size >= all ? setOn(new Set([57])) : add(k)), on.size >= all ? 0 : ((k % cols) + Math.floor(k / cols)) * 38)); }}>{on.size >= all ? 'Start over' : 'Switch them on'}</Button>
             </Acts>
         </Frame>
     );
 };
+
+/** A step of the work: what was done, and what it came to. */
+export const Step = ({ big, children, more }: { big: string; children: string; more?: [string, string] }) => (
+    <Frame>
+        <div className={more ? 'grid gap-x-10 gap-y-9 sm:grid-cols-2' : ''}>
+            {[[big, children], ...(more ? [more] : [])].map(([a, b]) => (
+                <div key={a}>
+                    <p className={`font-medium leading-[0.9] tracking-[-0.06em] ${more ? 'text-[clamp(4.6rem,min(15vw,26vh),14rem)]' : 'text-[clamp(5rem,min(20vw,34vh),18rem)]'}`}>{a}</p>
+                    <p className="mx-auto mt-6 max-w-[25ch] text-balance text-[clamp(1.25rem,2.3vw,2.1rem)] font-medium leading-[1.16] tracking-[-0.025em]">{b}</p>
+                </div>
+            ))}
+        </div>
+    </Frame>
+);

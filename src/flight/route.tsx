@@ -1,19 +1,21 @@
 import { ENTRIES } from '@/data/journey';
-import { INTERESTS } from '@/data/interests';
 import { ALL } from '@/data/products';
-import { Because, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
+import { Because, Rung, School, Step, Torch, Windows, Year } from '@/stops/Chapters';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import { Commits, End, Away, Proof, Skills, Work } from '@/stops/Rest';
-import { Big, Quote } from '@/stops/parts';
+import { Away, Commits, End, Proof, Skills, Work } from '@/stops/Rest';
+import { Big, Opening, Phase } from '@/stops/parts';
 import type { Place } from './Flight';
 
-const chapter = (id: string, title: string, year: string, where: string, rest: Partial<Place>): Place => ({
+/** A chapter's first place. Its name then stays at the top to the end. */
+const chapter = (id: string, entry: string, title: string, what: string, when: string, rest: Partial<Place>): Place => ({
     id,
+    name: title,
+    title,
+    meta: `${what}, ${when}`,
     ...rest,
-    node: <Quote year={year} where={where}>{ENTRIES.find((e) => e.title === title)!.epigraph!}</Quote>,
+    node: <Opening title={title} what={what} when={when}>{ENTRIES.find((e) => e.title === entry)!.epigraph!}</Opening>,
 });
-const HUGE = 'text-[clamp(4.6rem,20vw,19rem)]';
 
 /**
  * The way through, place by place. `to` is where the next thing lies from
@@ -22,67 +24,77 @@ const HUGE = 'text-[clamp(4.6rem,20vw,19rem)]';
  * dived into, the reasons are backed out of, the products go round.
  */
 export const ROUTE: Place[] = [
-    { id: 'top', name: 'Start', raw: true, stay: 8, way: 120, node: <Name /> },
-    { id: 'line', size: 0.12, stay: 190, node: <Line /> },
+    { id: 'top', name: 'Start', raw: true, stay: 6, way: 84, node: <Name /> },
+    { id: 'line', size: 0.12, stay: 105, node: <Line /> },
+    { id: 'about', name: 'About me', to: [0, 1.4], stay: 28, node: <Big sub="I work from Kathmandu, Nepal. Six AI products I worked on are in use today, in education, law, pharma and business software.">I'm Diwas, AI Engineer at Hulas Infra.</Big> },
 
-    /* Let go, and fall. */
-    { id: 'about', name: 'About me', to: [0, 1.5], way: 50, node: <Big sub="AI Engineer at Hulas Infra. Kathmandu, Nepal.">I'm Diwas.</Big> },
-    { id: 'six', to: [0, 1.15], way: 50, node: <Big sub="In education, law, pharma and business software.">Six AI products I worked on are out there, working.</Big> },
-    { id: 'plan', to: [0, 1.15], node: <Big sub="It started with a page that changed when you clicked it.">None of this was the plan.</Big> },
+    /* Fall to where it began. */
+    {
+        id: 'education', name: 'Education', open: true, to: [0, 1.3], stay: 30,
+        node: <Phase title="Education" rows={[
+            ['Caspian Valley College', 'High School', 'Lalitpur'],
+            ['Tribhuvan University', 'Bachelor in Computer Application', '2019 to 2024'],
+            ['Self-taught', 'JavaScript to Python', '2020 to 2023'],
+        ]} />,
+    },
 
     /* Along. */
-    chapter('school-line', 'High School', 'EARLIER', 'Caspian Valley College, Lalitpur', { name: 'High School', to: [1.1, 0] }),
-    { id: 'school', to: [1.1, 0], stay: 60, node: <School /> },
+    chapter('school-line', 'High School', 'Caspian Valley College', 'High School, Management with Computer Science', 'Lalitpur, Nepal', { to: [1.1, 0] }),
+    { id: 'school', to: [1, 0.1], stay: 36, node: <School /> },
 
-    /* Down into the snow, then through it year by year. */
-    chapter('winter-line', 'Bachelor in Computer Application', '2019', 'Bachelor in Computer Application, Tribhuvan University', { name: 'The degree', to: [0.3, 1.25], snow: true }),
-    { id: 'y19', to: [1.15, 0.12], snow: true, stay: 14, way: 44, node: <Year year="2019">First day on campus.</Year> },
-    { id: 'y20', to: [1, 0], snow: true, stay: 14, way: 44, node: <Year year="2020">Campus shuts. Class moves into a laptop.</Year> },
-    { id: 'y21', to: [1, 0], snow: true, stay: 14, way: 44, node: <Year year="2021">The syllabus slows to a crawl.</Year> },
-    { id: 'y23', to: [1, 0], snow: true, stay: 14, way: 44, node: <Year year="2023">First job, before the last exam.</Year> },
-    { id: 'y24', to: [1, 0], snow: true, stay: 24, node: <Year year="2024">Done. One year late, none of it wasted.</Year> },
+    /* Down into the snow, and on through it year by year. */
+    chapter('winter-line', 'Bachelor in Computer Application', 'Kathmandu College of Technology', 'Bachelor in Computer Application, Tribhuvan University', 'Sep 2019 to Jun 2024', { to: [0.3, 1.2], snow: true }),
+    { id: 'y19', to: [1, 0.06], run: true, snow: true, stay: 5, way: 27, node: <Year year="2019">First day on campus.</Year> },
+    { id: 'y20', to: [0.74, 0], run: true, snow: true, stay: 5, way: 27, node: <Year year="2020">COVID shuts the campus. Class moves into a laptop.</Year> },
+    { id: 'y21', to: [0.74, 0], run: true, snow: true, stay: 5, way: 27, node: <Year year="2021">The syllabus slows to a crawl. I teach myself instead.</Year> },
+    { id: 'y23', to: [0.74, 0], run: true, snow: true, stay: 5, way: 27, node: <Year year="2023">First job, before the last exam.</Year> },
+    { id: 'y24', to: [0.74, 0], run: true, snow: true, stay: 16, node: <Year year="2024">Done. Five years, not four, none of it wasted.</Year> },
 
     /* Up, rung by rung, none of them level. */
-    chapter('ladder-line', 'Learning it in the wrong order', '2020', 'Self-taught, between lockdowns', { name: 'Self-taught', to: [0.25, -1.2], turn: -4 }),
-    { id: 'r1', to: [0.32, -0.95], turn: 10, stay: 14, way: 44, node: <Rung word="JavaScript">You click it and it changes. I was gone.</Rung> },
-    { id: 'r2', to: [-0.36, -0.95], turn: -14, stay: 14, way: 44, node: <Rung word="React">The same reward, faster.</Rung> },
-    { id: 'r3', to: [0.36, -0.95], turn: 15, stay: 14, way: 44, node: <Rung word="PHP">Quieter rewards. Bugs that live longer.</Rung> },
-    { id: 'r4', to: [-0.34, -0.95], turn: -13, stay: 14, way: 44, node: <Rung word="Laravel">Where I learned to care how a system runs.</Rung> },
-    { id: 'r5', to: [0.2, -1], turn: 6, stay: 26, node: <Rung word="Python">The tab that never got closed.</Rung> },
+    chapter('ladder-line', 'Learning it in the wrong order', 'Self-taught', 'The part nobody puts on a résumé', '2020 to 2023', { to: [0.25, -1.2], turn: -4 }),
+    { id: 'r1', to: [0.24, -0.95], turn: 9, run: true, stay: 5, way: 27, node: <Rung word="JavaScript">You click it and it changes. I was gone.</Rung> },
+    { id: 'r2', to: [-0.3, -0.62], turn: -12, run: true, stay: 5, way: 27, node: <Rung word="React">The same reward, faster.</Rung> },
+    { id: 'r3', to: [0.3, -0.62], turn: 12, run: true, stay: 5, way: 27, node: <Rung word="PHP, Laravel">Backends, where I learned to care how a system runs.</Rung> },
+    { id: 'r5', to: [-0.18, -0.64], turn: -5, run: true, stay: 16, node: <Rung word="Python">The tab that never got closed. It became the job.</Rung> },
+
+    {
+        id: 'jobs', name: 'Work', open: true, to: [-0.4, -1.25], stay: 32,
+        node: <Phase title="Work" rows={[
+            ['Hulas Infra', 'AI Engineer', 'Nov 2026 to now'],
+            ['CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026'],
+            ['Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026'],
+            ['Inspiring Lab', 'Data Science Intern', 'Nov 2023 to Mar 2024'],
+        ]} />,
+    },
 
     /* Back the other way, into the dark. */
-    chapter('torch-line', 'Data Science Intern', '2023', 'Data Science Intern, Inspiring Lab', { name: 'Inspiring Lab', to: [-1.15, 0] }),
-    { id: 'torch', to: [-1.1, 0], stay: 60, node: <Torch /> },
+    chapter('torch-line', 'Data Science Intern', 'Inspiring Lab', 'Data Science Intern', 'Nov 2023 to Mar 2024', { to: [-1.15, 0] }),
+    { id: 'torch', to: [-1.05, 0], stay: 36, node: <Torch /> },
 
     /* In, and in again: a model made small enough to serve. */
-    chapter('shrink-line', 'Machine Learning Engineer', '2024', 'Machine Learning Engineer, Next AI', { name: 'Next AI', to: [-0.7, 0.95], turn: 6 }),
-    { id: 'm1', size: 0.14, stay: 14, way: 50, node: <Big size={HUGE} sub="Take a language model.">LLM</Big> },
-    { id: 'm2', to: [0.012, 0.05], size: 0.12, stay: 16, way: 50, node: <Big sub="More than five of them, each on one field.">Tune it</Big> },
-    { id: 'm3', size: 0.12, stay: 16, way: 50, node: <Big size={HUGE} sub="more accurate than where it started">~30%</Big> },
-    { id: 'm4', size: 0.12, stay: 16, way: 50, node: <Big sub="Smaller, cheaper, quick enough to serve.">Squeeze it to int8</Big> },
-    { id: 'm5', size: 0.12, stay: 30, node: <Big size={HUGE} sub="more precise search, once the right page could be found">~35%</Big> },
+    chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
+    { id: 'm1', size: 0.14, stay: 22, node: <Step big="5+">language models taught one field each: tuned, tested, then squeezed to int8 so they are cheap to run</Step> },
+    { id: 'm2', size: 0.12, stay: 24, node: <Step big="~30%" more={['~35%', 'more precise search, over documents that matter']}>more accurate than the models they started from</Step> },
+    { id: 'm3', size: 0.12, stay: 24, node: <Step big="2×">promoted in 21 months. Trainee to L1 to L2, across education, law, agents and computer vision</Step> },
 
     /* Right, then out, and out: the reason behind the reason. */
-    chapter('why-line', 'Senior AI Engineer', '2026', 'Senior AI Engineer, CantorDust', { name: 'CantorDust', to: [1.15, 0], turn: -6 }),
-    { id: 'w1', to: [1.1, 0], stay: 28, way: 56, node: <Because>The number in the report is right.</Because> },
-    { id: 'w2', to: [0, -0.9], size: 4.6, stay: 28, way: 56, node: <Because>It was checked against the source.</Because> },
-    { id: 'w3', to: [0, 0.9], size: 4.6, stay: 28, way: 56, node: <Because>One agent had only that job.</Because> },
-    { id: 'w4', to: [0, -0.9], size: 4.6, stay: 40, node: <Because last>“Probably right” does not pass an audit.</Because> },
+    chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
+    { id: 'w1', to: [1.05, 0], stay: 24, node: <Because>The number in the report is right.</Because> },
+    { id: 'w2', to: [0, -0.9], size: 4.6, stay: 24, node: <Because>An agent checked it against the source.</Because> },
+    { id: 'w3', to: [0, 0.9], size: 4.6, stay: 32, node: <Because last>“Probably right” does not pass an audit.</Because> },
 
-    chapter('windows-line', 'AI Engineer', 'NOW', 'AI Engineer, Hulas Infra', { name: 'Hulas Infra', to: [0, -1.25], way: 56 }),
-    { id: 'windows', to: [0, -1.1], stay: 60, node: <Windows /> },
+    chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [0, -1.25] }),
+    { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },
 
     /* Round. */
-    { id: 'work', name: 'What I built', to: [1.05, -0.3], turn: 24, node: <Big sub="Six of them. Four have a door you can walk through.">Then people started using it.</Big> },
-    ...ALL.map((p, i): Place => ({ id: `work-${i}`, to: [0.98, 0.36], turn: i === ALL.length - 1 ? 36 : 60, stay: 30, node: <Work product={p} /> })),
+    { id: 'built', name: 'What I built', open: true, to: [1.05, -0.3], turn: 24, stay: 16, node: <Big sub="Six products in real use. Four of them you can open right now.">What I built</Big> },
+    ...ALL.map((p, i): Place => ({ id: `work-${i}`, to: [0.98, 0.36], turn: i === ALL.length - 1 ? 36 : 60, stay: 22, way: 40, node: <Work product={p} /> })),
 
-    { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 60, way: 60, node: <Skills /> },
-    { id: 'proof', name: 'Certificates', to: [0, 1.2], stay: 40, node: <Proof /> },
-    { id: 'commits', name: 'In the open', to: [-1.1, 0], stay: 50, node: <Commits /> },
-
-    /* Drifting off. */
-    ...INTERESTS.map((x, i): Place => ({ id: `off-${i}`, name: i ? undefined : 'Off the clock', to: i ? [i % 2 ? 0.55 : -0.55, 0.85] : [-0.5, 0.95], turn: i % 2 ? 7 : -7, stay: 18, way: 48, node: <Away name={x.name}>{x.aside}</Away> })),
+    { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 36, node: <Skills /> },
+    { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 24, node: <Proof /> },
+    { id: 'commits', name: 'Open source', to: [-1.1, 0], stay: 30, node: <Commits /> },
+    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 26, node: <Away /> },
 
     /* And a long way down to the last thing. */
-    { id: 'end', name: 'Contact', to: [0, 2.1], stay: 60, node: <End /> },
+    { id: 'end', name: 'Contact', to: [0, 1.9], turn: 5, way: 50, stay: 40, node: <End /> },
 ];
