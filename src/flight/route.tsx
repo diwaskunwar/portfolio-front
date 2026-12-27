@@ -56,7 +56,7 @@ export const ROUTE: Place[] = [
     chapter('ladder-line', 'Learning it in the wrong order', 'Self-taught', 'The part nobody puts on a résumé', '2020 to 2023', { to: [0.25, -1.2], turn: -4 }),
     { id: 'r1', to: [0.24, -0.95], turn: 9, run: true, stay: 5, way: 27, node: <Rung word="JavaScript">You click it and it changes. I was gone.</Rung> },
     { id: 'r2', to: [-0.3, -0.62], turn: -12, run: true, stay: 5, way: 27, node: <Rung word="React">The same reward, faster.</Rung> },
-    { id: 'r3', to: [0.3, -0.62], turn: 12, run: true, stay: 5, way: 27, node: <Rung word="PHP, Laravel">Backends, where I learned to care how a system runs.</Rung> },
+    { id: 'r3', to: [0.3, -0.62], turn: 12, run: true, stay: 5, way: 27, node: <Rung word="Backend">Where I learned to care how a system runs.</Rung> },
     { id: 'r5', to: [-0.18, -0.64], turn: -5, run: true, stay: 16, node: <Rung word="Python">The tab that never got closed. It became the job.</Rung> },
 
     {

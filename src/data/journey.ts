@@ -35,7 +35,7 @@ export interface Entry {
 }
 
 /* One chronological thread. Study, the self-taught detour, and work are the
-   same story: the path ran through JavaScript and PHP before it reached
+   same story: the path ran through JavaScript and the backend before it reached
    Python, and the first job started during the final year of the degree.
    Splitting any of that into separate sections broke the sequence. */
 export const ENTRIES: Entry[] = [
@@ -72,17 +72,17 @@ export const ENTRIES: Entry[] = [
     kind: 'detour',
     year: '2020',
     title: 'Learning it in the wrong order',
-    command: 'npm create vite@latest && php artisan serve',
+    command: 'npm create vite@latest',
     epigraph: 'Chaos is a ladder. I climbed it in the wrong order.',
     org: 'Self-taught, between lockdowns',
     period: '2020 to 2023',
     note: 'The part nobody puts on a resume',
     description: [
       'Nobody starts at machine learning. The first thing that worked was JavaScript, then React, because a page that changes the instant you click it is the fastest reward programming gives a beginner.',
-      'PHP and Laravel came next, on the backend, where the reward is quieter and the bugs live a lot longer. That is where the habit of caring how a system actually runs came from.',
+      'The backend came next, where the reward is quieter and the bugs live a lot longer. That is where the habit of caring how a system actually runs came from.',
       'Python and AI/ML sat in the background the whole time. Borrowed notebooks, small models, no plan, and no idea it would become the job. It was just the tab that never got closed.',
     ],
-    skills: ['PHP', 'MySQL', 'Python'],
+    skills: ['MySQL', 'Python'],
   },
   {
     kind: 'work',

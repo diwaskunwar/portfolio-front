@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
     siDocker, siFastapi, siGit, siGithubactions, siHuggingface, siJenkins, siKubernetes, siLangchain, siLanggraph, siMediapipe,
-    siMinio, siMongodb, siMysql, siOpencv, siPandas, siPhp, siPython, siPytorch, siQdrant, siRay, siRedis, siScrapy, siSelenium,
+    siMinio, siMongodb, siMysql, siOpencv, siPandas, siPython, siPytorch, siQdrant, siRay, siRedis, siScrapy, siSelenium,
 } from 'simple-icons';
 import { SKILL_GROUPS, usedAt } from '@/data/graph';
 import { useStop } from '@/flight/state';
@@ -9,7 +9,7 @@ import { useStop } from '@/flight/state';
 const MARK: Record<string, { path: string }> = {
     Docker: siDocker, FastAPI: siFastapi, Git: siGit, 'CI/CD': siGithubactions, 'Hugging Face': siHuggingface, Jenkins: siJenkins,
     Kubernetes: siKubernetes, LangChain: siLangchain, LangGraph: siLanggraph, MediaPipe: siMediapipe, MinIO: siMinio, MongoDB: siMongodb,
-    MySQL: siMysql, OpenCV: siOpencv, Pandas: siPandas, PHP: siPhp, Python: siPython, PyTorch: siPytorch, Qdrant: siQdrant, Ray: siRay,
+    MySQL: siMysql, OpenCV: siOpencv, Pandas: siPandas, Python: siPython, PyTorch: siPytorch, Qdrant: siQdrant, Ray: siRay,
     Redis: siRedis, Scrapy: siScrapy, Selenium: siSelenium,
 };
 /* Two groups to a belt, so every belt is long enough to go round. */

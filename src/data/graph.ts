@@ -79,7 +79,7 @@ export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
     { name: 'Training and serving models', skills: ['PyTorch', 'Hugging Face', 'Finetuning', 'Quantization'] },
     { name: 'Search and data', skills: ['Agentic RAG', 'Qdrant', 'MongoDB', 'MySQL', 'Redis', 'MinIO', 'Pandas', 'Scrapy', 'Selenium'] },
     { name: 'Vision, speech and documents', skills: ['Computer vision', 'OpenCV', 'MediaPipe', 'ASR', 'TTS', 'OCR'] },
-    { name: 'Backend and web', skills: ['Python', 'FastAPI', 'Microservices', 'Webhooks', 'PHP'] },
+    { name: 'Backend and web', skills: ['Python', 'FastAPI', 'Microservices', 'Webhooks'] },
     { name: 'Running it', skills: ['Docker', 'Kubernetes', 'Ray', 'Jenkins', 'CI/CD', 'Git'] },
 ];
 
