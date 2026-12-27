@@ -8,8 +8,8 @@ import { Button, Frame } from './parts';
 
 /* The reader's side of the first mail, and what he says to it. */
 const OPENERS: { have: string; reply: string; start?: string; struck?: string; says?: string; subject?: string }[] = [
-    { have: 'a hard problem', reply: 'Good. Tell me what is broken and why it matters.' },
     { have: 'no idea, help', start: 'Hi Diwas, I don’t know', struck: 'what it is', says: 'need help.', subject: 'Hi Diwas, I need help', reply: 'Perfect brief. Tell me what hurts, we can name it later.' },
+    { have: 'a hard problem', reply: 'Good. Tell me what is broken and why it matters.' },
     { have: 'messy data', reply: 'My favourite kind. Start with the worst file.' },
     { have: 'a job for you', reply: 'Tell me the hard part. A copied and pasted description gets whatever it deserves.' },
     { have: 'a football opinion', reply: 'Bring expected goals. Feelings are not a metric.' },
