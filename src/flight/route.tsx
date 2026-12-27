@@ -3,11 +3,13 @@ import { ALL } from '@/data/products';
 import Amv from '@/stops/Amv';
 import Belts from '@/stops/Belts';
 import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
+import Chat from '@/stops/Chat';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
 import Papers from '@/stops/Papers';
 import Pv from '@/stops/Pv';
 import { Away, Commits, End, Work } from '@/stops/Rest';
+import Search from '@/stops/Search';
 import Sorted from '@/stops/Sorted';
 import Taught from '@/stops/Taught';
 import { Big, Opening, Phase } from '@/stops/parts';
@@ -79,7 +81,9 @@ export const ROUTE: Place[] = [
 
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
-    { id: 'taught', size: 0.14, stay: 130, node: <Taught /> },
+    { id: 'taught', size: 0.14, stay: 112, node: <Taught /> },
+    { id: 'search', to: [0, 1.1], stay: 115, node: <Search /> },
+    { id: 'chat', to: [-1.05, 0], stay: 105, node: <Chat /> },
     {
         id: 'results', size: 0.12, stay: 24,
         node: <Results rows={[
