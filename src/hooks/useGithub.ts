@@ -3,6 +3,11 @@ import { useCallback, useEffect, useState } from 'react';
 const USER = 'diwaskunwar';
 const API = 'https://api.github.com';
 
+export interface GithubProfile {
+    public_repos: number;
+    followers: number;
+}
+
 export interface GithubRepo {
     name: string;
     description: string;
@@ -67,6 +72,12 @@ const fetchRepos = async (): Promise<GithubRepo[]> => {
     }));
 };
 
+/** Python first, in the order GitHub returned them (most recently updated). */
+export const pythonFirst = (repos: GithubRepo[]) => [
+    ...repos.filter((r) => r.language === 'Python'),
+    ...repos.filter((r) => r.language !== 'Python'),
+];
+
 /**
  * A short, varied selection: the most-starred Python repositories, then the
  * most-starred repository of each other language.
@@ -116,6 +127,11 @@ const useRemote = <T,>(load: () => Promise<T>): Remote<T> => {
     const retry = useCallback(() => setAttempt((n) => n + 1), []);
     return { ...state, retry };
 };
+
+const loadProfile = () => get<GithubProfile>(`/users/${USER}`);
+
+/** Account totals: public repositories and followers. */
+export const useGithubProfile = () => useRemote(loadProfile);
 
 /** Every public repository the account owns. */
 export const useGithubRepos = () => useRemote(fetchRepos);

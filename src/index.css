@@ -3,211 +3,316 @@
 @tailwind utilities;
 
 /* ============================================================
-   COLOUR
-   Five values, and every scene sets all five. They are typed, so the
-   whole page crosses from one scene to the next as one move. The
-   tokens' colours for the same scenes are in tokens/scenes.ts.
+   DESIGN TOKENS
+   Theme lock: dark only. Cool near-black neutrals, never #000.
+   Monochrome: white is the only accent.
+   Radius lock: interactive = full pill, surfaces = 14px, chips = full.
    ============================================================ */
-
-@property --ground { syntax: '<color>'; inherits: true; initial-value: #0c0c0f; }
-@property --ink { syntax: '<color>'; inherits: true; initial-value: #f3efe6; }
-@property --soft { syntax: '<color>'; inherits: true; initial-value: #b4b0a8; }
-@property --line { syntax: '<color>'; inherits: true; initial-value: #2c2c33; }
-@property --hot { syntax: '<color>'; inherits: true; initial-value: #ffb01f; }
-
-:root {
-  color-scheme: dark;
-  --ground: #0c0c0f;
-  --ink: #f3efe6;
-  --soft: #b4b0a8;
-  --line: #2c2c33;
-  --hot: #ffb01f;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --origin: "dk-9f4c2a17-portfolio-origin";
-  transition: --ground 700ms ease, --ink 500ms ease, --soft 500ms ease, --line 700ms ease, --hot 500ms ease;
-}
-[data-scene='about'] { --ground: #14165a; --ink: #f1f2ff; --soft: #c3c7f5; --line: #34378a; }
-[data-scene='hulas'] { --ground: #a8380f; --ink: #fff6f0; --soft: #ffdcca; --line: #cc6238; --hot: #ffd34d; }
-[data-scene='cantordust'] { --ground: #1d0f38; --ink: #f5efff; --soft: #c9b9ec; --line: #3f2a68; --hot: #ff9a70; }
-[data-scene='nextai'] { --ground: #0c4a78; --ink: #f0f9ff; --soft: #bfe0f6; --line: #2f719f; --hot: #ffcf4d; }
-[data-scene='lab'] { --ground: #0d1531; --ink: #eef2ff; --soft: #b3bfe6; --line: #2a3563; --hot: #ffcf4d; }
-[data-scene='self'] { --ground: #7a1f4b; --ink: #fff4ee; --soft: #f5cbd9; --line: #a04a73; --hot: #ffc24d; }
-[data-scene='dolpo'] { --ground: #f6a51b; --ink: #1a1206; --soft: #3d2b0c; --line: #c98110; --hot: #1a1206; }
-[data-scene='lex'] { --ground: #a5122d; --ink: #fff4ef; --soft: #ffd9d3; --line: #cc4257; --hot: #ffc24d; }
-[data-scene='eko'] { --ground: #1f33d6; --ink: #f4f5ff; --soft: #d5daff; --line: #4d5ef0; --hot: #ffcf4d; }
-[data-scene='napp'] { --ground: #075e5a; --ink: #effffc; --soft: #bfe9e3; --line: #2c847f; --hot: #ffcf4d; }
-[data-scene='aroma'] { --ground: #4d22b8; --ink: #f8f4ff; --soft: #dccfff; --line: #7450d6; --hot: #ffc24d; }
-[data-scene='school'] { --ground: #0b3b26; --ink: #effff3; --soft: #b6dfc4; --line: #2a6146; --hot: #9dff6e; }
-[data-scene='winter'] { --ground: #2a6fa3; --ink: #ffffff; --soft: #e2f1fc; --line: #5b96c4; --hot: #ffffff; }
-[data-scene='certificates'] { --ground: #4a1140; --ink: #fff2fa; --soft: #efc4e2; --line: #743566; --hot: #ffcf4d; }
 
 @layer base {
-  html { scroll-behavior: smooth; background: var(--ground); scrollbar-color: var(--line) var(--ground); }
-  body { @apply font-sans text-ink antialiased; font-size: 1.0625rem; line-height: 1.6; }
-  h1, h2, h3 { text-wrap: balance; }
-  p, li { text-wrap: pretty; }
-  ::selection { background: var(--hot); color: var(--ground); }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+  :root {
+    color-scheme: dark;
+
+    /* Neutrals (cool ramp, off-black base) */
+    --background: 240 6% 4%;
+    --foreground: 240 6% 96%;
+
+    --surface: 240 5% 7%;
+    --surface-raised: 240 5% 10%;
+
+    --card: 240 5% 7%;
+    --card-foreground: 240 6% 96%;
+
+    --popover: 240 5% 7%;
+    --popover-foreground: 240 6% 96%;
+
+    --primary: 240 6% 96%;
+    --primary-foreground: 240 6% 4%;
+
+    --secondary: 240 5% 10%;
+    --secondary-foreground: 240 6% 96%;
+
+    --muted: 240 5% 12%;
+    /* Body copy on a near-black ground. 72% clears 9:1 against the base,
+       where the previous 64% sat closer to the AA floor and read washed out
+       on laptop panels at an angle. */
+    --muted-foreground: 240 5% 76%;
+    /* Genuinely decorative type: index numerals, tick marks, watermarks.
+       Given a token so it is never expressed as an opacity on text, which is
+       how the page ended up with /12 and /70 greys nobody could read.
+       Held above 4.5:1 anyway, because "decorative" kept turning out to mean
+       "small mono text someone still has to read". */
+    --faint: 240 5% 62%;
+
+    /* Monochrome. White is the accent; there is no second hue on the page. */
+    --accent: 0 0% 100%;
+    --accent-foreground: 240 6% 4%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 240 6% 96%;
+
+    /* Hairlines carry all the grouping on this page, so they have to survive
+       a dimmed screen. 16% did not. */
+    --border: 240 5% 24%;
+    --input: 240 5% 24%;
+    --ring: 0 0% 100%;
+
+    /* Radius lock */
+    --radius: 14px;
+
+    /* Provenance marker. Carried by any copy of this stylesheet, so a
+       cloned site can be traced back to its source. Do not remove. */
+    --origin: "dk-9f4c2a17-portfolio-origin";
+  }
 }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  ::selection {
+    background: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-variant-ligatures: common-ligatures;
+    /* Light-on-dark makes a grotesk look about half a weight thinner than it
+       is. Geist is variable, so the correction is a real 450 rather than a
+       synthetic bold, and the page stops looking faint at body sizes. */
+    font-weight: 450;
+    font-synthesis-weight: none;
+  }
+
+  /* Display type: tight, optical, never letter-spaced loose */
+  h1,
+  h2,
+  h3 {
+    font-feature-settings: "ss01" 1, "cv01" 1;
+  }
+
+  /* Tabular figures everywhere a number is meant to line up: timeline years,
+     counts, the contribution legend. Proportional digits made those columns
+     shift by a pixel or two between values. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Visible keyboard focus, accent-locked */
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(240 5% 18%);
+    border-radius: 999px;
+    border: 3px solid hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(240 5% 26%);
+  }
+}
+
+/* ============================================================
+   COMPONENT PRIMITIVES
+   ============================================================ */
 
 @layer components {
-  .shell { @apply mx-auto w-full max-w-[1680px] px-5 sm:px-8 lg:px-12; }
 
-  .title {
-    @apply text-[clamp(2.5rem,min(6.4vw,11vh),7.5rem)] font-extrabold leading-[0.92] tracking-[-0.035em];
-    font-stretch: 110%;
+  /* Mono metadata label. The site's signature voice.
+     Was 10px at 0.22em: small caps that wide lose the word shape, and at 64%
+     grey they were the least readable text on the page. 11px, tighter, and
+     one notch heavier reads as deliberate rather than faint. */
+  .label-mono {
+    @apply font-mono text-[12px] font-medium uppercase tracking-[0.17em] text-muted-foreground;
   }
 
-  .button {
-    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-4 text-base font-semibold sm:px-6;
-    transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease;
-  }
-  .button:active { transform: scale(0.97); }
-  .button-solid { background: var(--ink); color: var(--ground); }
-  .button-line { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  @media (hover: hover) {
-    .button-solid:hover { background: var(--hot); }
-    .button-line:hover { background: var(--ink); color: var(--ground); }
+  /* Decorative numerals and tick marks. Not for anything that must be read. */
+  .label-faint {
+    @apply font-mono text-[12px] uppercase tracking-[0.17em] text-faint;
   }
 
-  .link { @apply underline decoration-2 underline-offset-[0.3em]; text-decoration-color: var(--line); transition: text-decoration-color 200ms ease; }
-  @media (hover: hover) { .link:hover { text-decoration-color: currentColor; } }
+  /* Hairline rule used to group content instead of card chrome */
+  .rule {
+    @apply h-px w-full bg-border;
+  }
+
+  /* Phosphor bloom for the boot terminal. Pure white text with a faint halo
+     reads as a screen rather than as a paragraph, and it lifts the log clear
+     of the scanlines drawn over it. */
+  .crt-text {
+    color: hsl(var(--foreground));
+    text-shadow:
+      0 0 1px hsl(0 0% 100% / 0.5),
+      0 0 14px hsl(0 0% 100% / 0.22);
+  }
+
+  /* Frosted surface. Solid fallback below for reduced-transparency. */
+  .glass {
+    background: linear-gradient(180deg,
+        hsl(0 0% 100% / 0.055),
+        hsl(0 0% 100% / 0.02));
+    border: 1px solid hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.07);
+  }
 }
 
 /* ============================================================
-   THE TOKEN FIELD AND WHAT STANDS IN FRONT OF IT
+   MOTION
+   Every keyframe below animates transform/opacity only.
    ============================================================ */
 
-.tokens {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100lvh;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-.tokens[data-ready] { opacity: 1; }
-
-/* The header is laid on the ground colour, which thins out downwards so
-   nothing is cut by an edge. */
-.bar::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 -2rem;
-  z-index: -1;
-  background: linear-gradient(var(--ground) 45%, transparent);
-}
-
-/* The name spans the shell, at every width. */
-.name-box { container-type: inline-size; }
-.name { font-size: 15.2cqw; font-stretch: 100%; letter-spacing: -0.05em; line-height: 0.78; }
-
-main { overflow-x: clip; }
-
-/* ============================================================
-   SCENES
-   A scene is a stretch of scroll; its stage is what is seen. Items
-   marked `cue` come on in order (--i) and all leave at once, quicker
-   than they came.
-   ============================================================ */
-
-.stage { position: relative; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .cue {
+@keyframes fadeIn {
+  from {
     opacity: 0;
-    transform: translateY(1.75rem);
-    filter: blur(6px);
-    transition: opacity 240ms ease, transform 240ms ease, filter 240ms ease;
+    transform: translate3d(0, 20px, 0);
   }
-  [data-on] .cue {
+
+  to {
     opacity: 1;
-    transform: none;
-    filter: none;
-    transition: opacity 700ms ease, transform 900ms var(--ease-out), filter 700ms ease;
-    transition-delay: calc(260ms + var(--i, 0) * 65ms);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Phones, and anything short or still: one after another, and the words
-   come up over the shape on their own ground. */
-@media (max-width: 1023px) {
-  .scene { padding-top: 56svh; }
-  .scene-full { padding-top: 0; }
-  .scene:not(.scene-full) .stage { background: var(--ground); box-shadow: 0 0 2.5rem 2.5rem var(--ground); padding-bottom: 5rem; }
-}
-@media (min-width: 1024px) { .stage { padding: 7rem 0; } }
-
-/* Wide screens: one stage, and scrolling plays the scenes across it. */
-@media (min-width: 1180px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
-  .scene { height: 130vh; }
-  .scene-story { height: 210vh; }
-  .scene-foot { height: 100vh; }
-  .stage {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 4.5rem 0 2rem;
-    pointer-events: none;
-  }
-  .scene-foot .stage { justify-content: flex-end; }
-  [data-on] > .stage { z-index: 1; }
-  [data-on] > .stage a, [data-on] > .stage button, [data-on] > .stage [data-allow-copy] { pointer-events: auto; }
+.animate-fade-in {
+  animation: fadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* The two beats of a story scene. Off the stage they simply follow one
-   another, and the reprise of the line is not needed. */
-.reprise, .route { display: none; }
-@media (min-width: 1180px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
-  .reprise { display: block; }
-  .route { display: flex; }
-  .opening {
-    position: absolute;
-    top: 50%;
-    width: 50%;
-    transform: translateY(-50%);
-    transition: opacity 260ms ease, transform 420ms var(--ease-out);
+/* Idle terminal caret. Steps rather than eases, like a real one. */
+@keyframes caretBlink {
+
+  0%,
+  49% {
+    opacity: 1;
   }
-  [data-beat] .opening { opacity: 0; transform: translateY(calc(-50% - 5rem)); }
-  .scene-story[data-on]:not([data-beat]) .facts .cue {
+
+  50%,
+  100% {
     opacity: 0;
-    transform: translateY(1.75rem);
-    filter: blur(6px);
-    transition: opacity 240ms ease, transform 240ms ease, filter 240ms ease;
   }
-  .scene-story[data-on]:not([data-beat]) .facts .letters { opacity: 0; transition: opacity 200ms ease; }
-  .scene-story:not([data-beat]) .facts { visibility: hidden; transition: visibility 0s 240ms; }
 }
 
-/* A short laptop screen: the facts drop the reprise and close up. */
-@media (min-width: 1180px) and (min-height: 740px) and (max-height: 850px) {
-  .reprise { display: none; }
-  .facts { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 2.5rem; }
+.animate-caret {
+  animation: caretBlink 1.05s step-end infinite;
 }
 
-/* A letter still being decided shows its guess in place of itself, so the
-   word keeps its width while it settles. */
-.letter { position: relative; display: inline-block; }
-.letter[data-guess] { color: transparent; }
-.letter[data-guess]::after { content: attr(data-guess); position: absolute; inset: 0; text-align: center; color: var(--hot); }
-@media (prefers-reduced-motion: no-preference) {
-  .letters { opacity: 0; transition: opacity 200ms ease; }
-  [data-on] .letters { opacity: 1; transition-delay: 160ms; }
+/* Live-status ring. Marks a system that is actually serving traffic, so it
+   is the one thing on the page allowed to loop. Transform and opacity only. */
+@keyframes livePing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
 }
 
-/* How far through the page. */
-@supports (animation-timeline: scroll()) {
-  .progress { position: fixed; inset: auto 0 0; z-index: 30; height: 4px; background: var(--ink); transform-origin: left; animation: progress linear both; animation-timeline: scroll(root); }
+.animate-live-ping {
+  animation: livePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
-@keyframes progress { from { transform: scaleX(0); } }
+
+/* Shimmer for skeleton loaders only, never decoration */
+@keyframes shimmerSweep {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.skeleton {
+  @apply relative overflow-hidden bg-muted;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.07), transparent);
+  animation: shimmerSweep 1.6s ease-in-out infinite;
+}
+
+@keyframes slideRight {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-progress {
+  transform-origin: left center;
+  animation: slideRight 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.progress-liquid {
+  background: hsl(var(--accent));
+}
+
+/* ============================================================
+   ACCESSIBILITY OVERRIDES
+   ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: hsl(var(--surface-raised));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Ambient particles on touch devices: the field is painted once, two tiles
+   tall, and slides up by exactly one tile. Compositor only. */
+.particle-drift { will-change: transform; animation: particle-drift 150s linear infinite; }
+@keyframes particle-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
 }
 
 /* Copy protection: no selection on the page except opted-in elements (the

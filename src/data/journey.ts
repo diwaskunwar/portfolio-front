@@ -1,20 +1,33 @@
-/* The career as data: read by the page and by the 3D model beside it. */
+/* The career as data. Read by ProfessionalJourney. */
 
 export interface Entry {
   /** `detour` is the self-taught stretch: no institution, no employer. */
   kind: 'study' | 'work' | 'detour';
+  /** Large chapter marker. Free text so an undated chapter is not invented. */
+  year: string;
   title: string;
-  /**
-   * The chapter's opening line, with a nod to Game of Thrones. Each one has
-   * to be a plain, true sentence for someone who never saw the show.
-   */
-  joke: string;
   org: string;
   location?: string;
   period: string;
   /** Aside, such as a promotion track or an overlap with study. */
   note?: string;
+  /**
+   * One line of chapter epigraph, carrying a nod to Game of Thrones.
+   *
+   * The rule every one of these follows: it has to land for someone who has
+   * never seen the show. The reference is a second layer for whoever catches
+   * it, never the thing carrying the meaning — a founder who does not watch
+   * television should read a plain, true sentence about this chapter and
+   * miss nothing. That is also why there are six across the whole timeline
+   * and not one per paragraph: a running joke, not a costume.
+   */
+  epigraph?: string;
+  /** The chapter as a developer would type it. Read before the prose is. */
+  command: string;
+  /** Prompt symbol. null where the chapter is source, not shell. */
+  prefix?: string | null;
   current?: boolean;
+  /** One bragging line, set in ember beside the period. Facts only. */
   badge?: string;
   domains?: string[];
   description: string[];
@@ -28,8 +41,11 @@ export interface Entry {
 export const ENTRIES: Entry[] = [
   {
     kind: 'study',
+    year: 'Earlier',
     title: 'High School',
-    joke: 'You know nothing. That was the whole appeal.',
+    command: '10 CLS\n20 PRINT "HELLO, WORLD"\n30 GOTO 20\nRUN',
+    prefix: null,
+    epigraph: 'You know nothing. That was the whole appeal.',
     org: 'Caspian Valley College, Kumaripati',
     location: 'Lalitpur, Nepal',
     period: 'Completed',
@@ -39,8 +55,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'study',
+    year: '2019',
     title: 'Bachelor in Computer Application',
-    joke: 'Winter is coming. It came, and it stayed five years.',
+    command: 'git checkout -b bca-2019   # ran 5 years, not 4',
+    epigraph: 'Winter is coming. It came, and it stayed five years.',
     org: 'Kathmandu College of Technology, Tribhuvan University',
     location: 'Bhaktapur, Nepal',
     period: 'Sep 2019 to Jun 2024',
@@ -52,8 +70,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'detour',
+    year: '2020',
     title: 'Learning it in the wrong order',
-    joke: 'Chaos is a ladder. I climbed it in the wrong order.',
+    command: 'npm create vite@latest && php artisan serve',
+    epigraph: 'Chaos is a ladder. I climbed it in the wrong order.',
     org: 'Self-taught, between lockdowns',
     period: '2020 to 2023',
     note: 'The part nobody puts on a resume',
@@ -66,8 +86,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
+    year: '2023',
     title: 'Data Science Intern',
-    joke: 'The night is dark and full of dataframes.',
+    command: 'pip install pandas scrapy fastapi',
+    epigraph: 'The night is dark and full of dataframes.',
     org: 'Inspiring Lab',
     location: 'Lalitpur, Nepal',
     period: 'Nov 2023 to Mar 2024',
@@ -81,8 +103,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
+    year: '2024',
     title: 'Machine Learning Engineer',
-    joke: 'Production, like the North, remembers.',
+    command: 'python finetune.py --model domain-llm --quantize int8',
+    epigraph: 'Production, like the North, remembers.',
     org: 'Next AI',
     location: 'Kathmandu, Nepal',
     period: 'Jun 2024 to Mar 2026',
@@ -101,8 +125,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
+    year: '2026',
     title: 'Senior AI Engineer',
-    joke: 'All services must die. Mine leave a trace.',
+    command: 'hermes run --agents 6 --trace --reverse-engineer',
+    epigraph: 'All services must die. Mine leave a trace.',
     org: 'CantorDust',
     location: 'Kathmandu, Nepal',
     period: 'Apr 2026 to Oct 2026',
@@ -118,8 +144,10 @@ export const ENTRIES: Entry[] = [
   },
   {
     kind: 'work',
+    year: '2026',
     title: 'AI Engineer',
-    joke: 'A large company has many faces. Each one wants an AI.',
+    command: 'hulas ai rollout --scope group-wide --measure-impact',
+    epigraph: 'A large company has many faces. Each one wants an AI.',
     org: 'Hulas Infra',
     location: 'Kathmandu, Nepal',
     period: 'Nov 2026 to now',
