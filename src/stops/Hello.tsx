@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { PROFILE } from '@/data/profile';
 import { EASE, useStop } from '@/flight/state';
 import Domains from './Domains';
@@ -91,10 +91,10 @@ const Hello = () => {
         <>
             <div ref={top} className={`px-6 text-center ${still ? 'w-full' : 'absolute inset-x-0 top-0'}`}>
                 <h2 aria-label={`Hi, I’m ${PROFILE.name}.`} className="whitespace-nowrap text-[clamp(1.7rem,8.1vw,2.6rem)] leading-[1.05] tracking-[-0.045em] md:text-[clamp(2.8rem,min(4.9vw,8.4vh),4.8rem)]">
-                    <motion.span aria-hidden="true" {...rise(0)} className="inline-block whitespace-pre font-medium text-muted-foreground">Hi, I’m </motion.span>
+                    <m.span aria-hidden="true" {...rise(0)} className="inline-block whitespace-pre font-medium text-muted-foreground">Hi, I’m </m.span>
                     <span ref={name} aria-hidden="true" className="font-medium">{[...`${PROFILE.name}.`].map((c, i) => <span key={i} className="inline-block whitespace-pre">{c}</span>)}</span>
                 </h2>
-                <motion.p {...rise(0.2)} className="mt-3 text-base text-muted-foreground md:mt-4 md:text-xl">AI Engineer in Kathmandu, where it is <time className="tabular-nums text-foreground">{time}</time></motion.p>
+                <m.p {...rise(0.2)} className="mt-3 text-base text-muted-foreground md:mt-4 md:text-xl">AI Engineer in Kathmandu, where it is <time className="tabular-nums text-foreground">{time}</time></m.p>
             </div>
             <div ref={fields} className={`mx-auto max-w-[78rem] px-3 md:px-[4vw] ${still ? 'mt-12 w-full' : 'absolute inset-x-0'}`}>
                 <Domains />

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { m, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
 import { useStop } from '@/flight/state';
 import { Frame } from './parts';
 
@@ -26,8 +26,8 @@ const Word = ({ text, i, order }: { text: string; i: number; order: MotionValue<
     const go = () => { pull.set(1); window.setTimeout(() => pull.set(0), 620); };
     return (
         <span className="relative inline-block" onPointerEnter={(e) => e.pointerType === 'mouse' && go()} onClick={go}>
-            <motion.span aria-hidden="true" style={{ opacity: ghost }} className="absolute inset-0">{text}</motion.span>
-            <motion.span style={{ x: tx, y: ty, rotate, scale, opacity }} className="inline-block will-change-transform">{text}</motion.span>
+            <m.span aria-hidden="true" style={{ opacity: ghost }} className="absolute inset-0">{text}</m.span>
+            <m.span style={{ x: tx, y: ty, rotate, scale, opacity }} className="inline-block will-change-transform">{text}</m.span>
         </span>
     );
 };
@@ -36,7 +36,7 @@ const Speck = ({ text, i, order }: { text: string; i: number; order: MotionValue
     const at = useMemo(() => ({ x: ((i * 61) % 97) - 48, y: ((i * 37) % 83) - 41, r: ((i * 53) % 120) - 60, s: 0.9 + ((i * 7) % 5) * 0.42 }), [i]);
     const o = useTransform(order, [0, 0.12 + i * 0.02, 0.3 + i * 0.022], [0.32, 0.32, 0]);
     const y = useTransform(order, [0, 0.5], [`${at.y}vh`, `${at.y + 34}vh`]);
-    return <motion.span aria-hidden="true" style={{ x: `${at.x}vw`, y, rotate: at.r, opacity: o, fontSize: `${at.s}em` }} className="absolute left-1/2 top-1/2">{text}</motion.span>;
+    return <m.span aria-hidden="true" style={{ x: `${at.x}vw`, y, rotate: at.r, opacity: o, fontSize: `${at.s}em` }} className="absolute left-1/2 top-1/2">{text}</m.span>;
 };
 
 /** A mess that puts itself in order. Touch a word to see where it was. */
@@ -50,10 +50,10 @@ const Sorted = () => {
             <p aria-label={LINE.join(' ')} onPointerEnter={() => setTouched(true)} className="relative mx-auto flex max-w-[7.7em] cursor-default flex-wrap justify-center gap-x-[0.24em] text-[clamp(2.9rem,min(9.4vw,17vh),9rem)] font-medium leading-[0.98] tracking-[-0.05em]">
                 {LINE.map((w, i) => <Word key={i} text={w} i={i} order={progress} />)}
             </p>
-            <motion.div style={{ opacity: after }} className="relative">
+            <m.div style={{ opacity: after }} className="relative">
                 <p className="mx-auto mt-9 max-w-[38ch] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-snug tracking-[-0.02em]">I built agents for the pharmaceutical industry, where a true number in the wrong place is still wrong.</p>
                 <p className="mt-4 text-lg text-muted-foreground">{touched ? 'It always finds its way back.' : 'Touch a word.'}</p>
-            </motion.div>
+            </m.div>
         </Frame>
     );
 };

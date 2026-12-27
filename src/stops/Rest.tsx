@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Download, X } from 'lucide-react';
 import TextResume from '@/components/TextResume';
 import { INTERESTS } from '@/data/interests';
@@ -31,7 +31,7 @@ export const Work = ({ product: p }: { product: Product }) => {
                 {p.name.split(' ').map((w, k) => (
                     <span key={k} aria-hidden="true" className="inline-flex overflow-hidden pb-[0.13em] pl-[0.03em] pr-[0.06em] -mb-[0.13em]">
                         {[...w].map((c, i) => (
-                            <motion.span key={i} initial={false} animate={{ y: active ? '0%' : '105%' }} transition={{ duration: 0.8, ease: EASE, delay: active ? 0.03 * i : 0 }} whileHover={{ y: '-9%', transition: { duration: 0.25 } }}>{c}</motion.span>
+                            <m.span key={i} initial={false} animate={{ y: active ? '0%' : '105%' }} transition={{ duration: 0.8, ease: EASE, delay: active ? 0.03 * i : 0 }} whileHover={{ y: '-9%', transition: { duration: 0.25 } }}>{c}</m.span>
                         ))}
                     </span>
                 ))}

@@ -1,20 +1,12 @@
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
-import Amv from '@/stops/Amv';
-import Belts from '@/stops/Belts';
-import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
-import Chat from '@/stops/Chat';
+import { Results, Rung, School, Torch, Year } from '@/stops/Chapters';
 import Hello from '@/stops/Hello';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import Papers from '@/stops/Papers';
-import Pv from '@/stops/Pv';
 import { Away, Commits, End, Work } from '@/stops/Rest';
-import Search from '@/stops/Search';
-import Sorted from '@/stops/Sorted';
-import Trace from '@/stops/Trace';
-import Taught from '@/stops/Taught';
 import { Big, Opening, Phase } from '@/stops/parts';
+import { Amv, Belts, Chat, Papers, Pv, Search, Sorted, Steel, Trace, Taught } from './late';
 import type { Place } from './Flight';
 
 /** A chapter's first place. Its name then stays at the top to the end. */
@@ -103,8 +95,8 @@ export const ROUTE: Place[] = [
     { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, node: <Amv /> },
     { id: 'pv', to: [0, -1.05], stay: 160, node: <Pv /> },
 
-    chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
-    { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },
+    chapter('steel-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
+    { id: 'steel', to: [0, -1.05], stay: 95, node: <Steel /> },
 
     /* Round. */
     { id: 'built', name: 'What I built', open: true, to: [1.05, -0.3], turn: 24, stay: 16, node: <Big sub="Six products in real use. Four of them you can open right now.">What I built</Big> },

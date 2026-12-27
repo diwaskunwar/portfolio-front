@@ -17,22 +17,6 @@ export interface Product {
   impact?: { value: string; label: string };
 }
 
-/* The three industries the work actually shipped into. */
-export const DOMAINS = [
-  {
-    name: 'Education',
-    work: 'Multi-modal language learning and multi-domain assistants, combining ASR, TTS, and vision with adaptive generation.',
-  },
-  {
-    name: 'Legal',
-    work: 'Agentic legal retrieval grounded strictly in Nepali precedents, Acts, Regulations, and the Constitution.',
-  },
-  {
-    name: 'Pharmaceutical',
-    work: 'Regulatory dossier automation with compliance validation and source-grounded calculation.',
-  },
-] as const;
-
 /* Products that reached real users, ordered by what they are proudest of.
    Distinct from the open source repositories further down the page. */
 export const FLAGSHIP: Product = {

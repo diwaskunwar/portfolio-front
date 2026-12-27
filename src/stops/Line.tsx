@@ -1,4 +1,4 @@
-import { motion, useTransform, type MotionValue } from 'framer-motion';
+import { m, useTransform, type MotionValue } from 'framer-motion';
 import { useStop } from '@/flight/state';
 
 const WORDS: [string, string?][] = [
@@ -11,13 +11,13 @@ const Word = ({ i, text, pill, p }: { i: number; text: string; pill?: string; p:
     const opacity = useTransform(p, [from, from + 0.045], [0.15, 1]);
     const fill = useTransform(p, [from, from + 0.07], [0, 1]);
     const color = useTransform(fill, (f) => (f > 0.6 ? '#0a0a0c' : '#f4f4f6'));
-    if (!pill) return <motion.span style={{ opacity }}>{text} </motion.span>;
+    if (!pill) return <m.span style={{ opacity }}>{text} </m.span>;
     return (
         <>
-            <motion.span style={{ opacity }} className="relative inline-block rounded-full px-[0.3em]">
-                <motion.span aria-hidden="true" style={{ scaleX: fill }} className={`absolute inset-0 -z-10 origin-left rounded-full ${pill}`} />
-                <motion.span style={{ color }}>{text}</motion.span>
-            </motion.span>{' '}
+            <m.span style={{ opacity }} className="relative inline-block rounded-full px-[0.3em]">
+                <m.span aria-hidden="true" style={{ scaleX: fill }} className={`absolute inset-0 -z-10 origin-left rounded-full ${pill}`} />
+                <m.span style={{ color }}>{text}</m.span>
+            </m.span>{' '}
         </>
     );
 };

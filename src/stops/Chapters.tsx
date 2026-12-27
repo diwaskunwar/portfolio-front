@@ -89,31 +89,6 @@ export const Torch = () => {
     );
 };
 
-/** Hulas: a big company in the dark, switched on one window at a time. */
-export const Windows = () => {
-    const [on, setOn] = useState<Set<number>>(() => new Set([57]));
-    const wide = typeof window !== 'undefined' && window.innerWidth >= 768;
-    const cols = wide ? 20 : 10;
-    const all = cols * 7;
-    const add = (i: number) => setOn((s) => (s.has(i) ? s : new Set(s).add(i)));
-    const over = (e: PointerEvent) => {
-        const el = document.elementFromPoint(e.clientX, e.clientY);
-        const i = el instanceof HTMLElement ? el.dataset.w : undefined;
-        if (i) add(+i);
-    };
-    return (
-        <Frame>
-            <div onPointerMove={over} onPointerDown={over} aria-hidden="true" className="mx-auto mt-[6vh] grid w-full max-w-[min(56rem,92vh)] touch-pan-y gap-[5px] md:gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-                {Array.from({ length: all }, (_, i) => <span key={i} data-w={i} className={`aspect-[4/5] rounded-[2px] ${on.has(i) ? 'bg-foreground duration-75' : 'bg-foreground/[0.08] duration-1000'} transition-colors`} />)}
-            </div>
-            <Say className="mt-6">{on.size >= all ? 'That is the plan.' : 'Finding where AI changes how a large company works, then building it: one team at a time, from first prototype to daily use.'}</Say>
-            <Acts>
-                <Button onClick={() => { const i = Array.from({ length: all }, (_, k) => k); i.forEach((k) => window.setTimeout(() => (on.size >= all ? setOn(new Set([57])) : add(k)), on.size >= all ? 0 : ((k % cols) + Math.floor(k / cols)) * 38)); }}>{on.size >= all ? 'Start over' : 'Switch them on'}</Button>
-            </Acts>
-        </Frame>
-    );
-};
-
 /** What the work came to, side by side. */
 export const Results = ({ rows }: { rows: [string, string][] }) => (
     <Frame className="max-w-7xl">

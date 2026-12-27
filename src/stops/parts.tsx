@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { TITLE } from '@/flight/look';
 import { EASE, useStop } from '@/flight/state';
 
@@ -35,7 +35,7 @@ export const Opening = ({ title, what, when, children }: { title: string; what: 
             <h2 data-title className={`${TITLE} ${still ? '' : 'opacity-0'}`}>{title}</h2>
             <p className="mt-6 text-[clamp(1.1rem,1.9vw,1.7rem)] font-medium leading-snug tracking-[-0.02em]">{what}</p>
             <p className="mt-1.5 text-lg text-muted-foreground">{when}</p>
-            <motion.span initial={false} animate={{ scaleX: active ? 1 : 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }} className="mt-8 inline-block h-[2px] w-28 bg-ember" />
+            <m.span initial={false} animate={{ scaleX: active ? 1 : 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }} className="mt-8 inline-block h-[2px] w-28 bg-ember" />
             <p className="mx-auto mt-7 max-w-[24ch] text-balance text-[clamp(1.6rem,3.5vw,3.3rem)] font-medium italic leading-[1.1] tracking-[-0.03em]">“{children}”</p>
         </Frame>
     );

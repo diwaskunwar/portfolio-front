@@ -9,9 +9,6 @@ const RESUME_FILE_ID = '1nQBhjBfv3r36OhWtKwUjcZeb59i0bap2';
  */
 export const RESUME_DOWNLOAD_URL = `https://drive.google.com/uc?export=download&id=${RESUME_FILE_ID}`;
 
-/** Drive preview, for reading it in the browser without downloading. */
-export const RESUME_VIEW_URL = `https://drive.google.com/file/d/${RESUME_FILE_ID}/view`;
-
 export const GITHUB_URL = 'https://github.com/diwaskunwar';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/diwas-kunwar/';
 export const HUGGINGFACE_URL = 'https://huggingface.co/diwaskunwar10';
