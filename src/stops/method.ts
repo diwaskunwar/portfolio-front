@@ -32,10 +32,13 @@ export const validate = (ys: number[]) => {
     const left = Math.sqrt(LEVELS.reduce((s, x, i) => s + (ys[i] - m * x - c) ** 2, 0) / (LEVELS.length - 2));
     const amount = (area: number) => (Math.abs(m) > 0.01 ? (area - c) / m : 0);
 
-    const recovery = [[80, 962], [100, 1205], [120, 1452]].map(([put, area]) => (amount(area) / put) * 100);
-    const precision = rsd([1201, 1212, 1205, 1216, 1197, 1207].map(amount));
+    const known = [[80, 962], [100, 1205], [120, 1452]].map(([put, area]) => ({ put, area, found: amount(area) }));
+    const recovery = known.map((k) => (k.found / k.put) * 100);
+    const six = [1201, 1212, 1205, 1216, 1197, 1207].map(amount);
+    const precision = rsd(six);
     const fresh = amount(1211);
-    const drift = Math.abs(((amount(1203) - fresh) / fresh) * 100);
+    const later = amount(1203);
+    const drift = Math.abs(((later - fresh) / fresh) * 100);
     const lod = (3.3 * left) / Math.abs(m);
     const loq = (10 * left) / Math.abs(m);
     const good = {
@@ -45,7 +48,7 @@ export const validate = (ys: number[]) => {
         sharp: loq <= LEVELS[0],
         stable: drift <= 2,
     };
-    return { m, c, r2, amount, recovery, precision, drift, lod, loq, good, valid: Object.values(good).every(Boolean) };
+    return { m, c, r2, left, amount, known, recovery, six, precision, fresh, later, drift, lod, loq, good, valid: Object.values(good).every(Boolean) };
 };
 
 export const ramp = (p: number, a: number, b: number) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
