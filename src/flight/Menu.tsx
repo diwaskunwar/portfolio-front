@@ -7,24 +7,27 @@ import { pilot } from './state';
 
 interface Row { name: string; when?: string; to?: string; href?: string }
 
-/* Everything on the page, by what it is. `to` is a place on the route. */
+/* The page from top to bottom, in the order it is scrolled through. `to` is a
+   place on the route. */
 const GROUPS: { name: string; to?: string; rows: Row[] }[] = [
-    { name: 'About', to: 'about', rows: [{ name: 'Start', to: 'top' }, { name: 'About me', to: 'about' }, { name: 'Off the clock', to: 'off' }] },
+    { name: 'Start', to: 'top', rows: [{ name: 'diwas.kunwar', to: 'top' }, { name: 'About me', to: 'about' }, { name: 'What I do', to: 'line' }] },
     { name: 'Education', to: 'education', rows: [
         { name: 'Caspian Valley College', when: 'High School', to: 'school-line' },
         { name: 'Kathmandu College of Technology', when: '2019 to 2024', to: 'winter-line' },
         { name: 'Self-taught', when: '2020 to 2023', to: 'ladder-line' },
     ] },
     { name: 'Work', to: 'jobs', rows: [
-        { name: 'Hulas Infra', when: 'now', to: 'steel-line' },
-        { name: 'CantorDust', when: '2026', to: 'why-line' },
-        { name: 'Next AI', when: '2024 to 2026', to: 'shrink-line' },
         { name: 'Inspiring Lab', when: '2023 to 2024', to: 'torch-line' },
+        { name: 'Next AI', when: '2024 to 2026', to: 'shrink-line' },
+        { name: 'CantorDust', when: '2026', to: 'why-line' },
+        { name: 'Hulas Infra', when: 'now', to: 'steel-line' },
     ] },
     { name: 'What I built', to: 'built', rows: ALL.map((p, i) => ({ name: p.name, when: p.org, to: `work-${i}` })) },
-    { name: 'Proof', to: 'skills', rows: [{ name: 'Skills', to: 'skills' }, { name: 'Certificates', to: 'proof' }, { name: 'Open source', to: 'commits' }] },
+    { name: 'And more', to: 'skills', rows: [{ name: 'Skills', to: 'skills' }, { name: 'Certificates', to: 'proof' }, { name: 'Open source', to: 'commits' }, { name: 'Off the clock', to: 'off' }] },
     { name: 'Contact', to: 'end', rows: [{ name: 'Write to me', to: 'end' }, { name: 'Email', href: EMAIL_URL }, { name: 'Download résumé', href: RESUME_DOWNLOAD_URL }, { name: 'LinkedIn', href: LINKEDIN_URL }, { name: 'GitHub', href: GITHUB_URL }] },
 ];
+/* Where each comes on the way. */
+const STEPS = GROUPS.flatMap((g) => g.rows.flatMap((r) => (r.to ? [r.to] : [])));
 const LISTED = new Set(GROUPS.flatMap((g) => g.rows.map((r) => r.to)));
 
 /** The row the reader is at: the last one passed on the way here. */
@@ -60,7 +63,7 @@ const Menu = () => {
                                     const on = !!r.to && r.to === here;
                                     const inside = (
                                         <>
-                                            <span>{on && <span aria-hidden="true" className="mr-2.5 inline-block h-2 w-2 -translate-y-[0.12em] rounded-full bg-ember" />}{r.name}{r.href && <ArrowUpRight size={15} aria-hidden="true" className="ml-1.5 inline-block" />}</span>
+                                            <span className="flex items-baseline"><span aria-hidden="true" className={`w-8 shrink-0 text-[0.95rem] tabular-nums ${on ? 'text-ember' : 'text-muted-foreground'}`}>{r.to && STEPS.indexOf(r.to) + 1}</span><span>{r.name}{r.href && <ArrowUpRight size={15} aria-hidden="true" className="ml-1.5 inline-block" />}</span></span>
                                             {r.when && <span className="shrink-0 text-[0.95rem] tabular-nums text-muted-foreground">{r.when}</span>}
                                         </>
                                     );
