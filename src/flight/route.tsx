@@ -34,8 +34,8 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
  */
 export const ROUTE: Place[] = [
     { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
-    { id: 'line', size: 0.12, stay: 105, node: <Line /> },
-    { id: 'about', name: 'About me', to: [0, 1.4], stay: 28, node: <Big sub="I work from Kathmandu, Nepal. Six AI products I worked on are in use today, in education, law, pharma and business software.">I'm Diwas, AI Engineer at Hulas Infra.</Big> },
+    { id: 'about', name: 'About me', size: 0.12, stay: 30, node: <Big sub="AI Engineer at Hulas Infra, in Kathmandu, Nepal. Six AI products I worked on are in use today, in education, law, pharma and business software.">Hi, I’m Diwas Kunwar.</Big> },
+    { id: 'line', to: [1.05, 0], stay: 105, node: <Line /> },
 
     /* Fall to where it began. */
     {
