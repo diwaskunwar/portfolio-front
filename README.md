@@ -41,7 +41,7 @@ The rest came from the work itself:
 - **The camera** from wanting the page to feel like one ride, not a stack of sections
 - **The winter and the quotes** from Game of Thrones
 - **The steel building** from pre-engineered buildings: tapered frames, purlins, bracing, then sheeting, one bay at a time
-- **The charts and checks** from textbook method and process validation, on made-up data
+- **The two graphs an AI reads** from two old questions about any result: is the measuring right, and does it work every time? All data is made up
 
 Rules it keeps: near-black and white, colour only where it means something, one idea on screen at a time, and nothing decorative that could be shown working instead.
 

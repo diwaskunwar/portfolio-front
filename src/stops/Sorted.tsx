@@ -51,7 +51,7 @@ const Sorted = () => {
                 {LINE.map((w, i) => <Word key={i} text={w} i={i} order={progress} />)}
             </p>
             <m.div style={{ opacity: after }} className="relative">
-                <p className="mx-auto mt-9 max-w-[38ch] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-snug tracking-[-0.02em]">I built agents for the pharmaceutical industry, where a true number in the wrong place is still wrong.</p>
+                <p className="mx-auto mt-9 max-w-[38ch] text-balance text-[clamp(1.15rem,2.1vw,1.8rem)] font-medium leading-snug tracking-[-0.02em]">I built AI agents for careful paperwork, where a true number in the wrong place is still wrong.</p>
                 <p className="mt-4 text-lg text-muted-foreground">{touched ? 'It always finds its way back.' : 'Touch a word.'}</p>
             </m.div>
         </Frame>

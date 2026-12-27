@@ -9,7 +9,7 @@ import { Frame, Say } from './parts';
 
 /* Each product in one plain sentence. */
 const PITCH: Record<string, string> = {
-    Dolpo: 'Writes the paperwork a medicine needs, and checks every number twice.',
+    Dolpo: 'Helps write the long documents, and checks the numbers.',
     LEX: 'Ask it about Nepali law. It answers with the page it read.',
     EKO: 'One conversation that gets things done in three different businesses.',
     Napp: 'Teaches a language by listening to you speak it.',

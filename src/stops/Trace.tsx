@@ -1,27 +1,25 @@
-import { ramp } from './method';
-import { useScene } from './useScene';
+import { ramp, useScene } from './useScene';
 
 /*
  * A number can be real, traced to its page, and still be the wrong number
- * for where it stands. The table and the report line are made up.
+ * for where it stands. The table and the note are made up.
  */
 const HOT = '#f07a35';
 const SKY = '#38bdf8';
 const INK = '#f4f4f6';
-const COLS = [['r', 340], ['r²', 510], ['slope', 670]] as const;
+const COLS = [['made', 340], ['sold', 510], ['left', 670]] as const;
 const ROWS = [
-    { name: 'Substance A', y: 112, cells: ['0.9997', '0.9994', '12.07'] },
-    { name: 'Substance B', y: 166, cells: ['0.9985', '0.9970', '9.64'] },
+    { name: 'Monday', y: 112, cells: ['150', '112', '38'] },
+    { name: 'Tuesday', y: 166, cells: ['120', '94', '26'] },
 ];
 const SLOT = { x: 510, y: 324 };
 const BIG = 'fill-current text-[31px] md:text-[25px] font-medium tabular-nums';
 
 interface Try { value: string; at: [number, number] | null; say: string; there: string; here: string; so: string }
 const TRIES: Try[] = [
-    { value: '0.9999', at: null, say: 'It looks perfect. Where did it come from?', there: 'No. It is on no page.', here: 'No.', so: 'Made up. A trace catches this one.' },
-    { value: '0.9970', at: [1, 1], say: 'This one is real. So is it right?', there: 'Yes, in the table.', here: 'No. It is substance B’s.', so: 'A trace alone would have let it through.' },
-    { value: '0.9997', at: [0, 0], say: 'Right substance this time.', there: 'Yes, in the right row.', here: 'No. That is r, not r².', so: 'One column off, and close enough to fool a reader.' },
-    { value: '0.9994', at: [0, 1], say: 'Right source, and the right place.', there: 'Yes, in the table.', here: 'Yes. Substance A, r².', so: 'Only now does it stay.' },
+    { value: '118', at: null, say: 'It looks right. Where did it come from?', there: 'No. It is on no page.', here: 'No.', so: 'Made up.' },
+    { value: '94', at: [1, 1], say: 'This one is real. So is it right?', there: 'Yes, in the table.', here: 'No. That is Tuesday.', so: 'True, and still wrong.' },
+    { value: '112', at: [0, 1], say: 'Right source, and the right place.', there: 'Yes, in the table.', here: 'Yes. Monday, sold.', so: 'Only now does it stay.' },
 ];
 
 /** Two questions for every value: was it there, and should it be here? */
@@ -42,8 +40,8 @@ const Trace = () => {
 
     return (
         <div className="mx-auto w-full max-w-6xl px-5 pt-[14vh] text-center md:pt-[max(11vh,98px)]">
-            <p className="mx-auto flex min-h-[2.2em] max-w-[24ch] items-center justify-center text-balance text-[clamp(1.3rem,min(3vw,5vh),2.7rem)] font-medium leading-[1.08] tracking-[-0.035em] md:min-h-[1.2em] md:max-w-none">{on ? it.say : 'The report has a gap. Which number goes in?'}</p>
-            <svg viewBox="0 0 760 380" role="img" aria-label={`A source table above, a report line below. ${on ? `${it.value}: was it there? ${it.there} Should it be here? ${it.here}` : ''}`} className="mx-auto mt-2 w-full overflow-visible md:mt-[1.4vh] md:max-w-[min(100%,88vh,calc((100vh-400px)*2))]" style={{ opacity: ramp(p, 0, 0.08) }}>
+            <p className="mx-auto flex min-h-[2.2em] max-w-[24ch] items-center justify-center text-balance text-[clamp(1.3rem,min(3vw,5vh),2.7rem)] font-medium leading-[1.08] tracking-[-0.035em] md:min-h-[1.2em] md:max-w-none">{on ? it.say : 'The note has a gap. Which number goes in?'}</p>
+            <svg viewBox="0 0 760 380" role="img" aria-label={`A source table above, a line of a note below. ${on ? `${it.value}: was it there? ${it.there} Should it be here? ${it.here}` : ''}`} className="mx-auto mt-2 w-full overflow-visible md:mt-[1.4vh] md:max-w-[min(100%,88vh,calc((100vh-400px)*2))]" style={{ opacity: ramp(p, 0, 0.08) }}>
                 <rect x="20" y="14" width="720" height="184" rx="6" fill="#121214" stroke="currentColor" strokeOpacity="0.3" />
                 {/* Where the right one has to be: this row, this column. */}
                 <rect x="34" y={ROWS[0].y - 24} width={692 * cross} height="48" rx="4" fill="currentColor" opacity="0.1" />
@@ -58,7 +56,7 @@ const Trace = () => {
                     </g>
                 ))}
                 <rect x="20" y="282" width="720" height="84" rx="6" fill={INK} />
-                <text x="48" y={SLOT.y + 9} className="text-[31px] font-medium md:text-[25px]" fill="#0a0a0c">Substance A has an r² of</text>
+                <text x="48" y={SLOT.y + 9} className="text-[31px] font-medium md:text-[25px]" fill="#0a0a0c">On Monday we sold</text>
                 <rect x={SLOT.x - 66} y={SLOT.y - 25} width="132" height="50" rx="25" fill={land > 0.9 && second > 0.5 ? ink : '#d9d9de'} stroke="#0a0a0c" strokeOpacity="0.35" strokeDasharray={land ? undefined : '5 6'} style={{ transition: 'fill 300ms' }} />
                 <text x={SLOT.x} y={SLOT.y + 9 - (1 - land) * 34} textAnchor="middle" className="text-[31px] font-medium tabular-nums md:text-[25px]" fill="#0a0a0c" opacity={land}>{it.value}</text>
                 <path key={scene} d={thread} pathLength={1} fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 1" strokeDashoffset={1 - back} opacity={back ? 1 : 0} />

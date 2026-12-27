@@ -74,7 +74,7 @@ export const usedAt = (skill: string): string[] => {
 export const SKILL_GROUPS: { name: string; skills: string[] }[] = [
     {
         name: 'Agents and language models',
-        skills: ['LLMs', 'Agentic AI', 'Multi-agent orchestration', 'LangGraph', 'LangChain', 'LlamaIndex', 'Hermes Agent'],
+        skills: ['LLMs', 'Agentic AI', 'Multi-agent orchestration', 'LangGraph', 'LangChain', 'LlamaIndex'],
     },
     { name: 'Training and serving models', skills: ['PyTorch', 'Hugging Face', 'Finetuning', 'Quantization'] },
     { name: 'Search and data', skills: ['Agentic RAG', 'Qdrant', 'MongoDB', 'MySQL', 'Redis', 'MinIO', 'Pandas', 'Scrapy', 'Selenium'] },
