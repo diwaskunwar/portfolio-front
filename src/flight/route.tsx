@@ -4,9 +4,9 @@ import { Results, Rung, School, Torch, Year } from '@/stops/Chapters';
 import Hello from '@/stops/Hello';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import { Away, Commits, End, Work } from '@/stops/Rest';
+import { Commits, Work } from '@/stops/Rest';
 import { Big, Opening, Phase } from '@/stops/parts';
-import { Amv, Belts, Chat, Papers, Pv, Search, Sorted, Steel, Trace, Taught } from './late';
+import { Amv, Away, Belts, Chat, End, Papers, Pv, Search, Sorted, Steel, Trace, Taught } from './late';
 import type { Place } from './Flight';
 
 /** A chapter's first place. Its name then stays at the top to the end. */
@@ -105,7 +105,7 @@ export const ROUTE: Place[] = [
     { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 40, node: <Belts /> },
     { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 34, node: <Papers /> },
     { id: 'commits', name: 'Open source', to: [-1.1, 0], stay: 30, node: <Commits /> },
-    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 26, node: <Away /> },
+    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 120, least: 6, node: <Away /> },
 
     /* And a long way down to the last thing. */
     { id: 'end', name: 'Contact', to: [0, 1.9], turn: 5, way: 50, stay: 40, node: <End /> },

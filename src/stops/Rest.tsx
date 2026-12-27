@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { m } from 'framer-motion';
-import { ArrowUpRight, Check, Copy, Download, X } from 'lucide-react';
-import TextResume from '@/components/TextResume';
-import { INTERESTS } from '@/data/interests';
+import { ArrowUpRight } from 'lucide-react';
 import type { Product } from '@/data/products';
 import { EASE, useStop } from '@/flight/state';
 import { useContributionCalendar } from '@/hooks/useContributionCalendar';
-import { EMAIL, EMAIL_URL, GITHUB_URL, HUGGINGFACE_URL, LINKEDIN_URL, RESUME_DOWNLOAD_URL } from '@/lib/links';
-import { Button, Frame, Say } from './parts';
+import { GITHUB_URL } from '@/lib/links';
+import { Frame, Say } from './parts';
 
 /* Each product in one plain sentence. */
 const PITCH: Record<string, string> = {
@@ -64,46 +62,3 @@ export const Commits = () => {
         </Frame>
     );
 };
-
-/** What he does when nothing is training. */
-export const Away = () => (
-    <Frame className="max-w-5xl">
-        <h2 className="text-[clamp(2.6rem,min(8vw,13vh),7.5rem)] font-medium leading-[0.94] tracking-[-0.055em]">Off the clock</h2>
-        <ul className="mt-9 grid gap-x-12 gap-y-6 text-left sm:grid-cols-2 md:mt-14 md:gap-y-10">
-            {INTERESTS.map((x) => (
-                <li key={x.name}>
-                    <p className="text-[clamp(1.35rem,2.6vw,2.3rem)] font-medium tracking-[-0.035em]">{x.name}</p>
-                    <p className="mt-1 text-base leading-snug text-muted-foreground md:text-lg">{x.aside}</p>
-                </li>
-            ))}
-        </ul>
-    </Frame>
-);
-
-export const End = () => {
-    const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-    const text = useRef<HTMLDialogElement>(null);
-    const copy = async () => {
-        try { await navigator.clipboard.writeText(EMAIL); setState('done'); } catch { setState('failed'); }
-        window.setTimeout(() => setState('idle'), 2400);
-    };
-    return (
-        <Frame>
-            <p className="mx-auto max-w-[14ch] text-balance text-[clamp(2.7rem,8.4vw,8.4rem)] font-medium leading-[0.97] tracking-[-0.05em]">Where to next?</p>
-            <p data-allow-copy className="mt-9 text-[clamp(1.2rem,3vw,2.5rem)] font-medium tracking-[-0.025em]"><a href={EMAIL_URL} className="underline decoration-ember decoration-2 underline-offset-[0.25em]">{EMAIL}</a></p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-                <Button onClick={copy}>{state === 'done' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}<span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Could not copy' : 'Copy email'}</span></Button>
-                <a href={RESUME_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-foreground/25 px-6 font-medium hover:border-foreground"><Download size={17} aria-hidden="true" /> Résumé</a>
-                <button type="button" onClick={() => text.current?.showModal()} className="min-h-12 px-4 font-medium text-muted-foreground hover:text-foreground">Plain text version</button>
-                <dialog ref={text} aria-label="Plain text version" onClick={(e) => e.target === text.current && text.current.close()} className="more"><form method="dialog" className="sticky top-0 flex justify-end p-4"><button aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full border border-foreground/25 bg-background"><X size={18} /></button></form><div className="-mt-20 text-left"><TextResume /></div></dialog>
-            </div>
-            <p className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-muted-foreground">
-                <a className="py-1 hover:text-foreground" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a className="py-1 hover:text-foreground" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a className="py-1 hover:text-foreground" href={HUGGINGFACE_URL} target="_blank" rel="noopener noreferrer">Hugging Face</a>
-                <span className="py-1">Designed and developed by <s>Claude</s> Diwas Kunwar</span>
-            </p>
-        </Frame>
-    );
-};
-

@@ -10,7 +10,7 @@ export const INTERESTS: Interest[] = [
     {
         name: 'Football',
         detail: 'Ninety minutes, twenty two agents, no central orchestrator.',
-        aside: 'Expected goals and actual goals are two very different distributions.',
+        aside: 'Expected goals and actual goals are two very different distributions. The residuals are the fun part.',
     },
     {
         name: 'Travelling',

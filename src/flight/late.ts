@@ -12,8 +12,10 @@ const late = (load: () => Promise<{ default: ComponentType }>) => {
 export const fetchLate = () => { waiting.splice(0).forEach((load) => void load().catch(() => {})); };
 
 export const Amv = late(() => import('@/stops/Amv'));
+export const Away = late(() => import('@/stops/Away'));
 export const Belts = late(() => import('@/stops/Belts'));
 export const Chat = late(() => import('@/stops/Chat'));
+export const End = late(() => import('@/stops/End'));
 export const Papers = late(() => import('@/stops/Papers'));
 export const Pv = late(() => import('@/stops/Pv'));
 export const Search = late(() => import('@/stops/Search'));

@@ -100,7 +100,7 @@ const Flight = ({ places }: { places: Place[] }) => {
         const n = places.length;
         const go = (i: number, soft: boolean) => {
             if (still) spots.current[i]?.scrollIntoView();
-            else window.scrollTo({ top: ((times[i].from + (times[i].till - times[i].from) * 0.35) / 100) * window.innerHeight, behavior: soft ? 'smooth' : 'instant' });
+            else window.scrollTo({ top: ((times[i].from + (i ? (times[i].till - times[i].from) * 0.35 : 0)) / 100) * window.innerHeight, behavior: soft ? 'smooth' : 'instant' });
         };
         if (still) {
             pilot.flyTo = (id) => go(places.findIndex((p) => p.id === id), false);

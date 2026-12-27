@@ -33,7 +33,7 @@ const Name = () => {
             el.style.transform = `translateX(${(-gap * size * smooth(on / 0.35)).toFixed(2)}px) scale(${size.toFixed(4)})`;
             if (arrow.current) {
                 arrow.current.style.opacity = Math.max(0, 1 - p * 9).toFixed(3);
-                arrow.current.style.visibility = p > 0.11 ? 'hidden' : 'visible';
+                arrow.current.style.visibility = p > 0.11 ? 'hidden' : '';
             }
         };
         const measure = () => {
