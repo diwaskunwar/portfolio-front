@@ -1,11 +1,12 @@
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
+import Amv from '@/stops/Amv';
 import Belts from '@/stops/Belts';
 import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
 import Line from '@/stops/Line';
 import Name from '@/stops/Name';
-import Dossier from '@/stops/Dossier';
 import Papers from '@/stops/Papers';
+import Pv from '@/stops/Pv';
 import { Away, Commits, End, Work } from '@/stops/Rest';
 import Sorted from '@/stops/Sorted';
 import Taught from '@/stops/Taught';
@@ -92,7 +93,8 @@ export const ROUTE: Place[] = [
     /* Right, then out: the reason behind the numbers. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
     { id: 'sorted', to: [1.05, 0], stay: 80, node: <Sorted /> },
-    { id: 'dossier', to: [0, -0.9], size: 4.6, stay: 135, node: <Dossier /> },
+    { id: 'amv', to: [0, -0.9], size: 4.6, stay: 125, node: <Amv /> },
+    { id: 'pv', to: [1.05, 0], stay: 115, node: <Pv /> },
 
     chapter('windows-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [0, -1.25] }),
     { id: 'windows', to: [0, -1.05], stay: 38, node: <Windows /> },

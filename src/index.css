@@ -395,4 +395,4 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 
 /* The peaks start in the middle and make room for what they decide. */
-@media (min-width: 768px) { #at-dossier { --mid: 1; } }
+@media (min-width: 768px) { #at-amv, #at-pv { --mid: 1; } }
