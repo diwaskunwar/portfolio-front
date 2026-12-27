@@ -18,6 +18,9 @@ export interface Place {
     /** Scroll spent there, and on the way to the next. Hundredths of a screen. */
     stay?: number;
     way?: number;
+    /** Seconds it takes at least to scroll through it. More for a place with
+        several things to show one after another. */
+    least?: number;
     snow?: boolean;
     /** Opens a chapter. Its name shrinks to the top and stays to the end. */
     title?: string;
@@ -35,10 +38,12 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 /* Never quite still at either end, so one move runs into the next. */
 const glide = (t: number) => 0.1 * t + 0.9 * t * t * t * (t * (t * 6 - 15) + 10);
-/* A hard flick may not outrun the camera by more than this, in hundredths
-   of a screen, and every place gets at least this long, in seconds. */
-const LEAD = 95;
-const LEAST = 0.55;
+/* How fast the camera may be made to go between places, in hundredths of a
+   screen a second, how much of a turn of the wheel counts, and how long the
+   camera goes on after the hand stops, in seconds. */
+const FAST = 110;
+const TOUCHY = 0.6;
+const CARRY = 0.4;
 const STAY = 24;
 const WAY = 42;
 
@@ -147,7 +152,15 @@ const Flight = ({ places }: { places: Place[] }) => {
         const read = () => (window.scrollY / window.innerHeight) * 100;
         let pos = read();
         let by: 'wheel' | 'touch' | '' = '';
-        let most = 200;
+        /* The fastest the camera may go where it is: slow at a place, quicker
+           on the way, and slowing down before the next one is reached. */
+        const pace = places.map((p, i) => Math.min(FAST, (times[i].till - times[i].from) / (p.least ?? (p.run ? 0.2 : 0.5))));
+        const limit = () => {
+            const i = Math.max(0, times.findIndex((s) => pos < s.next || s === times[n - 1]));
+            if (pos <= times[i].till || i === n - 1) return pace[i];
+            return Math.min(places[i].run ? 60 : FAST, pace[i] + (pos - times[i].till) * 5, pace[i + 1] + (times[i].next - pos) * 5);
+        };
+        const ahead = () => Math.max(7, limit() * CARRY);
         let aim = window.scrollY;
         let now = -1;
         let frame = 0;
@@ -159,12 +172,12 @@ const Flight = ({ places }: { places: Place[] }) => {
             frame = requestAnimationFrame(tick);
             const dt = Math.min(0.05, (t - (last || t)) / 1000);
             last = t;
+            if (by === 'wheel' && Math.abs(read() - pos) > ahead() + 1) { aim = lead(window.scrollY); window.scrollTo({ top: aim, behavior: 'instant' }); }
             const goal = Math.min(total, read());
             const step = (goal - pos) * (1 - Math.exp(-dt * 6.5));
             /* By wheel or finger nothing is flown past too fast to be seen.
                The menu, the keys and the scroll bar go straight there. */
-            const here = times.find((s) => pos < s.next) ?? times[n - 1];
-            most += (Math.min(210, Math.max(75, (here.next - here.from) / LEAST)) - most) * (1 - Math.exp(-dt * 5));
+            const most = limit();
             pos += by ? Math.max(-most * dt, Math.min(most * dt, step)) : step;
             /* Arrived. Without this it would creep, and redraw, for seconds. */
             if (Math.abs(goal - pos) < 0.004) pos = goal;
@@ -265,14 +278,26 @@ const Flight = ({ places }: { places: Place[] }) => {
         /* Keep the page itself from running on ahead of the camera. */
         const lead = (y: number) => {
             const u = window.innerHeight / 100;
-            return Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, Math.min((pos + LEAD) * u, Math.max((pos - LEAD) * u, y))));
+            return Math.max(0, Math.min(document.documentElement.scrollHeight - window.innerHeight, Math.min((pos + ahead()) * u, Math.max((pos - ahead()) * u, y))));
+        };
+        /* A trackpad goes on sending scroll, less and less of it, after the
+           fingers are lifted. That tail is not counted. */
+        const push = { when: 0, last: 0, peak: 0 };
+        const coasting = (e: WheelEvent) => {
+            const d = Math.abs(e.deltaY);
+            if (e.timeStamp - push.when > 150 || d > push.last * 1.2 + 1) push.peak = d;
+            push.when = e.timeStamp;
+            push.last = d;
+            push.peak = Math.max(push.peak, d);
+            return d < push.peak * 0.5;
         };
         const onWheel = (e: WheelEvent) => {
             if (e.ctrlKey || e.metaKey || !e.cancelable || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
             e.preventDefault();
             by = 'wheel';
+            if (coasting(e)) return;
             const from = Math.abs(aim - window.scrollY) < 2 ? aim : window.scrollY;
-            aim = lead(from + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1));
+            aim = lead(from + e.deltaY * TOUCHY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1));
             window.scrollTo({ top: aim, behavior: 'instant' });
         };
         const onTouch = () => { by = 'touch'; };

@@ -82,7 +82,7 @@ export const ENTRIES: Entry[] = [
       'PHP and Laravel came next, on the backend, where the reward is quieter and the bugs live a lot longer. That is where the habit of caring how a system actually runs came from.',
       'Python and AI/ML sat in the background the whole time. Borrowed notebooks, small models, no plan, and no idea it would become the job. It was just the tab that never got closed.',
     ],
-    skills: ['JavaScript', 'React', 'PHP', 'Laravel', 'MySQL', 'Python'],
+    skills: ['PHP', 'MySQL', 'Python'],
   },
   {
     kind: 'work',

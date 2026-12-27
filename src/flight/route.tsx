@@ -27,8 +27,8 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
  */
 export const ROUTE: Place[] = [
     { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
-    { id: 'about', name: 'About me', size: 0.12, stay: 135, node: <Hello /> },
-    { id: 'line', to: [1.05, 0], stay: 105, node: <Line /> },
+    { id: 'about', name: 'About me', size: 0.12, stay: 135, least: 3, node: <Hello /> },
+    { id: 'line', to: [1.05, 0], stay: 105, least: 2.5, node: <Line /> },
 
     /* Fall to where it began. */
     {
@@ -75,9 +75,9 @@ export const ROUTE: Place[] = [
 
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
-    { id: 'taught', size: 0.14, stay: 112, node: <Taught /> },
-    { id: 'search', to: [0, 1.1], stay: 125, node: <Search /> },
-    { id: 'chat', to: [-1.05, 0], stay: 105, node: <Chat /> },
+    { id: 'taught', size: 0.14, stay: 112, least: 6.3, node: <Taught /> },
+    { id: 'search', to: [0, 1.1], stay: 125, least: 5, node: <Search /> },
+    { id: 'chat', to: [-1.05, 0], stay: 105, least: 4, node: <Chat /> },
     {
         id: 'results', size: 0.12, stay: 24,
         node: <Results rows={[
@@ -90,13 +90,13 @@ export const ROUTE: Place[] = [
 
     /* Right, then out: the reason behind the numbers. */
     chapter('why-line', 'Senior AI Engineer', 'CantorDust', 'Senior AI Engineer', 'Apr 2026 to Oct 2026', { to: [1.15, 0], turn: -6 }),
-    { id: 'sorted', to: [1.05, 0], stay: 80, node: <Sorted /> },
-    { id: 'trace', to: [0, 1.1], stay: 135, node: <Trace /> },
-    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, node: <Amv /> },
-    { id: 'pv', to: [0, -1.05], stay: 160, node: <Pv /> },
+    { id: 'sorted', to: [1.05, 0], stay: 80, least: 2.5, node: <Sorted /> },
+    { id: 'trace', to: [0, 1.1], stay: 135, least: 4.5, node: <Trace /> },
+    { id: 'amv', to: [1.05, 0], size: 4.6, stay: 170, least: 7, node: <Amv /> },
+    { id: 'pv', to: [0, -1.05], stay: 160, least: 7, node: <Pv /> },
 
     chapter('steel-line', 'AI Engineer', 'Hulas Infra', 'AI Engineer', 'Nov 2026 to now', { to: [1.15, 0] }),
-    { id: 'steel', to: [0, -1.05], stay: 95, node: <Steel /> },
+    { id: 'steel', to: [0, -1.05], stay: 95, least: 2.5, node: <Steel /> },
 
     /* Round. */
     { id: 'built', name: 'What I built', open: true, to: [1.05, -0.3], turn: 24, stay: 16, node: <Big sub="Six products in real use. Four of them you can open right now.">What I built</Big> },
