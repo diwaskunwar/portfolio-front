@@ -82,7 +82,7 @@ export const ROUTE: Place[] = [
     /* In, and in again: a model made small enough to serve. */
     chapter('shrink-line', 'Machine Learning Engineer', 'Next AI', 'Machine Learning Engineer', 'Jun 2024 to Mar 2026', { to: [-0.7, 0.95], turn: 6 }),
     { id: 'taught', size: 0.14, stay: 112, node: <Taught /> },
-    { id: 'search', to: [0, 1.1], stay: 115, node: <Search /> },
+    { id: 'search', to: [0, 1.1], stay: 125, node: <Search /> },
     { id: 'chat', to: [-1.05, 0], stay: 105, node: <Chat /> },
     {
         id: 'results', size: 0.12, stay: 24,

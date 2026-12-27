@@ -1,96 +1,129 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRun } from './useRun';
 import { Frame } from './parts';
 
 /*
- * Finding an answer, the way anyone in the field would describe it. The
- * library, the questions and the answers are invented for this page.
+ * Many searches for one message. Only the way of working is shown: the
+ * subjects, the books, the shelves and the answers are invented for this
+ * page and have nothing to do with any real system or its content.
  */
-const KINDS = ['Returns', 'Delivery', 'Warranty', 'Payment', 'Leave', 'Travel', 'Security', 'Health'];
-const HUES = ['bg-sky-400/90', 'bg-ember', 'bg-violet-400/90'];
-interface Ask { name: string; words: [string, number?][]; kinds: number[]; year: number; miss: [string, string]; answer: [string, number?][] }
+interface Look { source: number; shelf: number; words: string; picks: number[] }
+interface Ask { name: string; join: string; parts: [string, string]; sources: { name: string; shelves: string[] }[]; looks: [Look[], Look[]]; answers: [string, string] }
 const ASKS: Ask[] = [
     {
-        name: 'A return', kinds: [0, 1], year: 2,
-        words: [['Can I'], ['return a damaged phone', 0], ['from'], ['last month,', 2], ['and'], ['who pays the post?', 1]],
-        miss: ['who pays the post', 'return shipping cost'],
-        answer: [['Yes, if it arrived damaged', 1], ['and you are inside thirty days.', 2], ['The seller pays the shipping.', 3]],
+        name: 'In a kitchen', join: 'and',
+        parts: ['Can I freeze fresh pasta,', 'what if the oven catches fire?'],
+        sources: [
+            { name: 'Recipes', shelves: ['Bread', 'Pasta', 'Soup', 'Fish', 'Cakes', 'Sauces'] },
+            { name: 'Mistakes', shelves: ['Timing', 'Storage', 'Salt', 'Knives', 'Fires', 'Burns'] },
+            { name: 'Basics', shelves: ['Cold', 'Water', 'Heat', 'Yeast', 'Fat', 'Acid'] },
+            { name: 'Manuals', shelves: ['Hob', 'Mixer', 'Kettle', 'Oven', 'Scales', 'Freezer'] },
+        ],
+        looks: [
+            [{ source: 0, shelf: 1, words: 'keeping fresh egg pasta', picks: [3, 7] }, { source: 1, shelf: 1, words: 'pasta stuck together, frozen', picks: [5] }, { source: 2, shelf: 0, words: 'what cold does to dough', picks: [2] }, { source: 3, shelf: 5, words: 'how cold, how long', picks: [8] }],
+            [{ source: 1, shelf: 4, words: 'opened the door on a fire', picks: [1, 6] }, { source: 2, shelf: 2, words: 'fire needs air', picks: [4] }, { source: 3, shelf: 3, words: 'flames inside, first step', picks: [2] }],
+        ],
+        answers: ['Yes. Dust it, freeze it flat, use it within a month.', 'Keep the door shut and turn it off. If it spreads, get out and call for help.'],
     },
     {
-        name: 'Some leave', kinds: [4, 5], year: 3,
-        words: [['How much'], ['leave is left', 0], ['if I'], ['fly in December,', 1], ['under'], ['this year’s rules?', 2]],
-        miss: ['fly in December', 'travel booking window'],
-        answer: [['What you have not used carries on', 1], ['until the year closes.', 2], ['Book December four weeks ahead.', 3]],
-    },
-    {
-        name: 'A lost laptop', kinds: [6, 2], year: 1,
-        words: [['I'], ['lost my laptop.', 0], ['Is it'], ['covered,', 1], ['and what changed'], ['since last year?', 2]],
-        miss: ['is it covered', 'accidental loss cover'],
-        answer: [['Report it the same day,', 1], ['so it can be locked.', 2], ['Loss is covered now. It was not before.', 3]],
+        name: 'On a trip', join: 'and',
+        parts: ['Can my cat come on the train,', 'what if I lose my passport?'],
+        sources: [
+            { name: 'Tickets', shelves: ['Seats', 'Refunds', 'Animals', 'Luggage', 'Groups', 'Night'] },
+            { name: 'Stories', shelves: ['Delays', 'Pets', 'Food', 'Lost', 'Weather', 'Borders'] },
+            { name: 'Basics', shelves: ['Money', 'Health', 'Papers', 'Phones', 'Tipping', 'Comfort'] },
+            { name: 'Contacts', shelves: ['Hotels', 'Police', 'Taxis', 'Embassies', 'Banks', 'Stations'] },
+        ],
+        looks: [
+            [{ source: 0, shelf: 2, words: 'small animal, in a carrier', picks: [1, 4] }, { source: 1, shelf: 1, words: 'a cat on a long journey', picks: [6] }, { source: 2, shelf: 5, words: 'keeping a pet calm', picks: [3] }, { source: 3, shelf: 5, words: 'ask before you board', picks: [9] }],
+            [{ source: 1, shelf: 3, words: 'passport gone, what helped', picks: [2, 7] }, { source: 2, shelf: 2, words: 'copies and proof of who you are', picks: [5] }, { source: 3, shelf: 3, words: 'nearest one, open today', picks: [0] }],
+        ],
+        answers: ['Usually, in a closed carrier. Check with the train company first.', 'Report it, then go to your embassy with a copy and a photo.'],
     },
 ];
-const PAGES = Array.from({ length: 240 }, (_, i) => ({ kind: (i * 7 + Math.floor(i / 9) * 3) % 8, year: (i * 5 + Math.floor(i / 13)) % 4, score: ((i * 7919) % 997) / 997, w: 40 + ((i * 31) % 60) }));
+const FILL = ['bg-sky-400', 'bg-ember'];
+const DEEP = 10;
 
 const Search = () => {
-    const [p, again] = useRun(9);
+    const [p, again] = useRun(10);
     const [n, setN] = useState(0);
-    const [near, setNear] = useState<number | null>(null);
+    const [only, setOnly] = useState<number | null>(null);
     const ask = ASKS[n];
-    /* Real narrowing on the invented library: by kind, by date, by fit. */
-    const cut = useMemo(() => {
-        const byKind = PAGES.map((x, i) => ({ ...x, i })).filter((x) => ask.kinds.includes(x.kind));
-        const byYear = byKind.filter((x) => x.year === ask.year);
-        const best = [...byYear].sort((a, b) => b.score - a.score).slice(0, 3).map((x) => x.i);
-        return { kind: new Set(byKind.map((x) => x.i)), year: new Set(byYear.map((x) => x.i)), best };
-    }, [ask]);
+    const step = [0.1, 0.23, 0.36, 0.5, 0.65, 0.8].filter((v) => p >= v).length;
+    const looks = ask.looks.flatMap((l, q) => l.map((x) => ({ ...x, q })));
+    const picks = looks.reduce((s, l) => s + l.picks.length, 0);
+    const left = step < 3 ? 240 : step < 5 ? looks.length * DEEP : picks;
+    const says = [
+        'One message comes in.',
+        'It is two questions, and they have nothing to do with each other.',
+        'Each goes to every kind of source that might know, and skips the rest.',
+        'Inside each source, only the right shelf is opened.',
+        'Then many searches run at once, each asking in its own words.',
+        'Every search keeps only what fits.',
+        'What they found comes back together. Two questions, two answers.',
+    ][step];
+    const dim = (q: number) => (only !== null && only !== q ? 'opacity-20' : '');
 
-    const step = [0.12, 0.27, 0.4, 0.52, 0.66, 0.78].filter((v) => p >= v).length;
-    const left = step < 2 ? PAGES.length : step < 3 ? cut.kind.size : step < 4 ? cut.year.size : step < 5 ? 2 : 3;
-    const says = ['Someone asks one question.', 'It is really three. So it is taken apart.', 'Each part is sent only where its answer could be.', 'Then only what is current.', 'One part found nothing. So it asks again, in better words.', 'A few pages are left, out of all of them.', 'One answer, and where every piece of it came from.'][step];
-    const stateOf = (i: number) => {
-        const rank = cut.best.indexOf(i);
-        if (step < 2) return 'on';
-        if (step === 2) return cut.kind.has(i) ? 'on' : 'off';
-        if (step === 3) return cut.year.has(i) ? 'on' : 'off';
-        if (rank >= 0 && (rank < 2 || step > 4)) return 'best';
-        return 'off';
-    };
     return (
-        <Frame className="max-w-6xl pt-[15vh] md:pt-[9vh]">
-            <p className="mx-auto min-h-[1.5em] max-w-[56ch] text-balance text-base text-muted-foreground md:text-xl">{says}</p>
-            <p className="isolate mx-auto mt-3 max-w-[30ch] text-balance text-[clamp(1.35rem,min(3.2vw,5.4vh),3rem)] font-medium leading-[1.22] tracking-[-0.035em]">
-                {ask.words.map(([w, part], i) => {
-                    const lit = part !== undefined && step >= 1;
-                    return <span key={i}><span className={`relative inline-block rounded-full transition-[padding,color] duration-500 ${lit ? 'px-[0.38em] text-[#0a0a0c]' : ''}`}>{part !== undefined && <span aria-hidden="true" className={`absolute inset-0 -z-10 origin-left rounded-full transition-transform duration-500 ${HUES[part]} ${lit ? 'scale-x-100' : 'scale-x-0'}`} style={{ transitionDelay: `${part * 110}ms` }} />}{w}</span> </span>;
-                })}
+        <Frame className="max-w-6xl pt-[15vh] md:pt-[11vh]">
+            <p className="mx-auto min-h-[2.6em] max-w-[62ch] text-balance text-base leading-snug text-muted-foreground sm:min-h-[1.4em] md:text-xl">{says}</p>
+            <p className="isolate mx-auto mt-2 max-w-[34ch] text-balance text-[clamp(1.2rem,min(2.9vw,5vh),2.7rem)] font-medium leading-[1.24] tracking-[-0.035em]">
+                {ask.parts.map((t, q) => (
+                    <span key={t}>
+                        {q === 1 && `${ask.join} `}
+                        <button type="button" aria-pressed={only === q} onClick={() => setOnly(only === q ? null : q)} className={`relative inline rounded-full transition-[padding,color,opacity] duration-500 ${step >= 1 ? 'px-[0.4em] text-[#0a0a0c]' : 'text-inherit'} ${dim(q)}`}>
+                            <span aria-hidden="true" className={`absolute inset-0 -z-10 origin-left rounded-full transition-transform duration-500 ${FILL[q]} ${step >= 1 ? 'scale-x-100' : 'scale-x-0'}`} />{t}
+                        </button>{' '}
+                    </span>
+                ))}
             </p>
-            <div className="mt-[2.4vh] flex items-end justify-between gap-4 text-left">
-                <p className="text-[clamp(2.2rem,min(6vw,9vh),5rem)] font-medium leading-[0.9] tracking-[-0.055em] tabular-nums">{left}<span className="ml-3 align-baseline text-base font-normal tracking-normal text-muted-foreground md:text-lg">{left === 1 ? 'page' : 'pages'}</span></p>
-                <p className={`max-w-[24ch] text-right text-base leading-tight transition-opacity duration-500 md:max-w-none md:text-lg ${step >= 2 ? 'opacity-100' : 'opacity-0'}`}>
-                    {step >= 4 ? <><s className="text-muted-foreground">{ask.miss[0]}</s> <span className="font-medium">{ask.miss[1]}</span></> : <>only <span className="font-medium">{ask.kinds.map((k) => KINDS[k]).join(' and ')}</span>{step >= 3 && ', and current'}</>}
-                </p>
-            </div>
-            <div aria-hidden="true" className="mt-3 grid grid-cols-[repeat(24,1fr)] gap-x-[3px] gap-y-[4px] md:grid-cols-[repeat(30,1fr)] md:gap-x-2 md:gap-y-[min(0.55rem,1vh)]">
-                {PAGES.map((x, i) => {
-                    const s = stateOf(i);
-                    const rank = cut.best.indexOf(i) + 1;
+            <div aria-hidden="true" className="mt-[2.2vh] grid grid-cols-4 gap-x-3 text-left md:gap-x-9">
+                {ask.sources.map((s, i) => {
+                    const mine = looks.filter((l) => l.source === i);
                     return (
-                        <span key={i} className={`relative h-[min(1.05rem,1.9vh)] transition-[opacity,transform] duration-700 ${s === 'off' ? 'scale-[0.55] opacity-[0.13]' : s === 'best' ? 'z-10 scale-[1.9]' : 'opacity-70'}`} style={{ transitionDelay: `${((i * 13) % 30) * 9}ms` }}>
-                            <span className={`absolute inset-0 rounded-[2px] ${s === 'best' ? (near === rank ? 'bg-ember' : 'bg-foreground') : 'bg-foreground/25'}`} />
-                            {s === 'best'
-                                ? <span className="absolute inset-0 flex items-center justify-center text-[0.6rem] font-semibold leading-none text-[#0a0a0c]">{rank}</span>
-                                : <span className="absolute left-[18%] top-[26%] h-px bg-foreground/60 shadow-[0_4px_0_rgb(244_244_246/0.45)]" style={{ width: `${x.w * 0.64}%` }} />}
-                        </span>
+                        <div key={s.name}>
+                            <div className="flex h-7 items-center justify-between border-b border-foreground/20 md:h-9">
+                                <span className="text-[0.85rem] font-medium tracking-[-0.02em] md:text-xl">{s.name}</span>
+                                <span className="flex gap-1">{[0, 1].map((q) => { const asked = mine.some((l) => l.q === q); return <span key={q} className={`h-2 w-2 rounded-full transition-[transform,opacity] duration-500 md:h-2.5 md:w-2.5 ${asked ? FILL[q] : 'border border-foreground/40'} ${step >= 2 ? 'scale-100' : 'scale-0'} ${dim(q)}`} style={{ transitionDelay: `${i * 90}ms` }} />; })}</span>
+                            </div>
+                            <ul className="mt-2 space-y-[0.7vh]">
+                                {s.shelves.map((shelf, r) => {
+                                    const look = mine.find((l) => l.shelf === r);
+                                    const shut = step >= 3 && !look;
+                                    return (
+                                        <li key={shelf} className={`flex items-center gap-2 transition-opacity duration-500 ${shut ? 'opacity-[0.16]' : look ? dim(look.q) : ''}`} style={{ transitionDelay: `${((i * 5 + r * 3) % 9) * 40}ms` }}>
+                                            <span className={`hidden w-[4.6rem] shrink-0 text-[0.95rem] leading-none md:block ${step >= 3 && look ? 'font-medium' : 'text-muted-foreground'}`}>{shelf}</span>
+                                            <span className="flex h-[min(1.35rem,2.4vh)] flex-1 items-end gap-[2px]">
+                                                {Array.from({ length: DEEP }, (_, b) => {
+                                                    const kept = look && look.picks.includes(b);
+                                                    const gone = step >= 5 && look && !kept;
+                                                    const tall = 58 + ((i * 17 + r * 29 + b * 41) % 42);
+                                                    return <span key={b} className={`flex-1 rounded-[1px] transition-[transform,opacity,background-color] duration-500 ${step >= 3 && look ? FILL[look.q] : 'bg-foreground/35'} ${gone ? 'opacity-[0.16]' : ''} ${step >= 5 && kept ? 'scale-x-[1.35] scale-y-[1.25]' : ''}`} style={{ height: `${tall}%`, transformOrigin: 'bottom', transitionDelay: `${b * 28}ms` }} />;
+                                                })}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <ul className="mt-[1.6vh] hidden min-h-[5.4rem] space-y-1.5 text-[1.02rem] leading-[1.2] md:block">
+                                {mine.map((l, k) => <li key={l.words} className={`flex gap-2 transition-[opacity,transform] duration-500 ${step >= 4 ? '' : 'translate-y-3 opacity-0'} ${dim(l.q)}`} style={{ transitionDelay: `${(i * 2 + k) * 80}ms` }}><span className={`mt-[0.42em] h-2 w-2 shrink-0 rounded-full ${FILL[l.q]}`} />{l.words}</li>)}
+                            </ul>
+                        </div>
                     );
                 })}
             </div>
-            <p className={`mx-auto mt-[2.6vh] min-h-[4.2em] max-w-[44ch] text-balance text-[clamp(1.1rem,min(2vw,3.3vh),1.75rem)] font-medium leading-[1.3] tracking-[-0.02em] transition-opacity duration-700 sm:min-h-[2.6em] ${step >= 6 ? 'opacity-100' : 'opacity-0'}`}>
-                {ask.answer.map(([t, from]) => (
-                    <span key={t} onPointerEnter={() => setNear(from ?? null)} onPointerLeave={() => setNear(null)} className={`transition-colors duration-200 ${near === from ? 'text-ember' : ''}`}>{t}<sup className="ml-0.5 text-[0.62em]">{from}</sup> </span>
-                ))}
-            </p>
-            <div className="mt-3 flex flex-wrap justify-center gap-1.5 md:gap-2.5">
-                {ASKS.map((a, i) => <button key={a.name} type="button" aria-pressed={i === n} onClick={() => { setN(i); setNear(null); again(); }} className={`min-h-11 whitespace-nowrap rounded-full border px-3 text-[0.9rem] font-medium transition-colors duration-200 md:px-5 md:text-base ${i === n ? 'border-foreground bg-foreground text-background' : 'border-foreground/25 hover:border-foreground'}`}>{a.name}</button>)}
+            {/* A phone has no room under each source, so the words are a list. */}
+            <div className="relative mt-3 h-[8.4rem] md:mt-0 md:h-[min(6.4rem,12vh)]">
+                <ul aria-hidden="true" className={`absolute inset-0 grid grid-cols-2 content-start gap-x-4 gap-y-1 text-left text-[0.85rem] leading-[1.2] transition-opacity duration-500 md:hidden ${step === 4 || step === 5 ? '' : 'opacity-0'}`}>
+                    {looks.map((l) => <li key={l.words} className={`flex gap-1.5 ${dim(l.q)}`}><span className={`mt-[0.35em] h-1.5 w-1.5 shrink-0 rounded-full ${FILL[l.q]}`} />{l.words}</li>)}
+                </ul>
+                <div className={`absolute inset-0 grid content-center gap-3 text-left transition-[opacity,transform] duration-700 md:grid-cols-2 md:gap-10 ${step >= 6 ? '' : 'translate-y-4 opacity-0'}`}>
+                    {ask.answers.map((a, q) => <p key={a} className={`flex gap-3 text-[1rem] font-medium leading-[1.25] tracking-[-0.02em] transition-opacity duration-300 md:text-[1.4rem] ${dim(q)}`}><span aria-hidden="true" className={`mt-[0.3em] h-3 w-3 shrink-0 rounded-full ${FILL[q]}`} /><span>{a} <span className="whitespace-nowrap font-normal text-muted-foreground">{ask.looks[q].reduce((s, l) => s + l.picks.length, 0)} pages</span></span></p>)}
+                </div>
+                <p className={`absolute inset-0 hidden items-center justify-center text-[clamp(2.4rem,5vw,4.6rem)] font-medium tracking-[-0.055em] tabular-nums transition-opacity duration-500 md:flex ${step < 6 ? '' : 'opacity-0'}`}>{left}<span className="ml-3 mt-4 text-lg font-normal tracking-normal text-muted-foreground">pages left to read</span></p>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 md:gap-2.5">
+                {ASKS.map((a, i) => <button key={a.name} type="button" aria-pressed={i === n} onClick={() => { setN(i); setOnly(null); again(); }} className={`min-h-11 whitespace-nowrap rounded-full border px-4 text-[0.95rem] font-medium transition-colors duration-200 md:px-5 md:text-base ${i === n ? 'border-foreground bg-foreground text-background' : 'border-foreground/25 hover:border-foreground'}`}>{a.name}</button>)}
             </div>
         </Frame>
     );

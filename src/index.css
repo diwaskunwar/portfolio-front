@@ -396,3 +396,13 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* The peaks start in the middle and make room for what they decide. */
 @media (min-width: 768px) { #at-amv, #at-pv { --mid: 1; } }
+
+/* Chat: a value that was just changed lands, and work under way moves. */
+.chat-new { animation: chat-new 420ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes chat-new { from { transform: scale(0.8); } }
+/* The one it is asking about waits, visibly. */
+.chat-ask { animation: chat-ask 1.3s ease-in-out infinite alternate; }
+@keyframes chat-ask { to { opacity: 0.45; } }
+.chat-working { transform-origin: left; animation: chat-working 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes chat-working { from { transform: scaleX(0.08); } 75%, to { transform: scaleX(0.82); } }
+@media (prefers-reduced-motion: reduce) { .chat-working { transform: scaleX(0.6); } }
