@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import OwnershipMark from '@/components/common/OwnershipMark';
 import Air from '@/flight/Air';
 import Flight from '@/flight/Flight';
+import Loader from '@/flight/Loader';
 import Menu from '@/flight/Menu';
 import { ROUTE } from '@/flight/route';
 import { installProtection } from '@/lib/protect';
@@ -11,6 +12,7 @@ const Index = () => {
 
   return (
     <>
+      <Loader />
       <Air />
       <Menu />
       <main className="relative z-10">

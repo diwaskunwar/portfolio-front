@@ -6,7 +6,6 @@ import { Results, Rung, School, Torch, Windows, Year } from '@/stops/Chapters';
 import Chat from '@/stops/Chat';
 import Hello from '@/stops/Hello';
 import Line from '@/stops/Line';
-import Name from '@/stops/Name';
 import Papers from '@/stops/Papers';
 import Pv from '@/stops/Pv';
 import { Away, Commits, End, Work } from '@/stops/Rest';
@@ -29,13 +28,12 @@ const chapter = (id: string, entry: string, title: string, what: string, when: s
 
 /**
  * The way through, place by place. `to` is where the next thing lies from
- * the last, so each part of the story has its own way of moving: his name grows and is
+ * the last, so each part of the story has its own way of moving: the zero is
  * flown through, winter is walked along, the ladder is climbed, the model is
  * dived into, the numbers are backed out to, the products go round.
  */
 export const ROUTE: Place[] = [
-    { id: 'top', name: 'Start', raw: true, stay: 56, way: 74, node: <Name /> },
-    { id: 'about', name: 'About me', size: 0.12, stay: 46, node: <Hello /> },
+    { id: 'top', name: 'Start', stay: 50, node: <Hello /> },
     { id: 'line', to: [1.05, 0], stay: 105, node: <Line /> },
 
     /* Fall to where it began. */

@@ -26,8 +26,6 @@ export interface Place {
     open?: boolean;
     /** Passed without stopping. */
     run?: boolean;
-    /** Fills the screen and looks after its own way out. */
-    raw?: boolean;
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -190,14 +188,12 @@ const Flight = ({ places }: { places: Place[] }) => {
                 const x = rx * c - ry * s;
                 const y = rx * s + ry * c;
                 const far = Math.max(Math.abs(x) / w, Math.abs(y) / h);
-                const raw = places[j].raw;
-                const near = raw ? 1 - smooth((i > j ? 1 : f) * 1.6 - 0.5) : (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.24) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
+                const near = (1 - (places[j].run ? 0.72 : 0.8) * smooth((far - 0.22) / 0.5)) * (1 - smooth((far - 1) / 0.6)) * smooth((size - 0.24) / 0.4) * (1 - smooth((size - 1.35) / 1.5)) * (1 - smooth((apart - (places[j].run ? 1.9 : 0.98)) / 0.35));
                 const seen = near > 0.015;
                 if (el.style.visibility !== (seen ? 'visible' : 'hidden')) el.style.visibility = seen ? 'visible' : 'hidden';
                 if (!seen) continue;
                 el.style.opacity = near.toFixed(3);
-                progress[j].set(raw ? clamp((pos - times[j].from) / (times[j].next - times[j].from)) : clamp((pos - times[j].from) / Math.max(1, times[j].till - times[j].from)));
-                if (raw) continue;
+                progress[j].set(clamp((pos - times[j].from) / Math.max(1, times[j].till - times[j].from)));
                 el.style.transform = `translate3d(${(x - point.x * w * 0.008).toFixed(2)}px,${(y - point.y * h * 0.008 + Math.sin(t / 2400 + j) * 3).toFixed(2)}px,0) rotate(${(l.a - cam.a).toFixed(4)}rad) scale(${size.toFixed(4)})`;
             }
             /* The chapter's name: part of its first place, then the heading. */

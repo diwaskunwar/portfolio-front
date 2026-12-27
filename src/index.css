@@ -406,8 +406,3 @@ html:has(dialog[open]) { overflow: hidden; }
 .chat-working { transform-origin: left; animation: chat-working 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes chat-working { from { transform: scaleX(0.08); } 75%, to { transform: scaleX(0.82); } }
 @media (prefers-reduced-motion: reduce) { .chat-working { transform: scaleX(0.6); } }
-
-/* The cover: his name lights up, a letter at a time. */
-.name-letter { animation: name-letter 520ms ease-out backwards; }
-@keyframes name-letter { from { opacity: 0.16; } }
-@media (prefers-reduced-motion: reduce) { .name-letter { animation: none; } }

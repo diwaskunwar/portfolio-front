@@ -17,3 +17,6 @@ export const useStop = () => useContext(StopContext);
 export const pilot: { flyTo: (id: string) => void; on: () => void } = { flyTo: () => {}, on: () => {} };
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** The loader's way in: 0 while it counts, 1 once the page is open. */
+export const door = motionValue(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0);
