@@ -105,7 +105,7 @@ export const ROUTE: Place[] = [
     { id: 'skills', name: 'Skills', to: [0, 0.2], size: 6, stay: 40, node: <Belts /> },
     { id: 'proof', name: 'Certificates', to: [0, 1.15], stay: 34, node: <Papers /> },
     { id: 'commits', name: 'Open source', to: [-1.1, 0], stay: 30, node: <Commits /> },
-    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 120, least: 6, land: 0.05, node: <Away /> },
+    { id: 'off', name: 'Off the clock', to: [-0.4, 0.95], turn: -5, stay: 165, least: 8.4, land: 0.05, node: <Away /> },
 
     /* And a long way down to the last thing. */
     { id: 'end', name: 'Contact', to: [0, 1.9], turn: 5, way: 50, stay: 40, node: <End /> },

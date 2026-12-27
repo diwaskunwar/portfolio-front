@@ -7,8 +7,9 @@ import { EMAIL, EMAIL_URL, GITHUB_URL, HUGGINGFACE_URL, LINKEDIN_URL, RESUME_DOW
 import { Button, Frame } from './parts';
 
 /* The reader's side of the first mail, and what he says to it. */
-const OPENERS = [
+const OPENERS: { have: string; reply: string; start?: string; struck?: string; says?: string; subject?: string }[] = [
     { have: 'a hard problem', reply: 'Good. Tell me what is broken and why it matters.' },
+    { have: 'no idea, help', start: 'Hi Diwas, I don’t know', struck: 'what it is', says: 'need help.', subject: 'Hi Diwas, I need help', reply: 'Perfect brief. Tell me what hurts, we can name it later.' },
     { have: 'messy data', reply: 'My favourite kind. Start with the worst file.' },
     { have: 'a job for you', reply: 'Tell me the hard part. A copied and pasted description gets whatever it deserves.' },
     { have: 'a football opinion', reply: 'Bring expected goals. Feelings are not a metric.' },
@@ -37,26 +38,26 @@ const End = () => {
         try { await navigator.clipboard.writeText(EMAIL); setState('done'); } catch { setState('failed'); }
         window.setTimeout(() => setState('idle'), 2400);
     };
-    const { have, reply } = OPENERS[i];
+    const { have, reply, start = 'Hi Diwas, I have', struck, says = `${have}.`, subject = `Hi Diwas, I have ${have}` } = OPENERS[i];
     const late = hour() >= 23 || hour() < 6;
     return (
-        <Frame>
+        <Frame className="pt-8 md:pt-0">
             <h2 className="text-[clamp(2.05rem,min(7.6vw,11.5vh),7rem)] font-medium leading-[1.02] tracking-[-0.05em]">
-                <span className="block text-muted-foreground">Hi Diwas, I have</span>
+                <span className="block whitespace-nowrap text-muted-foreground">{start}</span>
                 <span className="relative block h-[1.2em] overflow-hidden whitespace-nowrap">
                     <AnimatePresence initial={false}>
-                        <m.span key={have} initial={{ y: '105%' }} animate={{ y: 0 }} exit={{ y: '-105%' }} transition={{ duration: 0.6, ease: EASE }} className="absolute inset-x-0">{have}.</m.span>
+                        <m.span key={have} initial={{ y: '105%' }} animate={{ y: 0 }} exit={{ y: '-105%' }} transition={{ duration: 0.6, ease: EASE }} className="absolute inset-x-0">{struck && <><s className="relative text-muted-foreground no-underline">{struck}<m.span aria-hidden="true" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45, ease: EASE, delay: 0.75 }} className="absolute -inset-x-[0.04em] top-[58%] h-[0.07em] origin-left bg-ember" /></s>{' '}</>}{says}</m.span>
                     </AnimatePresence>
                 </span>
             </h2>
-            <div className="mt-6 flex flex-wrap justify-center gap-2 md:mt-8 md:gap-3">
+            <div className="mt-5 flex flex-wrap justify-center gap-1.5 md:mt-8 md:gap-3">
                 {OPENERS.map((o, k) => (
-                    <button key={o.have} type="button" aria-pressed={k === i} onClick={() => { setI(k); setChosen(true); }} className={`min-h-11 rounded-full border px-4 transition-colors duration-300 md:px-5 ${k === i ? 'border-foreground bg-foreground text-background' : 'border-foreground/25 hover:border-foreground'}`}>{o.have}</button>
+                    <button key={o.have} type="button" aria-pressed={k === i} onClick={() => { setI(k); setChosen(true); }} className={`min-h-11 rounded-full border px-2.5 text-[0.84rem] transition-colors duration-300 md:px-5 md:text-base ${k === i ? 'border-foreground bg-foreground text-background' : 'border-foreground/25 hover:border-foreground'}`}>{o.have}</button>
                 ))}
             </div>
             <p className="mx-auto mt-5 flex min-h-[3.2em] max-w-[40ch] items-center justify-center text-balance text-lg leading-snug md:mt-7 md:min-h-[2em] md:max-w-none md:text-[1.6rem] md:font-medium md:tracking-[-0.025em]">{reply}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-3 md:mt-6">
-                <a href={`${EMAIL_URL}?subject=${encodeURIComponent(`Hi Diwas, I have ${have}`)}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-6 font-medium text-background transition-colors duration-200 hover:bg-foreground/85">Send it <ArrowUpRight size={17} aria-hidden="true" /></a>
+                <a href={`${EMAIL_URL}?subject=${encodeURIComponent(subject)}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground px-6 font-medium text-background transition-colors duration-200 hover:bg-foreground/85">Send it <ArrowUpRight size={17} aria-hidden="true" /></a>
                 <Button quiet onClick={copy}>{state === 'done' ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}<span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Could not copy' : 'Copy email'}</span></Button>
             </div>
             <p className="mt-5 text-balance text-muted-foreground md:mt-6"><span data-allow-copy className="text-foreground">{EMAIL}</span><span className="block text-balance md:mt-1">It is <time className="tabular-nums">{time}</time> in Kathmandu. {late ? 'I should be asleep.' : 'I am probably awake.'}</span></p>

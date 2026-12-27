@@ -136,7 +136,61 @@ const Music = () => {
     );
 };
 
-const DRAWN: ReactNode[] = [<Football />, <Travelling />, <Movies />, <Music />];
+const LIKELY = [0.6, 1.5, 0.9, 2.1, 1.2, 3, 1.8, 0.4, 2.4, 1.1, 1.6, 0.7];
+
+/** The next word, as the cup cools: anything at first, then always the same. */
+const Tea = () => {
+    const bars = useRef<(SVGRectElement | null)[]>([]);
+    const label = useRef<SVGTextElement>(null);
+    useFrames((t) => {
+        const heat = Math.max(0.05, 3 * Math.exp(-((t % 9) + 0.4) * 0.62));
+        const w = LIKELY.map((v) => Math.exp((v - 3) / heat));
+        const all = w.reduce((a, b) => a + b, 0);
+        w.forEach((v, i) => {
+            const h = 4 + (v / all) * 196;
+            bars.current[i]?.setAttribute('y', (206 - h).toFixed(1));
+            bars.current[i]?.setAttribute('height', h.toFixed(1));
+        });
+        if (label.current) label.current.textContent = `temperature ${heat.toFixed(1)}`;
+    });
+    return (
+        <>
+            <path d={`M0 206H${W}`} strokeOpacity={0.28} />
+            {LIKELY.map((v, i) => <rect key={i} ref={(el) => { bars.current[i] = el; }} x={8 + i * 83} width={71} y={190} height={16} fill={v === 3 ? '#f07a35' : 'currentColor'} stroke="none" />)}
+            <text ref={label} x={W / 2} y={244} textAnchor="middle" className="fill-current text-[30px] font-medium tabular-nums md:text-[20px]" fillOpacity={0.7} stroke="none" />
+        </>
+    );
+};
+
+const night = (t: number) => 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * 4) * (1 - 0.35 * t) - 0.16 * Math.sin(t * Math.PI);
+
+/** A night's sleep, then the same night kept in fewer and fewer levels. */
+const Sleep = () => {
+    const steps = useRef<SVGPathElement>(null);
+    const label = useRef<SVGTextElement>(null);
+    const y = (v: number) => 16 + v * 180;
+    useFrames((t) => {
+        const hours = 8 - Math.min(4, Math.floor((t % 7) / 1.1));
+        const parts = hours * 6 - 14;
+        const levels = hours - 2;
+        let d = '';
+        for (let i = 0; i < parts; i++) {
+            const v = y(Math.round(night((i + 0.5) / parts) * levels) / levels).toFixed(1);
+            d += `${i ? 'L' : 'M'}${((i / parts) * W).toFixed(1)} ${v}H${(((i + 1) / parts) * W).toFixed(1)}`;
+        }
+        steps.current?.setAttribute('d', d);
+        if (label.current) label.current.textContent = `${hours} hours`;
+    });
+    return (
+        <>
+            <path d={line(240, (t) => [t * W, y(night(t))])} strokeOpacity={0.35} />
+            <path ref={steps} stroke="#f07a35" strokeWidth={3} />
+            <text ref={label} x={W / 2} y={244} textAnchor="middle" className="fill-current text-[30px] font-medium tabular-nums md:text-[20px]" fillOpacity={0.7} stroke="none" />
+        </>
+    );
+};
+
+const DRAWN: ReactNode[] = [<Football />, <Travelling />, <Movies />, <Music />, <Tea />, <Sleep />];
 const Drawing = ({ i }: { i: number }) => <svg viewBox={`-10 -6 ${W + 20} ${H + 12}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" className="mx-auto block w-full max-w-4xl overflow-visible">{DRAWN[i]}</svg>;
 
 /** What he does when nothing is training, and what it looks like to an engineer. */
