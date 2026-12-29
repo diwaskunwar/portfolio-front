@@ -30,4 +30,4 @@ a link to the source. That is what a portfolio is for.
 Third-party dependencies listed in package.json remain under their own
 licences, which are unaffected by this notice.
 
-Licensing enquiries: diwas.kuwar@gmail.com
+Licensing enquiries: portfolio@diwaskunwar.info.np
