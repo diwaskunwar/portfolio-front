@@ -3,10 +3,13 @@ import { INTERESTS } from '@/data/interests';
 import { ENTRIES } from '@/data/journey';
 import { ALL } from '@/data/products';
 import { PROFILE } from '@/data/profile';
+import { usePapers, when } from '@/hooks/usePapers';
 import { EMAIL, EMAIL_URL, GITHUB_URL, HUGGINGFACE_URL, LINKEDIN_URL, RESUME_DOWNLOAD_URL } from '@/lib/links';
 
 /** The same résumé, in full, as plain reading. */
-const TextResume = () => (
+const TextResume = () => {
+    const papers = usePapers();
+    return (
     <article className="mx-auto w-full max-w-[46rem] px-5 pb-24 pt-24 text-[1.0625rem] leading-relaxed">
         <h2 className="text-5xl font-extrabold tracking-[-0.035em]">{PROFILE.name}</h2>
         <p className="mt-3 text-xl">{PROFILE.role.title} at {PROFILE.role.company}. Kathmandu, Nepal.</p>
@@ -49,10 +52,18 @@ const TextResume = () => (
             ))}
         </ul>
 
+        <h3 className="mt-16 text-3xl font-extrabold tracking-[-0.03em]">Papers</h3>
+        <ul className="mt-4 space-y-3">
+            {papers.map((p) => (
+                <li key={p.title}>{p.url ? <a className="font-semibold underline decoration-2 underline-offset-4" href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a> : <strong>{p.title}</strong>}, {[p.kind, p.journal, when(p.date)].filter(Boolean).join(', ')}</li>
+            ))}
+        </ul>
+
         <h3 className="mt-16 text-3xl font-extrabold tracking-[-0.03em]">Off the clock</h3>
         {INTERESTS.map((i) => <p key={i.name} className="mt-4"><strong>{i.name}.</strong> {i.detail} {i.aside}</p>)}
         <p className="mt-16 text-muted-foreground">Designed and developed by <s>Claude</s> Diwas Kunwar</p>
     </article>
-);
+    );
+};
 
 export default TextResume;

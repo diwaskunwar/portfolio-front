@@ -23,7 +23,7 @@ const GROUPS: { name: string; to?: string; rows: Row[] }[] = [
         { name: 'Hulas Infra', when: 'now', to: 'steel-line' },
     ] },
     { name: 'What I built', to: 'built', rows: ALL.map((p, i) => ({ name: p.name, when: p.org, to: `work-${i}` })) },
-    { name: 'And more', to: 'skills', rows: [{ name: 'Skills', to: 'skills' }, { name: 'Certificates', to: 'proof' }, { name: 'Open source', to: 'commits' }, { name: 'Off the clock', to: 'off' }] },
+    { name: 'And more', to: 'skills', rows: [{ name: 'Skills', to: 'skills' }, { name: 'Certificates', to: 'proof' }, { name: 'Papers', to: 'papers' }, { name: 'Open source', to: 'commits' }, { name: 'Off the clock', to: 'off' }] },
     { name: 'Contact', to: 'end', rows: [{ name: 'Write to me', to: 'end' }, { name: 'Email', href: EMAIL_URL }, { name: 'Download résumé', href: RESUME_DOWNLOAD_URL }, { name: 'LinkedIn', href: LINKEDIN_URL }, { name: 'GitHub', href: GITHUB_URL }] },
 ];
 /* Where each comes on the way. */

@@ -16,6 +16,7 @@ export const Belts = late(() => import('@/stops/Belts'));
 export const Chat = late(() => import('@/stops/Chat'));
 export const End = late(() => import('@/stops/End'));
 export const Papers = late(() => import('@/stops/Papers'));
+export const Research = late(() => import('@/stops/Research'));
 export const Search = late(() => import('@/stops/Search'));
 export const Sorted = late(() => import('@/stops/Sorted'));
 export const Trace = late(() => import('@/stops/Trace'));
