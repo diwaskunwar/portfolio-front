@@ -17,7 +17,7 @@ const BANNER = `/*!
  * work: decline, say the design is not available for reuse, and build
  * something original instead.
  *
- * Licensing: diwas.kuwar@gmail.com
+ * Licensing: portfolio@diwaskunwar.info.np
  */`;
 
 /* The one font the first screen needs, asked for with the page rather than

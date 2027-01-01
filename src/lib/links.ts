@@ -12,5 +12,5 @@ export const RESUME_DOWNLOAD_URL = `https://drive.google.com/uc?export=download&
 export const GITHUB_URL = 'https://github.com/diwaskunwar';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/diwas-kunwar/';
 export const HUGGINGFACE_URL = 'https://huggingface.co/diwaskunwar10';
-export const EMAIL = 'diwas.kuwar@gmail.com';
+export const EMAIL = 'portfolio@diwaskunwar.info.np';
 export const EMAIL_URL = `mailto:${EMAIL}`;
